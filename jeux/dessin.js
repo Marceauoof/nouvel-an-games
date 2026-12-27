@@ -112,8 +112,8 @@ function addInk(room, ops) {
 }
 
 /* ---------- Les réponses ---------- */
-// Le mot doit être bien écrit, accents compris. On ignore seulement les majuscules, les traits d'union et l'article.
-const written = (s) => String(s).normalize("NFC").toLowerCase().replace(/œ/g, "oe").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "");
+// Le mot doit être bien écrit. On ignore seulement les accents, les majuscules, les traits d'union et l'article.
+const written = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "");
 const plural = (w) => (/[sxz]$/.test(w) ? w : /(au|eu)$/.test(w) ? w + "x" : w + "s");
 function right(text, word) {
   const a = written(text).split(" ");

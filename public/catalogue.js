@@ -47,7 +47,7 @@ export const GAMES = {
   dessin: {
     name: "Dessine et devine", tag: "Un dessin, un mot", min: 2,
     icon: icon('<path d="M4 40q8-9 15-4t14 3" fill="none" stroke="#ee3f2f" stroke-width="5" stroke-linecap="round"/><path d="M15 33l2-10L35 5a4 4 0 0 1 6 0l2 2a4 4 0 0 1 0 6L25 31z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 33l1.500-7.500 6 6z" fill="#3a0b1e"/>'),
-    rules: "Chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. Seul le mot bien écrit compte, accents compris. Plus vous trouvez vite, plus vous gagnez de points, et l'artiste aussi.",
+    rules: "Chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. Seul le mot bien écrit compte, avec ou sans accents. Plus vous trouvez vite, plus vous gagnez de points, et l'artiste aussi.",
     options: [["turns", "Dessins par joueur", [[1, "1"], [2, "2"]]]],
   },
   rapide: {
