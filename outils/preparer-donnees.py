@@ -26,6 +26,8 @@ CAP_NAMES = {"KAZ": "Astana", "LKA": "Sri Jayawardenepura Kotte", "UKR": "Kyiv",
 CAP_FIX = {"BDI": ("Gitega", -3.43, 29.93)}
 # Pays peu connus : gardés pour la fin de partie.
 RARE = set("KIR TUV NRU FSM MHL PLW WSM TON VUT SLB STP COM KNA VCT LCA GRD ATG DMA BRB SYC SMR LIE TLS BRN SWZ LSO GNB GMB GNQ BTN GUY SUR BLZ DJI ERI BDI TJK KGZ TKM MWI".split())
+# Option « Europe » : le continent, avec Chypre (membre de l'Union) et la Russie (capitale en Europe), sans la Turquie ni le Caucase.
+EUROPE = set("ALB AND AUT BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ITA KOS LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE UKR VAT".split())
 # Îles et territoires lointains ignorés dans les distances : (lon min, lon max, lat min, lat max) à garder.
 KEEP = {"FRA": (-6, 10, 41, 52), "NLD": (3, 8, 50, 54), "PRT": (-10, -6, 36, 43), "ESP": (-10, 5, 35, 44), "NOR": (4, 32, 57, 72),
         "USA": (-180, 180, 24, 72), "CHL": (-76, -66, -57, -17), "ECU": (-82, -75, -6, 2), "COL": (-79.2, -66, -5, 13), "ZAF": (16, 33, -36, -22)}
@@ -85,8 +87,8 @@ for c in codes:
     p, cap = props[c], None if c in NO_CAPITAL else caps.get(c)
     name = NAMES.get(c, p["NAME_FR"])
     places.append({"id": c, "pays": name[0].upper() + name[1:], "centre": [round(p["LABEL_Y"], 1), round(p["LABEL_X"], 1)],
-                   **({"capitale": cap[0], "lieu": cap[1:]} if cap else {}), **({"rare": 1} if c in RARE else {})})
-assert RARE <= set(codes)
+                   **({"capitale": cap[0], "lieu": cap[1:]} if cap else {}), **({"rare": 1} if c in RARE else {}), **({"europe": 1} if c in EUROPE else {})})
+assert RARE | EUROPE <= set(codes)
 
 pts = [outline(geo[c], KEEP.get(c)) for c in codes]
 trees = [cKDTree(p) for p in pts]

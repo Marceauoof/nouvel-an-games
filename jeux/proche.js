@@ -3,10 +3,10 @@ import { MODES, makeQuestion, questionView, answerView } from "./questions-proch
 import { timed } from "./chrono.js";
 
 export const { min, options, start, begin, view, changed, play, next } = timed({
-  options: { mode: ["capitales", "pays"] },
-  setup: (room, { mode }) => ({ mode, used: new Set() }),
-  info: (g) => ({ mode: g.mode, title: `Au plus proche, ${MODES[g.mode].title.toLowerCase()}` }),
-  make: (g) => makeQuestion(g.mode, (g.n - 1) / (g.total - 1), g.used),
+  options: { mode: ["capitales", "pays"], zone: ["monde", "europe"] },
+  setup: (room, { mode, zone }) => ({ mode, zone, used: new Set() }),
+  info: (g) => ({ mode: g.mode, title: `Au plus proche, ${MODES[g.mode].title.toLowerCase()}${g.zone === "europe" ? " d'Europe" : ""}` }),
+  make: (g) => makeQuestion(g.mode, (g.n - 1) / (g.total - 1), g.used, g.zone),
   ask: questionView,
   answer: answerView,
 });

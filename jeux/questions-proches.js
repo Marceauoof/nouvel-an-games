@@ -19,9 +19,9 @@ export const MODES = {
 };
 
 // level va de 0 (début de partie) à 1 (fin) : les écarts se resserrent, et les pays peu connus arrivent à la fin.
-export function makeQuestion(mode, level, used = new Set()) {
+export function makeQuestion(mode, level, used = new Set(), zone = "monde") {
   const { pool, km } = MODES[mode];
-  const places = pool.filter((i) => level > 0.7 || !pays[i].rare);
+  const places = pool.filter((i) => (level > 0.7 || !pays[i].rare) && (zone !== "europe" || pays[i].europe));
   const ratio = 1.8 - 0.5 * level, gap = 300 - 150 * level;
   for (;;) {
     const target = pick(places);
