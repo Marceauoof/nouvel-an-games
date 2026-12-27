@@ -36,7 +36,7 @@ export const GAMES = {
     name: "Au plus proche", tag: "Capitales et pays", min: 1,
     icon: icon('<circle cx="24" cy="26" r="20" fill="#2f5fe0"/><path d="M8 20q8-9 17-6 2 7-5 9-1 8-6 9-7-3-6-12zM30 32q6-6 13-3-3 11-12 15-4-6-1-12z" fill="#7fe0c3"/><path d="M31 2a9 9 0 0 1 9 9c0 6-9 15-9 15s-9-9-9-15a9 9 0 0 1 9-9z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="2.500"/><circle cx="31" cy="11" r="3.500" fill="#fff6ee"/>'),
     rules: "Trouvez la capitale ou le pays le plus proche de celui affiché. 10 questions, et plus de points si vous êtes rapide.",
-    options: [["mode", "Mode", [["capitales", "Capitales"], ["pays", "Pays"]]]],
+    options: [["mode", "Mode", [["capitales", "Capitales"], ["pays", "Pays"]]], ["zone", "Région", [["monde", "Monde entier"], ["europe", "Europe"]]]],
   },
   quiz: {
     name: "Quiz de l'année", tag: "Que retenez-vous de 2026 ?", min: 1,
