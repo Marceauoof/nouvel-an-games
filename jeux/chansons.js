@@ -15,15 +15,15 @@ export const FRANCE = [
   ["Tomber la chemise", "Zebda", 1998], ["Je danse le Mia", "IAM", 1993], ["Caroline", "MC Solaar", 1991],
   ["Dernière danse", "Indila", 2013], ["Moi... Lolita", "Alizée", 2000], ["Je veux", "Zaz", 2010],
   ["Alors on danse", "Stromae", 2009], ["Papaoutai", "Stromae", 2013], ["Christine", "Christine and the Queens", 2014],
-  ["Sapés comme jamais", "Maître Gims", 2015], ["Djadja", "Aya Nakamura", 2018], ["Balance ton quoi", "Angèle", 2019],
+  ["Sapés comme jamais", "Gims", 2015], ["Djadja", "Aya Nakamura", 2018], ["Balance ton quoi", "Angèle", 2019],
   ["Basique", "Orelsan", 2017], ["Sur ma route", "Black M", 2014], ["Magic in the Air", "Magic System", 2014],
-  ["Je m'en vais", "Vianney", 2016], ["Bande organisée", "Jul", 2020], ["Zou bisou bisou", "Gillian Hills", 1961],
+  ["Je m'en vais", "Vianney", 2016], ["Bande organisée", "13 Organisé", 2020], ["Zou bisou bisou", "Gillian Hills", 1961],
 ];
 export const MONDE = [
   ["Dancing Queen", "ABBA", 1976], ["Gimme! Gimme! Gimme! (A Man After Midnight)", "ABBA", 1979], ["Billie Jean", "Michael Jackson", 1983],
   ["Bohemian Rhapsody", "Queen", 1975], ["Don't Stop Me Now", "Queen", 1979], ["Stayin' Alive", "Bee Gees", 1977],
   ["I Will Survive", "Gloria Gaynor", 1978], ["September", "Earth, Wind & Fire", 1978], ["Le Freak", "Chic", 1978],
-  ["Hotel California", "Eagles", 1976], ["Satisfaction", "The Rolling Stones", 1965], ["Smoke on the Water", "Deep Purple", 1972],
+  ["Hotel California", "Eagles", 1976], ["(I Can't Get No) Satisfaction", "The Rolling Stones", 1965], ["Smoke on the Water", "Deep Purple", 1972],
   ["Highway to Hell", "AC/DC", 1979], ["Another Brick in the Wall, Pt. 2", "Pink Floyd", 1979], ["Sweet Dreams (Are Made of This)", "Eurythmics", 1983],
   ["Take On Me", "a-ha", 1985], ["Wake Me Up Before You Go-Go", "Wham!", 1984], ["Like a Prayer", "Madonna", 1989],
   ["The Final Countdown", "Europe", 1986], ["Eye of the Tiger", "Survivor", 1982], ["Girls Just Want to Have Fun", "Cyndi Lauper", 1983],

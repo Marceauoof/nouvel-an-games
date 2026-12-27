@@ -5,6 +5,7 @@ import { FRANCE, MONDE } from "./chansons.js";
 import { findClip } from "./extraits.js";
 
 const LISTS = { mix: [...FRANCE, ...MONDE], france: FRANCE, monde: MONDE };
+const FRESH_MS = 10 * 60_000; // les liens de Deezer expirent au bout d'un quart d'heure : on les renouvelle avant
 const SPARE = 4; // morceaux tirés en plus, au cas où un extrait manque
 
 export const { min, options, start, begin, view, changed, play, next } = timed({
@@ -12,12 +13,15 @@ export const { min, options, start, begin, view, changed, play, next } = timed({
   setup: (room, { find, style, sound }) => ({ find, style, sound }),
   info: (g) => ({ title: "Blind test", find: g.find, sound: g.sound }),
   async prepare(room, g) {
-    const songs = draw(room, "blindtest", LISTS[g.style], g.total + SPARE);
+    const first = !g.list, done = first ? [] : g.list.slice(0, g.n);
+    const songs = first ? draw(room, "blindtest", LISTS[g.style], g.total + SPARE) : g.list.slice(g.n).map((x) => x.song);
     const clips = await Promise.all(songs.map(findClip));
-    g.list = songs.map((song, i) => ({ song, clip: clips[i] })).filter((x) => x.clip).slice(0, g.total);
+    const found = songs.map((song, i) => ({ song, clip: clips[i] })).filter((x) => x.clip).slice(0, g.total - done.length);
     // Les morceaux qui n'ont pas servi pourront ressortir.
-    for (const song of songs) if (!g.list.some((x) => x.song === song)) room.seen.blindtest.delete(song);
-    if (!g.list.length) return false;
+    for (const song of songs) if (!found.some((x) => x.song === song)) room.seen.blindtest.delete(song);
+    if (!found.length) return false;
+    g.list = [...done, ...found];
+    g.fresh = Date.now() + FRESH_MS;
     g.total = g.list.length;
     return true;
   },

@@ -8,12 +8,12 @@ const ANSWER_MS = 20_000;
 export const speedPoints = (left, span) => 500 + Math.round((500 * left) / span);
 
 // info : ce qui ne change pas pendant la partie. make : une question, avec options et correct.
-// prepare (facultatif) : va chercher de quoi jouer avant la première question, et renvoie faux en cas d'échec.
+// prepare (facultatif) : va chercher de quoi jouer jusqu'à g.fresh (une date), et renvoie faux en cas d'échec.
 // ask : ce que les joueurs voient. answer : ce qui s'ajoute une fois la question terminée.
 export function timed({ options, setup, info, prepare, make, ask: asked, answer }) {
   const begin = (room) => {
     const g = room.game;
-    if (prepare && !g.ready) return load(room);
+    if (prepare && !(Date.now() < g.fresh)) return load(room);
     g.n++; g.phase = "question"; g.answers = new Map();
     g.q = make(g);
     g.deadline = Date.now() + ANSWER_MS;
@@ -27,7 +27,6 @@ export function timed({ options, setup, info, prepare, make, ask: asked, answer 
     let ok = false;
     try { ok = await prepare(room, g); } catch (e) { console.error(e); }
     if (room.game !== g) return; // la partie a été arrêtée entre-temps
-    g.ready = ok;
     if (ok) return begin(room);
     g.phase = "fail";
     sendGame(room);

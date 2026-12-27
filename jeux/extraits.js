@@ -18,11 +18,14 @@ const SOURCES = [
 ];
 const https = (url) => typeof url === "string" && url.startsWith("https://");
 
+// « Titre (feat. X) » et « Titre » sont le même morceau, « Titre 2 » non.
+const bare = (s) => plain(String(s ?? "").replace(/\s*[([].*?[)\]]\s*/g, " "));
+const band = (s) => `${plain(s).replace(/^the /, "")} `;
 // On n'accepte que l'artiste d'origine, sans reprise ni version remaniée : le son doit correspondre à la réponse.
 export function choose(list, title, artist) {
-  const t = plain(title), a = plain(artist);
-  const good = list.filter((x) => https(x.audio) && !ALTERED.test(x.title) && plain(x.artist).startsWith(a) && plain(x.short).startsWith(t));
-  return good.find((x) => plain(x.title) === t) ?? good[0];
+  const t = bare(title), a = band(artist);
+  const good = list.filter((x) => https(x.audio) && !ALTERED.test(x.title) && band(x.artist).startsWith(a) && bare(x.short) === t);
+  return good.find((x) => plain(x.title) === plain(title)) ?? good[0];
 }
 export async function findClip([title, artist]) {
   const q = encodeURIComponent(`${artist} ${title}`);
