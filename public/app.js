@@ -13,7 +13,7 @@ const tab = () => sessionStorage, device = () => localStorage;
 let ws, retry = 0, queue = [];
 let screen = "home";       // home | name | host | player | end
 let seat = store.get(tab, "seat"); // { role, code, token } : la place à retrouver après une coupure
-let state = null, qr = "", myId = null, code = "", endText = "";
+let state = null, qr = "", myId = null, code = "", endText = "", fromLink = false;
 let draft = store.get(device, "me") ?? { name: "", avatar: Math.floor(Math.random() * AVATARS) };
 
 /* ---------- Connexion ---------- */
@@ -43,8 +43,15 @@ const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = null; },
   joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; screen = "player"; state = null; history.replaceState(null, "", "/"); },
   state(m) { const first = !state; state = m; first ? render() : patch(); },
-  found(m) { code = m.code; screen = "name"; render(); },
+  found(m) {
+    const scanned = fromLink;
+    fromLink = false; code = m.code;
+    if (screen !== "name") { screen = "name"; render(); }
+    // Après un scan, un joueur déjà connu sur ce téléphone entre sans rien saisir.
+    if (scanned && draft.name) send({ t: "join", code, ...draft });
+  },
   error(m) {
+    if (fromLink) { fromLink = false; act.home(); }
     if (screen === "home") code = "";
     toast(m.text);
     document.querySelectorAll("form button").forEach((b) => { b.disabled = false; });
@@ -205,8 +212,11 @@ app.addEventListener("change", (e) => {
 const linkCode = new URLSearchParams(location.search).get("code");
 // Un lien d'invitation vers un autre salon passe avant la place gardée en mémoire.
 if (linkCode && seat && seat.code !== linkCode) seat = null;
-if (!seat) { render(); if (linkCode) send0(linkCode); }
-function send0(c) { queue.push(JSON.stringify({ t: "check", code: c })); }
+if (!seat) {
+  // Lien ou QR code : on montre tout de suite le choix du pseudo, sans passer par la saisie du code.
+  if (linkCode) { fromLink = true; code = linkCode; screen = "name"; queue.push(JSON.stringify({ t: "check", code })); }
+  render();
+}
 connect();
 // Un petit message par minute : certains hébergeurs gratuits endorment un site sans trafic, ce qui effacerait les salons.
 setInterval(() => { if (seat && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 60_000);
