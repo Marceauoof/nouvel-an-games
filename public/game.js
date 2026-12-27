@@ -1,4 +1,4 @@
-// Écrans du jeu « Au plus proche » : la scène pour l'hôte, la manette pour les joueurs.
+// Écrans du jeu « Au plus proche » : la scène pour l'écran commun, la manette pour les joueurs.
 import { avatar } from "./art.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -8,11 +8,6 @@ const place = (n) => (n === 1 ? "1er" : `${n}e`);
 const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const ASK = { capitales: "Quelle capitale est la plus proche de cette ville ?", pays: "Quel pays est le plus proche de ce pays ?" };
 const RULE = { capitales: "Distance à vol d'oiseau", pays: "Distance de frontière à frontière, sans l'outre-mer" };
-
-const modeButtons = `<button class="main" data-do="start" data-mode="capitales">Capitales</button><button class="main" data-do="start" data-mode="pays">Pays</button>`;
-export const gamePicker = () => `<div class="picker" id="picker" hidden>
-  <div><h2>Au plus proche</h2><p>Trouvez la capitale ou le pays le plus proche. 10 questions.</p></div>
-  <div class="row">${modeButtons}</div></div>`;
 
 const timer = (g) => `<div class="timer"><b id="secs" role="timer"></b><i><s style="animation-duration:${g.span}ms;animation-delay:${Math.round(g.ms - g.span)}ms"></s></i></div>`;
 export function tick(g) {
@@ -32,12 +27,12 @@ export function stage(g, room) {
     const first = g.board.filter((r) => r.rank === 1).map((r) => r.name);
     const title = !g.board.length ? "Partie terminée" : first.length > 3 ? "Égalité en tête !" : `${first.join(" et ")} ${first.length > 1 ? "gagnent" : "gagne"} !`;
     return `${top}<section class="final"><h1>${esc(title)}</h1>${board(g.board)}
-      <div class="again"><h2>Rejouer</h2><div class="row">${modeButtons}<button class="ghost" data-do="stop">Retour au salon</button></div></div></section>`;
+      <div class="again"><div class="row"><button class="main" data-do="start">Rejouer</button><button class="ghost" data-do="stop">Retour au salon</button></div></div></section>`;
   }
   const ask = `<div class="ask"><p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1></div>`;
   if (g.phase === "question") return `${top}${ask}
     <ul class="tiles">${g.options.map((o, i) => `<li style="--c:${COLORS[i]}">${esc(o)}</li>`).join("")}</ul>
-    <footer>${timer(g)}<p>${RULE[g.mode]}</p><p>Réponses <b id="answers">${g.count} / ${g.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
+    <footer>${timer(g)}<p>${RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
   const a = g.answer;
   const order = g.options.map((_, i) => i).sort((x, y) => a.km[x] - a.km[y]);
   queueMicrotask(() => drawMap(g));
@@ -49,19 +44,22 @@ export function stage(g, room) {
 }
 
 /* ---------- Téléphone du joueur ---------- */
-export function pad(g, myId) {
-  const foot = `<p id="hostOff" role="status" hidden>L'hôte est déconnecté, il peut revenir à tout moment.</p><button class="link" data-do="leave">Quitter le salon</button>`;
-  if (g.phase === "end") return `<section class="top"><p>Partie terminée</p><h1>${g.me.rank === 1 ? "Vous gagnez !" : `Vous finissez ${place(g.me.rank)}`}</h1><p><b>${points(g.me.points)}</b></p></section>
+// lead : ce joueur mène la partie. alone : pas d'écran commun, donc la carte s'affiche ici.
+export function pad(g, myId, { lead, alone, foot }) {
+  if (g.phase === "end") return `<section class="top"><p>Partie terminée</p><h1>${!g.me ? "" : g.me.rank === 1 ? "Vous gagnez !" : `Vous finissez ${place(g.me.rank)}`}</h1><p><b>${g.me ? points(g.me.points) : ""}</b></p></section>
     <section class="sheet">${board(g.board, myId)}${foot}</section>`;
   const a = g.answer, right = a && g.mine === a.correct;
   const head = a
     ? `<h1 role="status">${right ? "Bien vu !" : g.mine === null ? "Trop tard" : "Raté"}</h1><p>${right ? `<b>+${num(g.me.gained)} points</b>` : `Réponse : <b>${esc(g.options[a.correct])}</b>`}</p>`
     : `<p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1>`;
+  if (a && alone) queueMicrotask(() => drawMap(g));
   return `<section class="top"><p class="step">Question ${g.n} sur ${g.total}</p>${head}</section>
     <section class="sheet">${a ? "" : timer(g)}
+      ${a && lead ? `<button class="main" data-do="next">${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}
       <div class="picks">${g.options.map((o, i) => `<button style="--c:${COLORS[i]}" data-do="answer" data-i="${i}" ${a || g.mine !== null ? "disabled" : ""}
         class="${g.mine === i ? "mine" : ""} ${a ? (i === a.correct ? "yes" : "no") : ""}">${a && i === a.correct ? "✓ " : ""}${esc(o)}${a ? `<small>${distance(g, i)}${g.mine === i ? ", votre choix" : ""}</small>` : ""}</button>`).join("")}</div>
-      <p class="note" role="status">${a ? `${place(g.me.rank)} sur ${g.players}, avec ${points(g.me.points)}` : g.mine !== null ? "Réponse envoyée. On attend les autres." : RULE[g.mode]}</p>${foot}</section>`;
+      <p class="note" role="status">${a ? `${place(g.me.rank)} sur ${g.players}, avec ${points(g.me.points)}` : g.mine !== null ? "Réponse envoyée. On attend les autres." : RULE[g.mode]}</p>
+      ${a && alone ? `<div class="map" id="map" role="img" aria-label="Carte centrée sur ${esc(g.target)}"></div>` : ""}${foot}</section>`;
 }
 
 /* ---------- Carte de la réponse ---------- */
