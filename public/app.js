@@ -2,7 +2,7 @@ import { avatar, discoBall, spots } from "./art.js";
 import { stage, pad } from "./game.js";
 import { TEAMS, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
-import { listen, toggleSound } from "./son.js";
+import { listen, toggleSound, setVolume } from "./son.js";
 import * as soiree from "./soiree.js";
 import { dessin, rapide, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
@@ -342,6 +342,7 @@ const forms = {
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
   guessForm() { play({ text: $("#guess").value }); },
 };
+app.addEventListener("input", (e) => { if (e.target.id === "volume") setVolume(e.target.value / 100); });
 app.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.submitter && !["addForm", "tryForm"].includes(e.target.id)) e.submitter.disabled = true;

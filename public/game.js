@@ -8,8 +8,7 @@ const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const ASK = { capitales: "Quelle capitale est la plus proche de cette ville ?", pays: "Quel pays est le plus proche de ce pays ?" };
 const plain = (g) => g.game !== "proche"; // sans carte ni distances
 const blind = (g) => g.game === "blindtest";
-const subject = (g) => (blind(g) ? (g.find === "artiste" ? "Qui chante ?" : "Quel est ce morceau ?") : g.target);
-const soundButton = `<button class="second" id="sound" data-do="sound">Écouter l'extrait</button>`;
+const soundButton = `<div class="sound"><button class="second" id="sound" data-do="sound">Écouter l'extrait</button><label>Volume <input type="range" id="volume" min="0" max="100" step="5"></label></div>`;
 const source = (a) => (a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Écouter en entier sur ${esc(a.source)}</a>` : "");
 // Avant la première question du blind test : les extraits arrivent, ou n'arrivent pas.
 const loading = (g) => (g.phase === "load" ? ["On prépare la musique", "Quelques secondes de patience."] : g.phase === "fail" ? ["La musique ne répond pas", "Vérifiez la connexion, puis réessayez."] : null);
@@ -27,12 +26,12 @@ export function stage(g, room, onward) {
       <div class="again"><div class="row">${onward || `<button class="main" data-do="start">Rejouer</button>`}<button class="ghost" data-do="stop">${onward ? "Tout arrêter" : "Retour au salon"}</button></div></div></section>`;
   }
   if (loading(g)) return `${top}<div class="ask" role="status"><h1>${loading(g)[0]}</h1><p>${loading(g)[1]}</p></div><footer>${g.phase === "fail" ? `<button class="main" data-do="next">Réessayer</button>` : ""}</footer>`;
-  const ask = `<div class="ask ${plain(g) ? "long" : ""}"><p>${plain(g) ? "" : ASK[g.mode]}</p><h1>${esc(subject(g))}</h1></div>`;
+  const ask = `<div class="ask ${plain(g) ? "long" : ""}"><p>${plain(g) ? "" : ASK[g.mode]}</p><h1>${esc(g.target)}</h1></div>`;
   if (g.phase === "question") return `${top}${ask}
     <ul class="tiles">${g.options.map((o, i) => `<li style="--c:${COLORS[i]}">${esc(o)}</li>`).join("")}</ul>
     <footer>${timer(g)}${blind(g) ? soundButton : ""}<p>${plain(g) ? "" : RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
   const a = g.answer, counts = (i) => `${g.picks[i]} ${g.picks[i] > 1 ? "réponses" : "réponse"}`;
-  if (plain(g)) return `${top}<section class="reveal"><div class="ask"><p>${esc(subject(g))}</p><h1>${esc(g.options[a.correct])}</h1><p>${esc(a.note)}</p>${blind(g) ? `<p class="clip">${soundButton} ${source(a)}</p>` : ""}</div>
+  if (plain(g)) return `${top}<section class="reveal"><div class="ask"><p>${esc(g.target)}</p><h1>${esc(g.options[a.correct])}</h1><p>${esc(a.note)}</p>${blind(g) ? `<div class="clip">${soundButton} ${source(a)}</div>` : ""}</div>
     <div class="result"><ul class="dist">${g.options.map((o, i) => `<li class="${i === a.correct ? "yes" : ""}" style="--c:${COLORS[i]}"><span>${esc(o)}</span><b></b><em>${counts(i)}</em></li>`).join("")}</ul>
     ${teamBoard(g.teams)}${board(g.board)}</div></section>`;
   const order = g.options.map((_, i) => i).sort((x, y) => a.km[x] - a.km[y]);
@@ -54,7 +53,7 @@ export function pad(g, myId, { lead, alone, foot }) {
   const a = g.answer, right = a && g.mine === a.correct;
   const head = a
     ? `<h1 role="status">${right ? "Bien vu !" : g.mine === null ? "Trop tard" : "Raté"}</h1><p>${right ? `<b>+${num(g.me.gained)} points</b>` : `Réponse : <b>${esc(g.options[a.correct])}</b>`}</p>`
-    : plain(g) ? `<h1 class="long">${esc(subject(g))}</h1>` : `<p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1>`;
+    : plain(g) ? `<h1 class="long">${esc(g.target)}</h1>` : `<p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1>`;
   const map = a && alone && !plain(g);
   if (map) queueMicrotask(() => drawMap(g));
   return `<section class="top"><p class="step">Question ${g.n} sur ${g.total}</p>${head}</section>

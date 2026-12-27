@@ -2,23 +2,35 @@
 import { draw, shuffle } from "./salon.js";
 import { timed } from "./chrono.js";
 import { FRANCE, MONDE } from "./chansons.js";
+import { FILMS, SERIES, JEUX, ANIMES, DESSINS } from "./oeuvres.js";
 import { findClip } from "./extraits.js";
 
-const LISTS = { mix: [...FRANCE, ...MONDE], france: FRANCE, monde: MONDE };
+const songs = (kind, list) => list.map(([title, artist, year]) => ({ kind, title, artist, year }));
+const works = (kind, list) => list.map(([work, title, artist, album]) => ({ kind, work, title, artist, album }));
+const KINDS = {
+  france: songs("france", FRANCE), monde: songs("monde", MONDE),
+  films: works("films", FILMS), series: works("series", SERIES), jeux: works("jeux", JEUX), animes: works("animes", ANIMES), dessins: works("dessins", DESSINS),
+};
+const ecrans = ["films", "series", "jeux", "animes", "dessins"].flatMap((k) => KINDS[k]);
+const mix = [...KINDS.france, ...KINDS.monde];
+const LISTS = { mix, ...KINDS, ecrans, tout: [...mix, ...ecrans] };
+const ASK = { films: "C'est quel film ?", series: "C'est quelle série ?", jeux: "C'est quel jeu vidéo ?", animes: "C'est quel animé ?", dessins: "C'est quel dessin animé ?", titre: "Quel est ce morceau ?", artiste: "Qui chante ?" };
+// « Naruto » et « Naruto Shippuden » ne vont pas ensemble : on ne saurait pas lequel choisir.
+const twins = (a, b) => a.startsWith(b) || b.startsWith(a);
 const FRESH_MS = 10 * 60_000; // les liens de Deezer expirent au bout d'un quart d'heure : on les renouvelle avant
 const SPARE = 4; // morceaux tirés en plus, au cas où un extrait manque
 
 export const { min, options, start, begin, view, changed, play, next } = timed({
-  options: { find: ["titre", "artiste"], style: ["mix", "france", "monde"], sound: ["hote", "tous"] },
+  options: { find: ["titre", "artiste"], style: ["mix", "france", "monde", "films", "series", "jeux", "animes", "dessins", "ecrans", "tout"], sound: ["hote", "tous"] },
   setup: (room, { find, style, sound }) => ({ find, style, sound }),
-  info: (g) => ({ title: "Blind test", find: g.find, sound: g.sound }),
+  info: (g) => ({ title: "Blind test", sound: g.sound }),
   async prepare(room, g) {
     const first = !g.list, done = first ? [] : g.list.slice(0, g.n);
-    const songs = first ? draw(room, "blindtest", LISTS[g.style], g.total + SPARE) : g.list.slice(g.n).map((x) => x.song);
-    const clips = await Promise.all(songs.map(findClip));
-    const found = songs.map((song, i) => ({ song, clip: clips[i] })).filter((x) => x.clip).slice(0, g.total - done.length);
+    const picks = first ? draw(room, "blindtest", LISTS[g.style], g.total + SPARE) : g.list.slice(g.n).map((x) => x.song);
+    const clips = await Promise.all(picks.map(findClip));
+    const found = picks.map((song, i) => ({ song, clip: clips[i] })).filter((x) => x.clip).slice(0, g.total - done.length);
     // Les morceaux qui n'ont pas servi pourront ressortir.
-    for (const song of songs) if (!found.some((x) => x.song === song)) room.seen.blindtest.delete(song);
+    for (const song of picks) if (!found.some((x) => x.song === song)) room.seen.blindtest.delete(song);
     if (!found.length) return false;
     g.list = [...done, ...found];
     g.fresh = Date.now() + FRESH_MS;
@@ -26,14 +38,16 @@ export const { min, options, start, begin, view, changed, play, next } = timed({
     return true;
   },
   make(g) {
-    const { song, clip } = g.list[g.n - 1], [title, artist, year] = song;
-    // Mauvaises réponses : même langue, époque proche, et jamais deux fois le même artiste.
-    const near = (FRANCE.includes(song) ? FRANCE : MONDE).filter((s) => s[1] !== artist).sort((a, b) => Math.abs(a[2] - year) - Math.abs(b[2] - year)).slice(0, 14);
-    const others = [];
-    for (const s of shuffle(near)) if (others.length < 3 && !others.some((o) => o[1] === s[1])) others.push(s);
-    const list = shuffle([song, ...others]), at = g.find === "artiste" ? 1 : 0;
-    return { options: list.map((s) => s[at]), correct: list.indexOf(song), note: `« ${title} », ${artist}, ${year}`, clip };
+    const { song, clip } = g.list[g.n - 1], { kind, work, title, artist, year } = song;
+    const name = (s) => (work ? s.work : g.find === "artiste" ? s.artist : s.title);
+    // Mauvaises réponses : même genre ou même langue, époque proche pour les chansons, et jamais deux fois le même artiste.
+    let near = KINDS[kind].filter((s) => s !== song && (work || s.artist !== artist));
+    if (!work) near = near.sort((a, b) => Math.abs(a.year - year) - Math.abs(b.year - year)).slice(0, 14);
+    const list = [song];
+    for (const s of shuffle(near)) if (list.length < 4 && !list.some((o) => twins(name(o), name(s)) || (!work && o.artist === s.artist))) list.push(s);
+    shuffle(list);
+    return { target: ASK[work ? kind : g.find], options: list.map(name), correct: list.indexOf(song), note: `« ${title} », ${artist}${year ? `, ${year}` : ""}`, clip };
   },
-  ask: (q) => ({ options: q.options, audio: q.clip.audio }),
+  ask: (q) => ({ target: q.target, options: q.options, audio: q.clip.audio }),
   answer: (q) => ({ correct: q.correct, note: q.note, link: q.clip.link, source: q.clip.source }),
 });
