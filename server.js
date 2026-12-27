@@ -7,13 +7,17 @@ import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import QRCode from "qrcode";
 import { send, online, gameView } from "./jeux/salon.js";
+import * as points from "./jeux/points.js";
 import * as proche from "./jeux/proche.js";
 import * as hotseat from "./jeux/hotseat.js";
 import * as undercover from "./jeux/undercover.js";
 import * as roulette from "./jeux/roulette.js";
+import * as quiz from "./jeux/quiz.js";
+import * as dessin from "./jeux/dessin.js";
+import * as rapide from "./jeux/rapide.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
-const GAMES = { hotseat, undercover, roulette, proche };
+const GAMES = { hotseat, undercover, roulette, proche, quiz, dessin, rapide };
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
@@ -55,15 +59,18 @@ function broadcast(room) {
   keepChief(room);
   const msg = {
     t: "state", code: room.code, url: room.url, locked: room.locked, screen: room.screen, chief: room.chief, pick: room.pick, opts: room.opts,
+    teams: room.teams, count: room.count, teamTotals: room.teamTotals,
     hostOn: room.screen ? !!room.host : !!room.players.get(room.chief)?.ws,
-    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws || p.local, local: p.local })),
+    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws || p.local, local: p.local, team: p.team, total: p.total })),
   };
   send(room.host, msg);
   for (const p of room.players.values()) send(p.ws, msg);
   if (room.game) room.game.def.changed(room);
 }
 function stopGame(room) {
-  clearTimeout(room.game?.timer);
+  if (!room.game) return;
+  points.commit(room); // une partie arrêtée en route compte aussi
+  clearTimeout(room.game.timer);
   room.game = null;
 }
 
@@ -121,7 +128,8 @@ function addPlayer(room, msg, local = false) {
   if ([...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) return "Ce nom est déjà pris dans ce salon.";
   if (room.players.size >= MAX_PLAYERS) return "Ce salon est complet.";
   const avatar = Number.isInteger(msg.avatar) && msg.avatar >= 0 && msg.avatar < AVATARS ? msg.avatar : randomInt(AVATARS);
-  const p = { id: "p" + room.nextId++, token: token(), name, avatar, local, ws: null, left: Date.now(), points: 0, gained: 0 };
+  const p = { id: "p" + room.nextId++, token: token(), name, avatar, local, ws: null, left: Date.now(), points: 0, gained: 0, played: false, total: 0, team: null };
+  points.joinTeam(room, p);
   room.players.set(p.id, p);
   return p;
 }
@@ -136,6 +144,7 @@ const outside = {
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
     const room = {
       code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null,
+      teams: 0, count: true, teamTotals: [],
       pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
       opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
     };
@@ -168,6 +177,11 @@ const outside = {
     send(ws, { t: "gone" });
   },
 };
+function changeTeam(room, p, team) {
+  if (room.game || !p || !Number.isInteger(team) || team < 0 || team >= room.teams) return;
+  p.team = team;
+  broadcast(room);
+}
 const sameStep = (room, msg) => room.game && msg.n === room.game.n && msg.phase === room.game.phase;
 const asHost = {
   lock(room, msg) { room.locked = !!msg.on; broadcast(room); },
@@ -192,12 +206,23 @@ const asHost = {
     if (Object.hasOwn(options, msg.key) && options[msg.key].includes(msg.value)) room.opts[msg.game][msg.key] = msg.value;
     broadcast(room);
   },
+  // Les règles du salon, communes à tous les jeux : équipes et comptage des points.
+  rules(room, msg) {
+    if (room.game) return;
+    if (points.TEAM_COUNTS.includes(msg.teams) && msg.teams !== room.teams) points.setTeams(room, msg.teams);
+    if (typeof msg.count === "boolean") room.count = msg.count;
+    if (msg.deal && room.teams) points.deal(room);
+    if (msg.reset) points.resetEvening(room);
+    broadcast(room);
+  },
+  team(room, msg, p) { changeTeam(room, room.players.get(msg.id) ?? p, msg.team); },
   start(room) {
     if (room.game && room.game.phase !== "end") return;
     const id = room.pick, def = GAMES[id], here = def.enough?.(room) ?? online(room).length;
     if (here < def.min) return def.min === 1 ? "Il faut au moins un joueur pour commencer." : `Il faut au moins ${def.min} joueurs pour ce jeu.`;
     const error = def.start(room, room.opts[id]);
     if (error) return error;
+    points.resetGame(room);
     Object.assign(room.game, { id, def });
     def.begin(room);
   },
@@ -207,9 +232,11 @@ const asHost = {
   stop(room) {
     stopGame(room);
     for (const ws of [room.host, ...online(room).map((p) => p.ws)]) send(ws, { t: "game", phase: null });
+    broadcast(room);
   },
 };
 const asPlayer = {
+  team(room, msg, p) { changeTeam(room, p, msg.team); },
   play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, false); },
   leave(room, msg, p) {
     room.players.delete(p.id);

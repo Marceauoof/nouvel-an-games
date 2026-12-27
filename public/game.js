@@ -1,65 +1,60 @@
-// Écrans du jeu « Au plus proche » : la scène pour l'écran commun, la manette pour les joueurs.
-import { avatar } from "./art.js";
+// Écrans des jeux de questions (« Au plus proche » et « Quiz de l'année ») : la scène pour l'écran commun, la manette pour les joueurs.
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const num = (n) => n.toLocaleString("fr-FR");
-const points = (n) => `${num(n)} ${n > 1 ? "points" : "point"}`;
+import { esc, num, points, board, teamBoard, timer, winners } from "./commun.js";
+
 const place = (n) => (n === 1 ? "1er" : `${n}e`);
 const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const ASK = { capitales: "Quelle capitale est la plus proche de cette ville ?", pays: "Quel pays est le plus proche de ce pays ?" };
+const quiz = (g) => g.game === "quiz";
 const RULE = { capitales: "Distance à vol d'oiseau", pays: "Distance de frontière à frontière, sans l'outre-mer" };
 
-const timer = (g) => `<div class="timer"><b id="secs" role="timer"></b><i><s style="animation-duration:${g.span}ms;animation-delay:${Math.round(g.ms - g.span)}ms"></s></i></div>`;
-export function tick(g) {
-  const el = document.getElementById("secs");
-  if (el) el.textContent = Math.max(0, Math.ceil((g.end - performance.now()) / 1000));
-}
 const distance = (g, i) => (g.mode === "pays" && g.answer.km[i] === 0 ? "frontière commune" : `${num(g.answer.km[i])} km`);
-const board = (list, me) => `<ol class="board">${list.map((r) =>
-  `<li class="${r.id === me ? "me" : ""}"><b>${r.rank}</b>${avatar(r.avatar)}<span>${esc(r.name)}</span><em>${num(r.points)}</em></li>`).join("")}</ol>`;
 
 /* ---------- Écran de l'hôte ---------- */
 export function stage(g, room) {
-  const top = `<header><p>${g.phase === "end" ? `Au plus proche, ${esc(g.title.toLowerCase())}` : `Question <b>${g.n}</b> sur ${g.total}`}</p>
+  const top = `<header><p>${g.phase === "end" ? esc(g.title) : `Question <b>${g.n}</b> sur ${g.total}`}</p>
     <p class="where">Code <b>${esc(room.code)}</b></p>${g.phase === "end" ? "" : `<button class="ghost" data-do="stop">Arrêter la partie</button>`}
     ${g.phase === "reveal" ? `<button class="second" data-do="next" data-focus>${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}</header>`;
   if (g.phase === "end") {
-    const first = g.board.filter((r) => r.rank === 1).map((r) => r.name);
-    const title = !g.board.length ? "Partie terminée" : first.length > 3 ? "Égalité en tête !" : `${first.join(" et ")} ${first.length > 1 ? "gagnent" : "gagne"} !`;
-    return `${top}<section class="final"><h1>${esc(title)}</h1>${board(g.board)}
+    return `${top}<section class="final"><h1>${esc(winners(g.board, g.teams))}</h1>${teamBoard(g.teams)}${board(g.board)}
       <div class="again"><div class="row"><button class="main" data-do="start">Rejouer</button><button class="ghost" data-do="stop">Retour au salon</button></div></div></section>`;
   }
-  const ask = `<div class="ask"><p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1></div>`;
+  const ask = `<div class="ask ${quiz(g) ? "long" : ""}"><p>${quiz(g) ? "" : ASK[g.mode]}</p><h1>${esc(g.target)}</h1></div>`;
   if (g.phase === "question") return `${top}${ask}
     <ul class="tiles">${g.options.map((o, i) => `<li style="--c:${COLORS[i]}">${esc(o)}</li>`).join("")}</ul>
-    <footer>${timer(g)}<p>${RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
-  const a = g.answer;
+    <footer>${timer(g)}<p>${quiz(g) ? "" : RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
+  const a = g.answer, counts = (i) => `${g.picks[i]} ${g.picks[i] > 1 ? "réponses" : "réponse"}`;
+  if (quiz(g)) return `${top}<section class="reveal"><div class="ask"><p>${esc(g.target)}</p><h1>${esc(g.options[a.correct])}</h1><p>${esc(a.note)}</p></div>
+    <div class="result"><ul class="dist">${g.options.map((o, i) => `<li class="${i === a.correct ? "yes" : ""}" style="--c:${COLORS[i]}"><span>${esc(o)}</span><b></b><em>${counts(i)}</em></li>`).join("")}</ul>
+    ${teamBoard(g.teams)}${board(g.board)}</div></section>`;
   const order = g.options.map((_, i) => i).sort((x, y) => a.km[x] - a.km[y]);
   queueMicrotask(() => drawMap(g));
   return `${top}<section class="reveal"><div class="map" id="map" role="img" aria-label="Carte centrée sur ${esc(g.target)}"></div>
     <div class="result"><div class="ask"><p>${esc(g.target)}${a.from.detail ? ` (${esc(a.from.detail)})` : ""}, ${g.mode === "pays" ? "le" : "la"} plus proche était</p><h1>${esc(g.options[a.correct])}</h1></div>
     <ul class="dist">${order.map((i) => `<li class="${i === a.correct ? "yes" : ""}" style="--c:${COLORS[i]}"><span>${esc(g.options[i])}${a.places[i].detail ? `<small>${esc(a.places[i].detail)}</small>` : ""}</span>
-      <b>${distance(g, i)}</b><em>${g.picks[i]} ${g.picks[i] > 1 ? "réponses" : "réponse"}</em></li>`).join("")}</ul>
-    ${board(g.board)}</div></section>`;
+      <b>${distance(g, i)}</b><em>${counts(i)}</em></li>`).join("")}</ul>
+    ${teamBoard(g.teams)}${board(g.board)}</div></section>`;
 }
 
 /* ---------- Téléphone du joueur ---------- */
 // lead : ce joueur mène la partie. alone : pas d'écran commun, donc la carte s'affiche ici.
 export function pad(g, myId, { lead, alone, foot }) {
   if (g.phase === "end") return `<section class="top"><p>Partie terminée</p><h1>${!g.me ? "" : g.me.rank === 1 ? "Vous gagnez !" : `Vous finissez ${place(g.me.rank)}`}</h1><p><b>${g.me ? points(g.me.points) : ""}</b></p></section>
-    <section class="sheet">${board(g.board, myId)}${foot}</section>`;
+    <section class="sheet">${teamBoard(g.teams)}${board(g.board, myId)}${foot}</section>`;
   const a = g.answer, right = a && g.mine === a.correct;
   const head = a
     ? `<h1 role="status">${right ? "Bien vu !" : g.mine === null ? "Trop tard" : "Raté"}</h1><p>${right ? `<b>+${num(g.me.gained)} points</b>` : `Réponse : <b>${esc(g.options[a.correct])}</b>`}</p>`
-    : `<p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1>`;
-  if (a && alone) queueMicrotask(() => drawMap(g));
+    : quiz(g) ? `<h1 class="long">${esc(g.target)}</h1>` : `<p>${ASK[g.mode]}</p><h1>${esc(g.target)}</h1>`;
+  const map = a && alone && !quiz(g);
+  if (map) queueMicrotask(() => drawMap(g));
   return `<section class="top"><p class="step">Question ${g.n} sur ${g.total}</p>${head}</section>
     <section class="sheet">${a ? "" : timer(g)}
       ${a && lead ? `<button class="main" data-do="next">${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}
       <div class="picks">${g.options.map((o, i) => `<button style="--c:${COLORS[i]}" data-do="answer" data-i="${i}" ${a || g.mine !== null ? "disabled" : ""}
-        class="${g.mine === i ? "mine" : ""} ${a ? (i === a.correct ? "yes" : "no") : ""}">${a && i === a.correct ? "✓ " : ""}${esc(o)}${a ? `<small>${distance(g, i)}${g.mine === i ? ", votre choix" : ""}</small>` : ""}</button>`).join("")}</div>
-      <p class="note" role="status">${a ? `${place(g.me.rank)} sur ${g.players}, avec ${points(g.me.points)}` : g.mine !== null ? "Réponse envoyée. On attend les autres." : RULE[g.mode]}</p>
-      ${a && alone ? `<div class="map" id="map" role="img" aria-label="Carte centrée sur ${esc(g.target)}"></div>` : ""}${foot}</section>`;
+        class="${g.mine === i ? "mine" : ""} ${a ? (i === a.correct ? "yes" : "no") : ""}">${a && i === a.correct ? "✓ " : ""}${esc(o)}${!a ? "" : quiz(g) ? (g.mine === i ? "<small>votre choix</small>" : "") : `<small>${distance(g, i)}${g.mine === i ? ", votre choix" : ""}</small>`}</button>`).join("")}</div>
+      <p class="note" role="status">${a ? `${g.me ? `${place(g.me.rank)} sur ${g.players}, avec ${points(g.me.points)}` : ""}` : g.mine !== null ? "Réponse envoyée. On attend les autres." : quiz(g) ? "Plus vous êtes rapide, plus vous gagnez de points." : RULE[g.mode]}</p>
+      ${a && quiz(g) ? `<p class="note">${esc(a.note)}</p>` : ""}${a ? teamBoard(g.teams) : ""}
+      ${map ? `<div class="map" id="map" role="img" aria-label="Carte centrée sur ${esc(g.target)}"></div>` : ""}${foot}</section>`;
 }
 
 /* ---------- Carte de la réponse ---------- */

@@ -1,7 +1,10 @@
 // Jeu « Undercover » : tout le monde a le même mot, sauf les imposteurs. Les indices se donnent à voix haute.
-import { online, face, draw, shuffle, sendGame, sendProgress, progress } from "./salon.js";
+import { online, face, draw, shuffle, sendGame, sendProgress, progress, plain } from "./salon.js";
+import { award } from "./points.js";
 import { PAIRES } from "./textes.js";
 
+// Points de chaque rôle selon le camp qui gagne. Les imposteurs, moins nombreux, gagnent davantage.
+const WIN = { civil: { civil: 2000 }, impostors: { undercover: 4000, white: 4000 }, white: { white: 4000 } };
 export const min = 3;
 export const options = { count: [1, 2, 3], white: [false, true], known: [false, true] };
 
@@ -16,7 +19,12 @@ export function start(room, { count, white, known }) {
 export const begin = sendGame;
 
 const alive = (g) => [...g.seats.values()].filter((s) => s.alive);
-const step = (room, phase) => { room.game.n++; room.game.phase = phase; sendGame(room); };
+const step = (room, phase) => {
+  const g = room.game;
+  g.n++; g.phase = phase;
+  if (phase === "end") for (const s of g.seats.values()) if (room.players.has(s.id)) award(room.players.get(s.id), WIN[g.winner][s.role] ?? 0);
+  sendGame(room);
+};
 function winner(g) {
   const civils = alive(g).filter((s) => s.role === "civil").length;
   return civils === alive(g).length ? "civil" : civils <= 1 ? "impostors" : null;
@@ -87,7 +95,6 @@ export function changed(room) {
   if (done.size && voters(room).every((p) => done.has(p.id))) g.phase === "role" ? newRound(room) : count(room);
   else sendProgress(room, state(room));
 }
-const plain = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "").replace(/[sx]\b/g, "");
 export function play(room, msg, p) {
   const g = room.game, me = p && g.seats.get(p.id);
   if (!me) return;

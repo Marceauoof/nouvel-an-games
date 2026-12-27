@@ -1,8 +1,9 @@
 // Jeu « Hot Seat » : « Qui est le plus susceptible de… », chacun vote pour une personne du salon.
 import { online, present, face, draw, shuffle, sendGame, sendProgress, progress } from "./salon.js";
+import { award } from "./points.js";
 import { SUSCEPTIBLE } from "./textes.js";
 
-const QUESTIONS = 10, MAX_CUSTOM = 30;
+const QUESTIONS = 10, MAX_CUSTOM = 30, WITH_MOST = 500; // points pour avoir voté comme la majorité
 export const min = 2;
 export const options = { questions: ["auto", "perso"] };
 
@@ -30,6 +31,12 @@ function count(room) {
   g.result = [...room.players.values()].map((p) => ({ ...face(p), votes: votes.filter((id) => id === p.id).length }))
     .filter((r) => r.votes).sort((a, b) => b.votes - a.votes);
   for (const r of g.result) g.totals.set(r.id, { ...r, votes: (g.totals.get(r.id)?.votes ?? 0) + r.votes });
+  // Il faut au moins deux votes pour la même personne : sinon, personne n'a deviné l'avis du groupe.
+  const most = g.result[0]?.votes >= 2 ? new Set(g.result.filter((r) => r.votes === g.result[0].votes).map((r) => r.id)) : new Set();
+  for (const p of room.players.values()) {
+    p.gained = 0;
+    if (g.votes.has(p.id)) award(p, most.has(g.votes.get(p.id)) ? WITH_MOST : 0);
+  }
   g.phase = "result";
   sendGame(room);
 }
@@ -40,7 +47,7 @@ export function view(room, p) {
   if (g.phase === "write") return { ...v, progress: state(room), done: !!p && g.written.has(p.id) };
   if (g.phase === "end") return { ...v, board: [...g.totals.values()].sort((a, b) => b.votes - a.votes) };
   v.question = g.list[g.n - 1];
-  if (g.phase === "result") return { ...v, result: g.result };
+  if (g.phase === "result") return { ...v, result: g.result, gained: p && g.votes.has(p.id) ? p.gained : null };
   return { ...v, progress: state(room), choices: [...room.players.values()].map(face), mine: (p && g.votes.get(p.id)) ?? null };
 }
 export function changed(room) {

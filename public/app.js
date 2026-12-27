@@ -1,7 +1,12 @@
 import { avatar, discoBall, spots } from "./art.js";
-import { stage, pad, tick } from "./game.js";
-import { GAMES, gameCards, setup } from "./catalogue.js";
+import { stage, pad } from "./game.js";
+import { TEAMS, tick, waitingText, scores, evening } from "./commun.js";
+import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
 import * as soiree from "./soiree.js";
+import { dessin, rapide, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
+
+const SCREENS = { ...soiree, dessin, rapide };
+const asksQuestions = (id) => id === "proche" || id === "quiz"; // ces deux jeux ont leur propre écran de télé
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -48,15 +53,19 @@ const on = {
   joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; qr = m.qr; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
   state(m) { const first = !state; state = m; first ? render() : patch(); },
   game(m) {
-    game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0) } : null;
+    game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0), shownAt: performance.now() } : null;
+    if (game) loadInk(game);
     if (state) render(); // sinon la page s'affichera avec l'état du salon, qui suit
   },
+  ink(m) { receiveInk(m, game); },
+  said(m) { receiveSaid(m, game); },
+  near(m) { toast(`« ${m.text} », vous y êtes presque !`); },
   // Quelqu'un a répondu : seuls les compteurs changent, pour ne pas gêner ceux qui écrivent.
   progress(m) {
     if (!game) return;
     game.progress = m;
     if ($("#answers")) $("#answers").textContent = `${m.count} / ${m.of}`;
-    if ($("#waiting")) $("#waiting").textContent = soiree.waitingText(m);
+    if ($("#waiting")) $("#waiting").textContent = waitingText(m);
   },
   found(m) {
     const known = fromLink || screen === "code";
@@ -87,23 +96,25 @@ function render() {
   // Si l'étape n'a pas changé, on garde ce qui est en train d'être écrit et le mot secret resté ouvert.
   const typed = same ? [...app.querySelectorAll("input[id]")].map((i) => [i.id, i.value]) : [], active = same && document.activeElement?.id, open = same && $(".secret")?.open;
   const top = same ? scrollY : 0;
-  app.className = playing ? (screen !== "host" ? "pad" : game.game === "proche" ? "stage" : "pad wide") : screen === "code" ? "code-screen" : screen;
+  app.className = playing ? (screen !== "host" ? "pad" : asksQuestions(game.game) ? "stage" : "pad wide") + (playing && game.game === "dessin" && game.phase === "draw" ? " drawing" : "") : screen === "code" ? "code-screen" : screen;
   app.innerHTML = playing ? playView() : views[screen]();
   for (const [id, value] of typed) { const el = document.getElementById(id); if (el) el.value = value; }
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
   if (open && $(".secret")) $(".secret").open = true;
-  if (playing) { tick(game); scrollTo(0, top); }
+  if (playing) { tick(game); mountInk(game, screen === "host" ? null : myId, play); scrollTo(0, top); }
   if (state && (screen === "host" || screen === "player")) patch();
   $("[data-focus]")?.focus({ preventScroll: true });
 }
 function playView() {
   const lead = leads(), over = game.phase === "end", host = screen === "host";
-  if (host && game.game === "proche") return stage(game, state);
+  if (host && asksQuestions(game.game)) return stage(game, state);
   const foot = `<p id="hostOff" role="status" hidden>${state.screen ? "L'écran commun est déconnecté, il peut revenir à tout moment." : "L'hôte est déconnecté. Quelqu'un d'autre prendra la main au bout d'une minute."}</p><div class="foot">
     ${lead && over ? `<button class="main" data-do="start">Rejouer</button>` : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
     ${host ? "" : `<button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
-  if (game.game === "proche") return pad(game, myId, { lead, alone: !state.screen, foot });
-  return soiree[game.game](game, { me: host ? null : myId, lead, foot });
+  if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
+  // Hot Seat et Undercover finissent sur leur propre bilan : les points viennent dessous.
+  const extra = over && game.count && soiree[game.game] ? scores(game, host ? null : myId) : "";
+  return SCREENS[game.game](game, { me: host ? null : myId, lead, foot: extra + foot });
 }
 const views = {
   home() {
@@ -156,6 +167,7 @@ const views = {
       <div class="setup" id="setup"></div>
       <p class="empty" id="empty">Scannez le QR code ou tapez le code pour apparaître ici.</p>
       <ul id="people"></ul>
+      <div class="evening" id="evening"></div>
     </section>`,
   player: () => `
     <section class="wait">
@@ -167,7 +179,7 @@ const views = {
       <button class="main" data-do="share">Inviter quelqu'un</button>
       <p class="warn" id="localWarn" hidden>Ce lien marche seulement pour les téléphones connectés au même Wi-Fi.</p>
     </section>
-    <section class="others"><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
+    <section class="others"><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="evening" id="evening"></div><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
   end: () => `${spots()}<div class="card"><h1>${esc(endText)}</h1><button class="main" data-do="reload">Retour à l'accueil</button></div>`,
 };
 
@@ -193,11 +205,18 @@ function patch() {
     if (!li) {
       li = document.createElement("li");
       li.dataset.id = p.id;
-      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
+      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="team" data-do="team" data-id="${p.id}"></button><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
       list.append(li);
     }
     li.classList.toggle("off", !p.on);
     li.querySelector(".kick").hidden = !lead || p.id === myId;
+    const team = li.querySelector(".team"), own = p.team != null;
+    team.hidden = !own;
+    if (own) {
+      team.textContent = TEAMS[p.team][0]; team.style.setProperty("--c", TEAMS[p.team][1]);
+      team.disabled = !lead && p.id !== myId;
+      team.setAttribute("aria-label", `Équipe de ${p.name} : ${TEAMS[p.team][0]}. Changer`);
+    }
     li.querySelector("small").textContent = !p.on ? "déconnecté" : p.local ? "sans téléphone" : p.id === state.chief ? (p.id === myId ? "vous, l'hôte" : "l'hôte") : p.id === myId ? "c'est vous" : "";
   }
   const box = $("#setup"), html = setup(state, lead);
@@ -208,6 +227,9 @@ function patch() {
     if (typed && $("#addName")) $("#addName").value = typed;
     if (again) $("#setup").querySelector(again)?.focus({ preventScroll: true });
   }
+  const ranks = evening(state, myId, lead);
+  if ($("#evening").dataset.html !== ranks) { $("#evening").innerHTML = ranks; $("#evening").dataset.html = ranks; }
+  $("#evening").hidden = !ranks;
   const u = new URL(url);
   $("#localWarn").hidden = !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.host);
   $("#lock").textContent = locked ? "Rouvrir les entrées" : "Bloquer les entrées";
@@ -261,8 +283,23 @@ const act = {
   close: (b) => sure(b, () => send({ t: "close" })),
   leave: (b) => sure(b, () => { send({ t: "leave" }); dropSeat(); state = null; act.home(); }),
   option(b) {
+    const rule = ROOM_RULES.find(([k]) => k === b.dataset.key);
+    if (rule) return send({ t: "rules", [rule[0]]: rule[2][b.dataset.i][0] });
     const [key, , values] = GAMES[state.pick].options.find(([k]) => k === b.dataset.key);
     send({ t: "pick", game: state.pick, key, value: values[b.dataset.i][0] });
+  },
+  deal() { send({ t: "rules", deal: true }); },
+  reset: (b) => sure(b, () => send({ t: "rules", reset: true })),
+  team(b) { const p = state.players.find((x) => x.id === b.dataset.id); send({ t: "team", id: p.id, team: (p.team + 1) % state.teams }); },
+  win(b) { play({ win: b.dataset.id ?? null }); },
+  word(b) { play({ i: Number(b.dataset.i) }); },
+  ...tools,
+  tap() {
+    if (game?.game !== "rapide" || game.mine !== null) return;
+    const ms = performance.now() - game.shownAt;
+    game.mine = game.phase === "go" ? ms : -1;
+    play({ ms });
+    render();
   },
   start() { send({ t: "start" }); },
   play() { play({}); },
@@ -284,6 +321,8 @@ function sure(b, fn) {
   b.dataset.sure = "1"; b.textContent = "Appuyez encore pour confirmer";
   setTimeout(() => { delete b.dataset.sure; b.textContent = before; }, 3000);
 }
+// Au jeu de rapidité, on compte dès que le doigt touche l'écran ; le clic qui suit est alors sans effet.
+app.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-do=tap]")) act.tap(); });
 app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b) act[b.dataset.do](b); });
 const forms = {
   codeForm() { send({ t: "check", code: $("#code").value }); },
@@ -291,11 +330,12 @@ const forms = {
   homeForm() { keepName(); send({ t: "create", game: chosen, ...draft }); },
   addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
+  tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
   guessForm() { play({ text: $("#guess").value }); },
 };
 app.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (e.submitter && e.target.id !== "addForm") e.submitter.disabled = true;
+  if (e.submitter && !["addForm", "tryForm"].includes(e.target.id)) e.submitter.disabled = true;
   forms[e.target.id]();
 });
 app.addEventListener("change", (e) => {
