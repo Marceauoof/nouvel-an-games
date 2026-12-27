@@ -2,11 +2,12 @@ import { avatar, discoBall, spots } from "./art.js";
 import { stage, pad } from "./game.js";
 import { TEAMS, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
+import { listen, toggleSound } from "./son.js";
 import * as soiree from "./soiree.js";
 import { dessin, rapide, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
 const SCREENS = { ...soiree, dessin, rapide, tout };
-const asksQuestions = (id) => id === "proche" || id === "quiz"; // ces deux jeux ont leur propre écran de télé
+const asksQuestions = (id) => ["proche", "quiz", "blindtest"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -102,6 +103,7 @@ function render() {
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
   if (open && $(".secret")) $(".secret").open = true;
   if (playing) { tick(game); mountInk(game, screen === "host" ? null : myId, play); scrollTo(0, top); }
+  listen(playing ? game : null, leads());
   if (state && (screen === "host" || screen === "player")) patch();
   $("[data-focus]")?.focus({ preventScroll: true });
 }
@@ -309,6 +311,7 @@ const act = {
   advance(b) { const go = () => send({ t: "advance", game: game.game }); game.phase === "end" ? go() : sure(b, go); },
   start() { send({ t: "start" }); },
   play() { play({}); },
+  sound: toggleSound,
   vote(b) {
     // La sélection se voit tout de suite, sans attendre le serveur.
     game.mine = b.dataset.id;
