@@ -1,6 +1,15 @@
 # Nouvel An Games
 
-Un hôte crée un salon, les joueurs le rejoignent depuis leur téléphone avec un code à 5 chiffres, un QR code ou un lien. Les jeux ne sont pas encore intégrés.
+Un hôte crée un salon, les joueurs le rejoignent depuis leur téléphone avec un code à 5 chiffres, un QR code ou un lien.
+
+## Le jeu « Au plus proche »
+
+L'hôte lance une partie de 10 questions depuis son écran, et chacun répond sur son téléphone en 20 secondes. Une bonne réponse rapporte de 500 à 1000 points selon la rapidité.
+
+- **Capitales** : laquelle des quatre capitales est la plus proche de celle affichée, à vol d'oiseau ?
+- **Pays** : lequel des quatre pays est le plus proche de celui affiché, de frontière à frontière ? Les territoires d'outre-mer et les îles lointaines ne comptent pas.
+
+Les données viennent de [Natural Earth](https://www.naturalearthdata.com) (domaine public). `outils/preparer-donnees.py` les régénère.
 
 ## Essayer chez soi
 
