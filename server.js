@@ -15,9 +15,10 @@ import * as roulette from "./jeux/roulette.js";
 import * as quiz from "./jeux/quiz.js";
 import * as dessin from "./jeux/dessin.js";
 import * as rapide from "./jeux/rapide.js";
+import * as tout from "./jeux/tout.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
-const GAMES = { hotseat, undercover, roulette, proche, quiz, dessin, rapide };
+const GAMES = { hotseat, undercover, roulette, proche, quiz, dessin, rapide, tout };
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
@@ -143,7 +144,7 @@ const outside = {
     let code;
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
     const room = {
-      code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null,
+      code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null, tour: null, // tour : la suite des jeux, dans le mode qui les enchaîne tous
       teams: 0, count: true, teamTotals: [],
       pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
       opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
@@ -177,6 +178,26 @@ const outside = {
     send(ws, { t: "gone" });
   },
 };
+// Lance un jeu, ou renvoie la raison du refus.
+function launch(room, id, opts) {
+  const def = GAMES[id], here = def.enough?.(room) ?? online(room).length;
+  if (here < def.min) return def.min === 1 ? "Il faut au moins un joueur pour commencer." : `Il faut au moins ${def.min} joueurs pour ce jeu.`;
+  const error = def.start(room, opts);
+  if (error) return error;
+  points.resetGame(room);
+  Object.assign(room.game, { id, def });
+  def.begin(room);
+}
+function nextGame(room) {
+  const { tour } = room, { long, soft } = room.opts.tout;
+  stopGame(room);
+  while (++tour.at < tour.ids.length) {
+    const id = tour.ids[tour.at], opts = { ...room.opts[id], short: !long };
+    if (id === "roulette") Object.assign(opts, { soft, turns: long ? 2 : 1 });
+    if (!launch(room, id, opts)) return;
+  }
+  launch(room, "tout", {});
+}
 function changeTeam(room, p, team) {
   if (room.game || !p || !Number.isInteger(team) || team < 0 || team >= room.teams) return;
   p.team = team;
@@ -218,19 +239,19 @@ const asHost = {
   team(room, msg, p) { changeTeam(room, room.players.get(msg.id) ?? p, msg.team); },
   start(room) {
     if (room.game && room.game.phase !== "end") return;
-    const id = room.pick, def = GAMES[id], here = def.enough?.(room) ?? online(room).length;
-    if (here < def.min) return def.min === 1 ? "Il faut au moins un joueur pour commencer." : `Il faut au moins ${def.min} joueurs pour ce jeu.`;
-    const error = def.start(room, room.opts[id]);
-    if (error) return error;
-    points.resetGame(room);
-    Object.assign(room.game, { id, def });
-    def.begin(room);
+    if (room.pick !== "tout") return launch(room, room.pick, room.opts[room.pick]);
+    if (online(room).length < tout.min) return `Il faut au moins ${tout.min} joueurs pour ce jeu.`;
+    room.tour = { ids: tout.ORDER, at: -1, points: new Map() };
+    nextGame(room);
   },
+  // Dans l'enchaînement : passer au jeu suivant. msg.game évite qu'un double appui en saute deux.
+  advance(room, msg) { if (room.tour && room.game?.id === msg.game && msg.game !== "tout") nextGame(room); },
   // L'hôte dit ce qu'il voyait : un appui en retard ne saute pas une étape.
   next(room, msg) { if (sameStep(room, msg)) room.game.def.next(room); },
   play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, true); },
   stop(room) {
     stopGame(room);
+    room.tour = null;
     for (const ws of [room.host, ...online(room).map((p) => p.ws)]) send(ws, { t: "game", phase: null });
     broadcast(room);
   },

@@ -77,6 +77,7 @@ function wheel(g, spun) {
     <circle r="15" fill="#3a0b1e"/><circle r="6" fill="#ffd23f"/><path d="M-12-115h24L0-91z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="4" stroke-linejoin="round"/></svg></div>`;
 }
 export function roulette(g, ctx) {
+  if (g.phase === "end") return page("Roulette", "<h1>La roue s'arrête</h1>", "", ctx.foot);
   const mine = ctx.me === g.who.id, can = mine || ctx.lead, name = esc(g.who.name);
   if (g.phase === "spin") return page("Roulette", `<p>${mine ? "C'est votre tour" : "C'est au tour de"}</p><h1>${name}</h1>`,
     `${wheel(g, false)}${can ? `<button class="main" data-do="play">${mine ? "Lancer la roue" : `Lancer pour ${name}`}</button>` : `<p class="note">${name} va lancer la roue.</p>`}`, ctx.foot);

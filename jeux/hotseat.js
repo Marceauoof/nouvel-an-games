@@ -3,21 +3,21 @@ import { online, present, face, draw, shuffle, sendGame, sendProgress, progress 
 import { award } from "./points.js";
 import { SUSCEPTIBLE } from "./textes.js";
 
-const QUESTIONS = 10, MAX_CUSTOM = 30, WITH_MOST = 500; // points pour avoir voté comme la majorité
+const QUESTIONS = 10, SHORT = 5, MAX_CUSTOM = 30, WITH_MOST = 500; // points pour avoir voté comme la majorité
 export const min = 2;
 export const options = { questions: ["auto", "perso"] };
 
 export function start(room, opts) {
-  room.game = { n: 0, phase: opts.questions === "perso" ? "write" : "vote", written: new Map(), votes: new Map(), totals: new Map(), list: [] };
+  room.game = { n: 0, phase: opts.questions === "perso" ? "write" : "vote", written: new Map(), votes: new Map(), totals: new Map(), list: [], size: opts.short ? SHORT : QUESTIONS };
 }
 export function begin(room) {
   if (room.game.phase === "write") sendGame(room);
-  else { room.game.list = draw(room, "hotseat", SUSCEPTIBLE, QUESTIONS); ask(room); }
+  else { room.game.list = draw(room, "hotseat", SUSCEPTIBLE, room.game.size); ask(room); }
 }
 function endWriting(room) {
   const g = room.game;
-  g.list = shuffle([...g.written.values()].flat()).slice(0, MAX_CUSTOM);
-  if (!g.list.length) g.list = draw(room, "hotseat", SUSCEPTIBLE, QUESTIONS);
+  g.list = shuffle([...g.written.values()].flat()).slice(0, g.size === SHORT ? SHORT : MAX_CUSTOM);
+  if (!g.list.length) g.list = draw(room, "hotseat", SUSCEPTIBLE, room.game.size);
   ask(room);
 }
 const crowd = (room) => [...room.players.keys()].join();

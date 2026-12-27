@@ -2,7 +2,7 @@
 import { online, face, draw, pick, plain, shuffle, send, sendGame, sendProgress, progress, gameView } from "./salon.js";
 import { award, teamRanking } from "./points.js";
 import { speedPoints } from "./chrono.js";
-import { MOTS } from "./textes.js";
+import { MOTS, SINGULIERS } from "./textes.js";
 
 const CHOOSE_MS = 15_000, DRAW_MS = 80_000, MAX_DRAWINGS = 16, MAX_INK = 40_000; // nombres gardés par dessin
 export const min = 2;
@@ -112,14 +112,28 @@ function addInk(room, ops) {
 }
 
 /* ---------- Les réponses ---------- */
-// Une seule lettre d'écart : on le dit à la personne, sans le montrer aux autres.
-function near(a, b) {
-  if (Math.abs(a.length - b.length) > 1 || b.length < 4) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  let j = 0;
-  while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
-  return Math.max(a.length, b.length) - i - j <= 1;
+// Le mot doit être bien écrit. On ignore seulement les accents, les majuscules, les traits d'union et l'article.
+const written = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "");
+const plural = (w) => (/[sxz]$/.test(w) ? w : /(au|eu)$/.test(w) ? w + "x" : w + "s");
+function right(text, word) {
+  const a = written(text).split(" ");
+  // Le singulier et le pluriel sont acceptés : « lunette » pour « lunettes », « feux d'artifice ».
+  return [word, ...(SINGULIERS[word] ?? [])].some((w) => {
+    const b = written(w).split(" ");
+    return a.length === b.length && a.every((x, i) => x === b[i] || x === plural(b[i]));
+  });
+}
+// Presque le bon mot : on dit non à la personne, sans montrer sa réponse aux autres.
+function misspelt(text, word) {
+  const a = plain(text), b = plain(word);
+  if (a === b) return true;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const last = row;
+    row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] !== b[j - 1]));
+  }
+  return b.length >= 4 && row[b.length] <= (b.length >= 7 ? 2 : 1);
 }
 export function play(room, msg, p) {
   const g = room.game;
@@ -130,15 +144,15 @@ export function play(room, msg, p) {
     return;
   }
   if (g.phase !== "draw" || g.found.has(p.id)) return;
-  const text = String(msg.text ?? "").replace(/\s+/g, " ").trim().slice(0, 40), a = plain(text), b = plain(g.word);
-  if (!a) return;
-  if (a === b) {
+  const text = String(msg.text ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!written(text)) return;
+  if (right(text, g.word)) {
     g.found.set(p.id, speedPoints(Math.max(0, g.deadline - Date.now()), DRAW_MS));
     everyone(room, { t: "said", n: g.n, name: p.name });
     send(p.ws, gameView(room, p));
     return changed(room);
   }
-  if (near(a, b)) return send(p.ws, { t: "near", text });
+  if (misspelt(text, g.word)) return send(p.ws, { t: "near", text });
   everyone(room, { t: "said", n: g.n, name: p.name, text });
 }
 export function next(room) {

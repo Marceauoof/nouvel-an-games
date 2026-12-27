@@ -2,7 +2,7 @@
 import { online, sendGame, sendProgress, progress } from "./salon.js";
 import { award, ranking, teamRanking } from "./points.js";
 
-export const QUESTIONS = 10;
+const QUESTIONS = 10, SHORT = 5;
 const ANSWER_MS = 20_000;
 // De 500 à 1000 points selon le temps restant.
 export const speedPoints = (left, span) => 500 + Math.round((500 * left) / span);
@@ -38,10 +38,10 @@ export function timed({ options, setup, info, make, ask: asked, answer }) {
   }
   return {
     min: 1, options, begin, changed,
-    start(room, opts) { room.game = { n: 0, ...setup(room, opts) }; },
+    start(room, opts) { const total = opts.short ? SHORT : QUESTIONS; room.game = { n: 0, total, ...setup(room, opts, total) }; },
     // La bonne réponse n'est envoyée qu'une fois la question terminée.
     view(room, p) {
-      const g = room.game, v = { ...info(g), total: QUESTIONS };
+      const g = room.game, v = { ...info(g), total: g.total };
       if (g.phase !== "end") {
         Object.assign(v, asked(g.q), { span: ANSWER_MS, ms: Math.max(0, g.deadline - Date.now()), progress: state(room) });
         if (g.phase === "reveal") {
@@ -68,7 +68,7 @@ export function timed({ options, setup, info, make, ask: asked, answer }) {
     next(room) {
       const g = room.game;
       if (g.phase === "question") reveal(room);
-      else if (g.phase === "reveal" && g.n < QUESTIONS) begin(room);
+      else if (g.phase === "reveal" && g.n < g.total) begin(room);
       else if (g.phase === "reveal") { g.phase = "end"; sendGame(room); }
     },
   };

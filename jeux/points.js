@@ -25,10 +25,17 @@ export function teamRanking(room) {
     return { team, points: members.length ? Math.round(members.reduce((s, p) => s + p.points, 0) / members.length) : 0 };
   }));
 }
+// Quand on enchaîne tous les jeux, on compte toujours les points : il faut un classement final.
+export const counting = (room) => room.count || !!room.tour;
+export function finalPoints(room) {
+  for (const p of room.players.values()) if (room.tour.points.has(p.id)) award(p, room.tour.points.get(p.id));
+}
 // Ajoute la partie au classement de la soirée, une seule fois.
 export function commit(room) {
-  if (!room.count || room.game.counted) return;
+  if (room.game.counted) return;
   room.game.counted = true;
+  if (room.tour) for (const p of room.players.values()) if (p.played) room.tour.points.set(p.id, (room.tour.points.get(p.id) ?? 0) + p.points);
+  if (!room.count) return;
   for (const p of room.players.values()) if (p.played) p.total += p.points;
   for (const t of teamRanking(room) ?? []) room.teamTotals[t.team] += t.points;
 }

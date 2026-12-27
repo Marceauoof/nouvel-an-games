@@ -8,7 +8,7 @@ const GO_MS = 5000, LAG_MS = 1500; // retard de connexion toléré
 export const min = 2;
 export const options = { rounds: [5, 10] };
 
-export function start(room, { rounds }) { room.game = { n: 0, rounds }; }
+export function start(room, { rounds, short }) { room.game = { n: 0, rounds: short ? 3 : rounds }; }
 export const begin = nextRound;
 
 function nextRound(room) {

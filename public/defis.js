@@ -5,6 +5,8 @@ import { esc, num, page, status, timer, teamBoard, board, winners } from "./comm
 const nextButton = (ctx, text, cls = "main") => (ctx.lead ? `<button class="${cls}" data-do="next">${text}</button>` : "");
 const finalPage = (name, g, ctx) => page(name, `<h1>${esc(winners(g.scores.board, g.scores.teams))}</h1>`, `${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}`, ctx.foot);
 
+export const tout = (g, ctx) => finalPage("Tous les jeux, classement final", g, ctx);
+
 /* ---------- Dessine et devine ---------- */
 const INKS = [["#3a0b1e", "Noir"], ["#ee3f2f", "Rouge"], ["#ff9b54", "Orange"], ["#ffd23f", "Jaune"], ["#0f8f80", "Vert"], ["#2f5fe0", "Bleu"], ["#d81e6b", "Rose"], ["#8a5a3c", "Marron"], ["#ffffff", "Gomme"]];
 const SIZES = [8, 18, 44], W = 1000, H = 800; // le dessin se fait dans un repère de 1000 sur 800

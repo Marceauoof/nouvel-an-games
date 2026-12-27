@@ -8,6 +8,12 @@ const wedges = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#fff6ee", "#d81e6b", "#7fe0c3"
 }).join("");
 
 export const GAMES = {
+  tout: {
+    name: "Tous les jeux", tag: "Les 7 à la suite", min: 2,
+    icon: icon('<path d="M24 2l6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 36 11 43l2.500-15L3 17.500l14.500-2z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="23" r="2.500" fill="#3a0b1e"/><circle cx="30" cy="23" r="2.500" fill="#3a0b1e"/><path d="M18 29q6 5 12 0" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linecap="round"/>'),
+    rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Undercover demande au moins 3 joueurs.",
+    options: [["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
+  },
   hotseat: {
     name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
     icon: icon('<path d="M25 3c2 9 14 14 14 27a15 15 0 0 1-30 0c0-7 4-10 6-16 3 2 4 4 5 7 4-5 6-10 5-18z" fill="#ee3f2f"/><path d="M25 24c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 2-5 3-8 2 1 2 2 3 3 2-2 3-5 3-8z" fill="#ffd23f"/>'),
@@ -41,7 +47,7 @@ export const GAMES = {
   dessin: {
     name: "Dessine et devine", tag: "Un dessin, un mot", min: 2,
     icon: icon('<path d="M4 40q8-9 15-4t14 3" fill="none" stroke="#ee3f2f" stroke-width="5" stroke-linecap="round"/><path d="M15 33l2-10L35 5a4 4 0 0 1 6 0l2 2a4 4 0 0 1 0 6L25 31z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 33l1.500-7.500 6 6z" fill="#3a0b1e"/>'),
-    rules: "Chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. Plus vous trouvez vite, plus vous gagnez de points, et l'artiste aussi.",
+    rules: "Chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. Seul le mot bien écrit compte, avec ou sans accents. Plus vous trouvez vite, plus vous gagnez de points, et l'artiste aussi.",
     options: [["turns", "Dessins par joueur", [[1, "1"], [2, "2"]]]],
   },
   rapide: {

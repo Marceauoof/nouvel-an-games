@@ -3,9 +3,9 @@ import { stage, pad } from "./game.js";
 import { TEAMS, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
 import * as soiree from "./soiree.js";
-import { dessin, rapide, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
+import { dessin, rapide, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
-const SCREENS = { ...soiree, dessin, rapide };
+const SCREENS = { ...soiree, dessin, rapide, tout };
 const asksQuestions = (id) => id === "proche" || id === "quiz"; // ces deux jeux ont leur propre écran de télé
 
 const AVATARS = 12;
@@ -59,7 +59,7 @@ const on = {
   },
   ink(m) { receiveInk(m, game); },
   said(m) { receiveSaid(m, game); },
-  near(m) { toast(`« ${m.text} », vous y êtes presque !`); },
+  near(m) { toast(`« ${m.text} » ? Non, c'est mal écrit : ça ne compte pas.`); },
   // Quelqu'un a répondu : seuls les compteurs changent, pour ne pas gêner ceux qui écrivent.
   progress(m) {
     if (!game) return;
@@ -107,9 +107,13 @@ function render() {
 }
 function playView() {
   const lead = leads(), over = game.phase === "end", host = screen === "host";
-  if (host && asksQuestions(game.game)) return stage(game, state);
+  // Dans le mode « Tous les jeux », l'hôte passe d'un jeu à l'autre.
+  const { tour } = game, linked = tour && game.game !== "tout";
+  const onward = !linked ? "" : over ? `<button class="main" data-do="advance">${tour.at < tour.total ? "Jeu suivant" : "Voir le classement final"}</button>`
+    : `<button class="${host && asksQuestions(game.game) ? "ghost" : "link"}" data-do="advance">Passer ce jeu</button>`;
+  if (host && asksQuestions(game.game)) return stage(game, state, onward);
   const foot = `<p id="hostOff" role="status" hidden>${state.screen ? "L'écran commun est déconnecté, il peut revenir à tout moment." : "L'hôte est déconnecté. Quelqu'un d'autre prendra la main au bout d'une minute."}</p><div class="foot">
-    ${lead && over ? `<button class="main" data-do="start">Rejouer</button>` : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
+    ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (over ? `<button class="main" data-do="start">Rejouer</button>` : "") : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
     ${host ? "" : `<button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
   if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
   // Hot Seat et Undercover finissent sur leur propre bilan : les points viennent dessous.
@@ -301,6 +305,8 @@ const act = {
     play({ ms });
     render();
   },
+  // Passer un jeu en cours demande un second appui ; après la fin, un seul suffit.
+  advance(b) { const go = () => send({ t: "advance", game: game.game }); game.phase === "end" ? go() : sure(b, go); },
   start() { send({ t: "start" }); },
   play() { play({}); },
   vote(b) {
@@ -311,7 +317,7 @@ const act = {
   },
   next() { send({ t: "next", n: game.n, phase: game.phase }); },
   answer(b) { game.mine = Number(b.dataset.i); play({ i: game.mine }); render(); },
-  stop(b) { game.phase === "end" ? send({ t: "stop" }) : sure(b, () => send({ t: "stop" })); },
+  stop(b) { game.phase === "end" && (!game.tour || game.game === "tout") ? send({ t: "stop" }) : sure(b, () => send({ t: "stop" })); },
   reload() { location.href = "/"; },
 };
 // Demande un second appui avant une action définitive.

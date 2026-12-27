@@ -9,8 +9,9 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 - **Roulette** (2 et plus) : chacun son tour lance la roue, avec ou sans alcool. On peut ajouter des personnes sans téléphone.
 - **Au plus proche** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
 - **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Au plus proche ». Les questions sont dans `jeux/quiz-2026.js`.
-- **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
+- **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
+- **Tous les jeux** (2 et plus) : les sept jeux à la suite, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
 
 ## Équipes et points
 
