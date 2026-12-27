@@ -86,3 +86,5 @@ export const MOTS = [
   "fantôme", "vampire", "sorcière", "robot", "extraterrestre", "sirène", "pirate", "roi", "clown", "ninja", "astronaute", "pompier", "mariée", "bébé",
   "football", "ski", "surf", "boxe", "pêche", "camping", "karaoké", "tatouage", "moustache", "ronflement", "selfie", "embouteillage", "cauchemar", "coup de soleil",
 ];
+// Autres écritures correctes d'un mot à dessiner.
+export const SINGULIERS = { "lunettes": ["lunette"], "ciseaux": ["ciseau"], "confettis": ["confetti"], "clé": ["clef"], "igloo": ["iglou"] };

@@ -1,6 +1,6 @@
 // Outils partagés par tous les jeux : envoyer, compter, tirer au sort.
 import { randomInt } from "node:crypto";
-import { commit, ranking, teamRanking } from "./points.js";
+import { commit, counting, ranking, teamRanking } from "./points.js";
 
 export const send = (ws, msg) => { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); };
 export const online = (room) => [...room.players.values()].filter((p) => p.ws);
@@ -25,7 +25,8 @@ export function draw(room, key, list, n) {
 
 // p absent : la vue de l'écran commun, qui ne doit jamais contenir de secret.
 export const gameView = (room, p) => ({
-  t: "game", game: room.game.id, phase: room.game.phase, n: room.game.n, count: room.count, ...room.game.def.view(room, p),
+  t: "game", game: room.game.id, phase: room.game.phase, n: room.game.n, count: counting(room),
+  tour: room.tour && { at: room.tour.at + 1, total: room.tour.ids.length }, ...room.game.def.view(room, p),
   ...(room.game.phase === "end" ? { scores: { board: ranking(room), teams: teamRanking(room) } } : {}),
 });
 export function sendGame(room) {

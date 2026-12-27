@@ -11,13 +11,13 @@ const RULE = { capitales: "Distance à vol d'oiseau", pays: "Distance de fronti�
 const distance = (g, i) => (g.mode === "pays" && g.answer.km[i] === 0 ? "frontière commune" : `${num(g.answer.km[i])} km`);
 
 /* ---------- Écran de l'hôte ---------- */
-export function stage(g, room) {
+export function stage(g, room, onward) {
   const top = `<header><p>${g.phase === "end" ? esc(g.title) : `Question <b>${g.n}</b> sur ${g.total}`}</p>
-    <p class="where">Code <b>${esc(room.code)}</b></p>${g.phase === "end" ? "" : `<button class="ghost" data-do="stop">Arrêter la partie</button>`}
+    <p class="where">Code <b>${esc(room.code)}</b></p>${g.phase === "end" ? "" : `<button class="ghost" data-do="stop">${onward ? "Tout arrêter" : "Arrêter la partie"}</button>${onward}`}
     ${g.phase === "reveal" ? `<button class="second" data-do="next" data-focus>${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}</header>`;
   if (g.phase === "end") {
     return `${top}<section class="final"><h1>${esc(winners(g.board, g.teams))}</h1>${teamBoard(g.teams)}${board(g.board)}
-      <div class="again"><div class="row"><button class="main" data-do="start">Rejouer</button><button class="ghost" data-do="stop">Retour au salon</button></div></div></section>`;
+      <div class="again"><div class="row">${onward || `<button class="main" data-do="start">Rejouer</button>`}<button class="ghost" data-do="stop">${onward ? "Tout arrêter" : "Retour au salon"}</button></div></div></section>`;
   }
   const ask = `<div class="ask ${quiz(g) ? "long" : ""}"><p>${quiz(g) ? "" : ASK[g.mode]}</p><h1>${esc(g.target)}</h1></div>`;
   if (g.phase === "question") return `${top}${ask}
