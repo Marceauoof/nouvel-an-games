@@ -1,5 +1,7 @@
 import { avatar, discoBall, spots } from "./art.js";
-import { stage, pad, gamePicker, tick } from "./game.js";
+import { stage, pad, tick } from "./game.js";
+import { GAMES, gameCards, setup } from "./catalogue.js";
+import * as soiree from "./soiree.js";
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -12,9 +14,10 @@ const store = {
 const tab = () => sessionStorage, device = () => localStorage;
 
 let ws, retry = 0, queue = [];
-let screen = "home";       // home | name | host | player | end
+let screen = "home";       // home | code | name | host | player | end
 let seat = store.get(tab, "seat"); // { role, code, token } : la place à retrouver après une coupure
 let state = null, game = null, qr = "", myId = null, code = "", endText = "", fromLink = false;
+let chosen = "hotseat"; // le jeu choisi à l'accueil
 let draft = store.get(device, "me") ?? { name: "", avatar: Math.floor(Math.random() * AVATARS) };
 
 /* ---------- Connexion ---------- */
@@ -42,27 +45,31 @@ function finish(text) { dropSeat(); endText = text; screen = "end"; render(); }
 
 const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
-  joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
+  joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; qr = m.qr; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
   state(m) { const first = !state; state = m; first ? render() : patch(); },
   game(m) {
-    const same = game && m.phase === game.phase && m.n === game.n;
     game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0) } : null;
-    if (!state) return; // la page s'affichera avec l'état du salon, qui suit
-    if (same && screen === "host") $("#answers").textContent = `${m.count} / ${m.of}`;
-    else render();
+    if (state) render(); // sinon la page s'affichera avec l'état du salon, qui suit
+  },
+  // Quelqu'un a répondu : seuls les compteurs changent, pour ne pas gêner ceux qui écrivent.
+  progress(m) {
+    if (!game) return;
+    game.progress = m;
+    if ($("#answers")) $("#answers").textContent = `${m.count} / ${m.of}`;
+    if ($("#waiting")) $("#waiting").textContent = soiree.waitingText(m);
   },
   found(m) {
-    const scanned = fromLink;
+    const known = fromLink || screen === "code";
     fromLink = false; code = m.code;
     if (screen !== "name") { screen = "name"; render(); }
-    // Après un scan, un joueur déjà connu sur ce téléphone entre sans rien saisir.
-    if (scanned && draft.name) send({ t: "join", code, ...draft });
+    // Un joueur dont on connaît déjà le prénom entre sans rien saisir de plus.
+    if (known && draft.name) send({ t: "join", code, ...draft });
   },
   error(m) {
     if (fromLink) { fromLink = false; act.home(); }
-    if (screen === "home") code = "";
+    if (screen === "home" || screen === "code") code = "";
     toast(m.text);
-    document.querySelectorAll("form button").forEach((b) => { b.disabled = false; });
+    document.querySelectorAll("form button, .go").forEach((b) => { b.disabled = false; });
   },
   gone() { dropSeat(); state = null; screen = "home"; render(); toast("Ce salon n'existe plus."); },
   closed() { finish("L'hôte a fermé le salon."); },
@@ -71,13 +78,32 @@ const on = {
 };
 
 /* ---------- Écrans ---------- */
+const leads = () => screen === "host" || (state && state.chief === myId);
+let shown = ""; // l'étape de jeu affichée
 function render() {
   const playing = game && state && (screen === "host" || screen === "player");
-  app.className = playing ? (screen === "host" ? "stage" : "pad") : screen;
-  app.innerHTML = playing ? (screen === "host" ? stage(game, state) : pad(game, myId)) : views[screen]();
-  if (playing) tick(game);
+  const step = playing ? `${game.game} ${game.phase}` : "", same = step && step === shown;
+  shown = step;
+  // Si l'étape n'a pas changé, on garde ce qui est en train d'être écrit et le mot secret resté ouvert.
+  const typed = same ? [...app.querySelectorAll("input[id]")].map((i) => [i.id, i.value]) : [], active = same && document.activeElement?.id, open = same && $(".secret")?.open;
+  const top = same ? scrollY : 0;
+  app.className = playing ? (screen !== "host" ? "pad" : game.game === "proche" ? "stage" : "pad wide") : screen === "code" ? "code-screen" : screen;
+  app.innerHTML = playing ? playView() : views[screen]();
+  for (const [id, value] of typed) { const el = document.getElementById(id); if (el) el.value = value; }
+  if (active) document.getElementById(active)?.focus({ preventScroll: true });
+  if (open && $(".secret")) $(".secret").open = true;
+  if (playing) { tick(game); scrollTo(0, top); }
   if (state && (screen === "host" || screen === "player")) patch();
   $("[data-focus]")?.focus({ preventScroll: true });
+}
+function playView() {
+  const lead = leads(), over = game.phase === "end", host = screen === "host";
+  if (host && game.game === "proche") return stage(game, state);
+  const foot = `<p id="hostOff" role="status" hidden>${state.screen ? "L'écran commun est déconnecté, il peut revenir à tout moment." : "L'hôte est déconnecté. Quelqu'un d'autre prendra la main au bout d'une minute."}</p><div class="foot">
+    ${lead && over ? `<button class="main" data-do="start">Rejouer</button>` : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
+    ${host ? "" : `<button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
+  if (game.game === "proche") return pad(game, myId, { lead, alone: !state.screen, foot });
+  return soiree[game.game](game, { me: host ? null : myId, lead, foot });
 }
 const views = {
   home() {
@@ -85,15 +111,26 @@ const views = {
     return `${spots()}<div class="pic">${discoBall()}</div>
     <div class="card">
       <h1>Nouvel An Games</h1>
-      <form id="codeForm">
-        <label for="code">Code du salon</label>
-        <input id="code" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" title="5 chiffres" placeholder="12345" required>
-        <button class="main">Rejoindre</button>
+      <form id="homeForm">
+        <label for="name">Votre prénom</label>
+        <div class="who"><button type="button" class="face" data-do="face" aria-label="Changer d'avatar">${avatar(draft.avatar)}</button>
+          <input id="name" maxlength="16" autocomplete="nickname" placeholder="Prénom ou pseudo" required value="${esc(draft.name)}"></div>
+        ${gameCards(chosen)}
+        <button class="main">Créer une partie</button>
+        <button type="button" class="second" data-do="code">Rejoindre une partie</button>
       </form>
-      <button class="second" data-do="create">Créer un salon</button>
       ${last ? `<button class="link" data-do="back">Revenir dans le salon ${esc(last.code)}</button>` : ""}
+      <button class="link" data-do="tv">Afficher la partie sur une télé ou un ordinateur</button>
     </div>`;
   },
+  code: () => `${spots()}
+    <div class="card"><h1>Rejoindre une partie</h1>
+      <form id="codeForm">
+        <label for="code">Code du salon</label>
+        <input id="code" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" title="5 chiffres" placeholder="12345" required data-focus>
+        <button class="main">Rejoindre</button>
+      </form>
+      <button class="link" data-do="home">Retour</button></div>`,
   name: () => `${spots()}
     <form id="nameForm" class="card">
       <p class="where">Salon <b>${esc(code)}</b></p>
@@ -116,7 +153,7 @@ const views = {
     <section class="crowd">
       <header><h1 id="count" aria-live="polite"></h1>
         <div class="row"><button class="ghost" data-do="lock" id="lock"></button><button class="ghost" data-do="close">Fermer le salon</button></div></header>
-      ${gamePicker()}
+      <div class="setup" id="setup"></div>
       <p class="empty" id="empty">Scannez le QR code ou tapez le code pour apparaître ici.</p>
       <ul id="people"></ul>
     </section>`,
@@ -125,18 +162,27 @@ const views = {
       <div class="big" id="myFace"></div>
       <h1 id="hello"></h1>
       <p id="status" role="status"></p>
-      <button class="main" data-do="share">Inviter quelqu'un</button>
       <p class="where">Code du salon <b id="bigCode"></b></p>
+      <div class="qr" role="img" aria-label="QR code pour rejoindre le salon">${qr}</div>
+      <button class="main" data-do="share">Inviter quelqu'un</button>
+      <p class="warn" id="localWarn" hidden>Ce lien marche seulement pour les téléphones connectés au même Wi-Fi.</p>
     </section>
-    <section class="others"><h2 id="count"></h2><ul id="people"></ul><button class="link" data-do="leave">Quitter le salon</button></section>`,
+    <section class="others"><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
   end: () => `${spots()}<div class="card"><h1>${esc(endText)}</h1><button class="main" data-do="reload">Retour à l'accueil</button></div>`,
 };
 
+let wasLead = false;
 // Met à jour la liste sans reconstruire la page, pour que seuls les nouveaux arrivants s'animent.
 function patch() {
-  const { players, locked, hostOn, url } = state, host = screen === "host";
+  const { players, locked, hostOn, url } = state, host = screen === "host", lead = leads();
   if (!host && screen !== "player") return;
-  if (game) { if (!host) $("#hostOff").hidden = hostOn; return; }
+  if (game) {
+    // Le joueur qui prend la main en cours de partie reçoit les boutons de l'hôte.
+    if (lead !== wasLead) { wasLead = lead; return render(); }
+    if ($("#hostOff")) $("#hostOff").hidden = hostOn;
+    return;
+  }
+  wasLead = lead;
   const here = players.filter((p) => p.on).length;
   $("#bigCode").textContent = state.code;
   $("#count").textContent = players.length === 0 ? "On attend les joueurs" : `${here} ${here > 1 ? "joueurs" : "joueur"} dans le salon`;
@@ -147,27 +193,36 @@ function patch() {
     if (!li) {
       li = document.createElement("li");
       li.dataset.id = p.id;
-      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small>${host ? `<button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : ""}`;
+      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
       list.append(li);
     }
     li.classList.toggle("off", !p.on);
-    li.querySelector("small").textContent = p.on ? (p.id === myId && !host ? "c'est vous" : "") : "déconnecté";
+    li.querySelector(".kick").hidden = !lead || p.id === myId;
+    li.querySelector("small").textContent = !p.on ? "déconnecté" : p.local ? "sans téléphone" : p.id === state.chief ? (p.id === myId ? "vous, l'hôte" : "l'hôte") : p.id === myId ? "c'est vous" : "";
   }
+  const box = $("#setup"), html = setup(state, lead);
+  if (box.dataset.html !== html) {
+    const typed = $("#addName")?.value, focus = document.activeElement?.closest("#setup") && document.activeElement;
+    const again = focus && (focus.id ? `#${focus.id}` : focus.name ? `[name="${focus.name}"]:checked` : focus.dataset.key ? `[data-key="${focus.dataset.key}"][data-i="${focus.dataset.i}"]` : "");
+    box.innerHTML = html; box.dataset.html = html;
+    if (typed && $("#addName")) $("#addName").value = typed;
+    if (again) $("#setup").querySelector(again)?.focus({ preventScroll: true });
+  }
+  const u = new URL(url);
+  $("#localWarn").hidden = !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.host);
+  $("#lock").textContent = locked ? "Rouvrir les entrées" : "Bloquer les entrées";
+  $("#lock").setAttribute("aria-pressed", locked);
+  app.classList.toggle("locked", locked);
   if (host) {
-    const u = new URL(url);
     $("#site").textContent = u.host;
-    $("#localWarn").hidden = !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.host);
     $("#empty").hidden = players.length > 0;
-    $("#picker").hidden = here === 0;
-    $("#lock").textContent = locked ? "Rouvrir les entrées" : "Bloquer les entrées";
-    $("#lock").setAttribute("aria-pressed", locked);
-    app.classList.toggle("locked", locked);
   } else {
-    const me = players.find((p) => p.id === myId);
+    const me = players.find((p) => p.id === myId), chief = players.find((p) => p.id === state.chief);
     if (!me) return;
+    $("#chiefTools").hidden = !lead;
     if (!$("#myFace").innerHTML) $("#myFace").innerHTML = avatar(me.avatar);
-    $("#hello").textContent = `${me.name}, c'est bon !`;
-    $("#status").textContent = !hostOn ? "L'hôte est déconnecté, il peut revenir à tout moment." : "Vous êtes dans le salon. Gardez cette page ouverte.";
+    $("#hello").textContent = lead ? "Votre partie est prête" : `${me.name}, c'est bon !`;
+    $("#status").textContent = !hostOn ? "L'hôte est déconnecté, il peut revenir à tout moment." : lead ? "Faites scanner le QR code, puis lancez le jeu." : `${chief ? chief.name : "L'hôte"} va lancer la partie. Gardez cette page ouverte.`;
   }
 }
 
@@ -187,8 +242,12 @@ async function copy() {
   t.remove();
   toast(ok ? "Lien copié." : state.url);
 }
+const play = (m) => send({ t: "play", n: game.n, phase: game.phase, ...m });
+function keepName() { draft.name = $("#name").value.trim(); store.set(device, "me", draft); }
 const act = {
-  create() { send({ t: "create" }); },
+  tv() { send({ t: "create", screen: true, game: chosen }); },
+  code() { keepName(); screen = "code"; render(); },
+  face(b) { draft.avatar = (draft.avatar + 1) % AVATARS; store.set(device, "me", draft); b.innerHTML = avatar(draft.avatar); },
   back() { seat = store.get(device, "last"); if (seat) send({ t: "resume", ...seat }); },
   home() { screen = "home"; code = ""; history.replaceState(null, "", "/"); render(); },
   async share() {
@@ -201,9 +260,20 @@ const act = {
   kick(b) { send({ t: "kick", id: b.dataset.id }); },
   close: (b) => sure(b, () => send({ t: "close" })),
   leave: (b) => sure(b, () => { send({ t: "leave" }); dropSeat(); state = null; act.home(); }),
-  start(b) { send({ t: "start", mode: b.dataset.mode }); },
+  option(b) {
+    const [key, , values] = GAMES[state.pick].options.find(([k]) => k === b.dataset.key);
+    send({ t: "pick", game: state.pick, key, value: values[b.dataset.i][0] });
+  },
+  start() { send({ t: "start" }); },
+  play() { play({}); },
+  vote(b) {
+    // La sélection se voit tout de suite, sans attendre le serveur.
+    game.mine = b.dataset.id;
+    play({ id: b.dataset.id });
+    render();
+  },
   next() { send({ t: "next", n: game.n, phase: game.phase }); },
-  answer(b) { send({ t: "answer", n: game.n, i: Number(b.dataset.i) }); },
+  answer(b) { game.mine = Number(b.dataset.i); play({ i: game.mine }); render(); },
   stop(b) { game.phase === "end" ? send({ t: "stop" }) : sure(b, () => send({ t: "stop" })); },
   reload() { location.href = "/"; },
 };
@@ -215,13 +285,24 @@ function sure(b, fn) {
   setTimeout(() => { delete b.dataset.sure; b.textContent = before; }, 3000);
 }
 app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b) act[b.dataset.do](b); });
+const forms = {
+  codeForm() { send({ t: "check", code: $("#code").value }); },
+  nameForm() { keepName(); send({ t: "join", code, ...draft }); },
+  homeForm() { keepName(); send({ t: "create", game: chosen, ...draft }); },
+  addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
+  askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
+  guessForm() { play({ text: $("#guess").value }); },
+};
 app.addEventListener("submit", (e) => {
   e.preventDefault();
-  e.submitter && (e.submitter.disabled = true);
-  if (e.target.id === "codeForm") send({ t: "check", code: $("#code").value });
-  else { draft.name = $("#name").value; store.set(device, "me", draft); send({ t: "join", code, ...draft }); }
+  if (e.submitter && e.target.id !== "addForm") e.submitter.disabled = true;
+  forms[e.target.id]();
 });
 app.addEventListener("change", (e) => {
+  if (e.target.name === "game") {
+    if (screen === "home") chosen = e.target.value;
+    else send({ t: "pick", game: e.target.value });
+  }
   if (e.target.name !== "avatar") return;
   draft.avatar = Number(e.target.value); $(".big").innerHTML = avatar(draft.avatar);
 });

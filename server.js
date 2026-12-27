@@ -6,12 +6,19 @@ import { randomBytes, randomInt } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import QRCode from "qrcode";
-import { MODES, makeQuestion, questionView, answerView } from "./jeux/proximite.js";
+import { send, online, gameView } from "./jeux/salon.js";
+import * as proche from "./jeux/proche.js";
+import * as hotseat from "./jeux/hotseat.js";
+import * as undercover from "./jeux/undercover.js";
+import * as roulette from "./jeux/roulette.js";
+
+// Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
+const GAMES = { hotseat, undercover, roulette, proche };
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
 const ROOM_IDLE_MS = 30 * 60_000; // un salon vide est effacé après 30 minutes
-const QUESTIONS = 10, ANSWER_MS = 20_000;
+const HANDOVER_MS = 60_000; // hôte absent depuis une minute : quelqu'un d'autre prend la main
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".woff2": "font/woff2" };
 
@@ -38,77 +45,22 @@ const server = http.createServer(async (req, res) => {
 });
 
 /* ---------- Ce que chaque écran reçoit ---------- */
-const send = (ws, msg) => { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); };
-
+// Dans un salon créé depuis un téléphone, l'hôte est un joueur comme les autres ; s'il part, un autre le remplace.
+function keepChief(room) {
+  if (room.screen || room.players.has(room.chief)) return;
+  room.chief = (online(room)[0] ?? [...room.players.values()].find((p) => !p.local))?.id ?? null;
+}
 function broadcast(room) {
   room.touched = Date.now();
+  keepChief(room);
   const msg = {
-    t: "state", code: room.code, url: room.url, locked: room.locked, hostOn: !!room.host,
-    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws })),
+    t: "state", code: room.code, url: room.url, locked: room.locked, screen: room.screen, chief: room.chief, pick: room.pick, opts: room.opts,
+    hostOn: room.screen ? !!room.host : !!room.players.get(room.chief)?.ws,
+    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws || p.local, local: p.local })),
   };
   send(room.host, msg);
   for (const p of room.players.values()) send(p.ws, msg);
-  if (room.game?.phase === "question") {
-    send(room.host, gameView(room)); // le nombre de réponses attendues a pu changer
-    revealIfDone(room);
-  }
-}
-
-/* ---------- Partie en cours ---------- */
-const online = (room) => [...room.players.values()].filter((p) => p.ws);
-function ranking(room) {
-  const list = [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: p.points, gained: p.gained })).sort((a, b) => b.points - a.points);
-  for (const [i, r] of list.entries()) r.rank = i && list[i - 1].points === r.points ? list[i - 1].rank : i + 1;
-  return list;
-}
-// p absent : la vue de l'hôte. La bonne réponse n'est envoyée qu'une fois la question terminée.
-function gameView(room, p, board = room.game.phase === "question" ? null : ranking(room)) {
-  const g = room.game, v = { t: "game", mode: g.mode, title: MODES[g.mode].title, phase: g.phase, n: g.n, total: QUESTIONS };
-  if (g.phase !== "end") {
-    Object.assign(v, questionView(g.q), { span: ANSWER_MS, ms: Math.max(0, g.deadline - Date.now()) });
-    if (g.phase === "reveal") v.answer = answerView(g.q);
-    if (p) v.mine = g.answers.get(p.id)?.i ?? null;
-    else {
-      v.count = g.answers.size;
-      v.of = new Set([...g.answers.keys(), ...online(room).map((x) => x.id)]).size;
-      if (v.answer) v.picks = g.q.options.map((_, i) => [...g.answers.values()].filter((a) => a.i === i).length);
-    }
-  }
-  if (board) {
-    if (p) v.me = board.find((r) => r.id === p.id);
-    v.players = board.length;
-    v.board = g.phase === "end" ? board : p ? [] : board.slice(0, 3);
-  }
-  return v;
-}
-function sendGame(room) {
-  room.touched = Date.now();
-  const board = room.game.phase === "question" ? null : ranking(room);
-  send(room.host, gameView(room, null, board));
-  for (const p of room.players.values()) send(p.ws, gameView(room, p, board));
-}
-function ask(room) {
-  const g = room.game;
-  g.n++; g.phase = "question"; g.answers = new Map();
-  g.q = makeQuestion(g.mode, (g.n - 1) / (QUESTIONS - 1), g.used);
-  g.deadline = Date.now() + ANSWER_MS;
-  g.timer = setTimeout(reveal, ANSWER_MS + 400, room); // un peu de marge pour les connexions lentes
-  sendGame(room);
-}
-function reveal(room) {
-  const g = room.game;
-  clearTimeout(g.timer);
-  g.phase = "reveal";
-  for (const p of room.players.values()) {
-    const a = g.answers.get(p.id);
-    p.gained = a?.i === g.q.correct ? 500 + Math.round((500 * a.left) / ANSWER_MS) : 0;
-    p.points += p.gained;
-  }
-  sendGame(room);
-}
-function revealIfDone(room) {
-  const g = room.game;
-  if (g.phase === "question" && g.answers.size && online(room).every((p) => g.answers.has(p.id))) reveal(room);
+  if (room.game) room.game.def.changed(room);
 }
 function stopGame(room) {
   clearTimeout(room.game?.timer);
@@ -132,13 +84,16 @@ function replace(old, ws) {
   old.ctx = null;
   old.close();
 }
-async function attachHost(ws, room, req) {
+async function setLink(room, req) {
   room.url = joinUrl(req, room.code);
-  const qr = await QRCode.toString(room.url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#3a0b1e", light: "#ffffff" } });
+  room.qr = await QRCode.toString(room.url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#3a0b1e", light: "#ffffff" } });
+}
+async function attachHost(ws, room, req) {
+  await setLink(room, req);
   replace(room.host, ws);
   room.host = ws;
   ws.ctx = { room };
-  send(ws, { t: "hosting", code: room.code, token: room.hostToken, qr });
+  send(ws, { t: "hosting", code: room.code, token: room.hostToken, qr: room.qr });
   if (room.game) send(ws, gameView(room));
   broadcast(room);
 }
@@ -146,7 +101,7 @@ function attachPlayer(ws, room, p) {
   replace(p.ws, ws);
   p.ws = ws;
   ws.ctx = { room, p };
-  send(ws, { t: "joined", code: room.code, token: p.token, id: p.id });
+  send(ws, { t: "joined", code: room.code, token: p.token, id: p.id, qr: room.qr });
   if (room.game) send(ws, gameView(room, p));
   broadcast(room);
 }
@@ -158,15 +113,38 @@ function closeRoom(room) {
 }
 const findRoom = (code) => rooms.get(String(code ?? "").replace(/\D/g, ""));
 
+const cleanName = (name) => String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 16);
+// Ajoute une personne au salon, ou renvoie la raison du refus.
+function addPlayer(room, msg, local = false) {
+  const name = cleanName(msg.name);
+  if (!name) return "Choisissez un prénom ou un pseudo.";
+  if ([...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) return "Ce nom est déjà pris dans ce salon.";
+  if (room.players.size >= MAX_PLAYERS) return "Ce salon est complet.";
+  const avatar = Number.isInteger(msg.avatar) && msg.avatar >= 0 && msg.avatar < AVATARS ? msg.avatar : randomInt(AVATARS);
+  const p = { id: "p" + room.nextId++, token: token(), name, avatar, local, ws: null, left: Date.now(), points: 0, gained: 0 };
+  room.players.set(p.id, p);
+  return p;
+}
+
 // Messages acceptés avant d'être dans un salon.
 const outside = {
+  // Avec screen, cet appareil sert d'écran commun et ne joue pas. Sinon, la personne qui crée le salon joue aussi.
   async create(ws, msg, req) {
     if (rooms.size >= MAX_ROOMS) return "Trop de salons ouverts, réessayez dans quelques minutes.";
+    if (!msg.screen && !cleanName(msg.name)) return "Choisissez un prénom ou un pseudo.";
     let code;
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
-    const room = { code, url: "", hostToken: token(), host: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, game: null };
+    const room = {
+      code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null,
+      pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
+      opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
+    };
     rooms.set(code, room);
-    await attachHost(ws, room, req);
+    if (room.screen) return attachHost(ws, room, req);
+    await setLink(room, req);
+    const p = addPlayer(room, msg);
+    room.chief = p.id;
+    attachPlayer(ws, room, p);
   },
   check(ws, msg) {
     const room = findRoom(msg.code);
@@ -178,13 +156,8 @@ const outside = {
     const room = findRoom(msg.code);
     if (!room) return "Aucun salon avec ce code. Vérifiez les chiffres.";
     if (room.locked) return "L'hôte a fermé les entrées de ce salon.";
-    const name = String(msg.name ?? "").replace(/\s+/g, " ").trim().slice(0, 16);
-    if (!name) return "Choisissez un prénom ou un pseudo.";
-    if ([...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) return "Ce nom est déjà pris dans ce salon.";
-    if (room.players.size >= MAX_PLAYERS) return "Ce salon est complet.";
-    const avatar = Number.isInteger(msg.avatar) && msg.avatar >= 0 && msg.avatar < AVATARS ? msg.avatar : randomInt(AVATARS);
-    const p = { id: "p" + room.nextId++, token: token(), name, avatar, ws: null, points: 0, gained: 0 };
-    room.players.set(p.id, p);
+    const p = addPlayer(room, msg);
+    if (typeof p === "string") return p;
     attachPlayer(ws, room, p);
   },
   async resume(ws, msg, req) {
@@ -195,6 +168,7 @@ const outside = {
     send(ws, { t: "gone" });
   },
 };
+const sameStep = (room, msg) => room.game && msg.n === room.game.n && msg.phase === room.game.phase;
 const asHost = {
   lock(room, msg) { room.locked = !!msg.on; broadcast(room); },
   kick(room, msg) {
@@ -205,35 +179,38 @@ const asHost = {
     broadcast(room);
   },
   close: closeRoom,
-  start(room, msg) {
-    if (!Object.hasOwn(MODES, msg.mode) || (room.game && room.game.phase !== "end")) return;
-    if (!online(room).length) return "Il faut au moins un joueur pour commencer.";
-    for (const p of room.players.values()) p.points = p.gained = 0;
-    room.game = { mode: msg.mode, n: 0, used: new Set() };
-    ask(room);
+  add(room, msg) {
+    const p = addPlayer(room, msg, true);
+    if (typeof p === "string") return p;
+    broadcast(room);
   },
-  // L'hôte dit ce qu'il voyait : un appui en retard ne saute pas une question.
-  next(room, msg) {
-    const g = room.game;
-    if (!g || msg.n !== g.n || msg.phase !== g.phase) return;
-    if (g.phase === "question") reveal(room);
-    else if (g.phase === "reveal" && g.n < QUESTIONS) ask(room);
-    else if (g.phase === "reveal") { g.phase = "end"; sendGame(room); }
+  // Choisir un jeu, ou changer un de ses réglages.
+  pick(room, msg) {
+    if (!Object.hasOwn(GAMES, msg.game)) return;
+    room.pick = msg.game;
+    const { options } = GAMES[msg.game];
+    if (Object.hasOwn(options, msg.key) && options[msg.key].includes(msg.value)) room.opts[msg.game][msg.key] = msg.value;
+    broadcast(room);
   },
+  start(room) {
+    if (room.game && room.game.phase !== "end") return;
+    const id = room.pick, def = GAMES[id], here = def.enough?.(room) ?? online(room).length;
+    if (here < def.min) return def.min === 1 ? "Il faut au moins un joueur pour commencer." : `Il faut au moins ${def.min} joueurs pour ce jeu.`;
+    const error = def.start(room, room.opts[id]);
+    if (error) return error;
+    Object.assign(room.game, { id, def });
+    def.begin(room);
+  },
+  // L'hôte dit ce qu'il voyait : un appui en retard ne saute pas une étape.
+  next(room, msg) { if (sameStep(room, msg)) room.game.def.next(room); },
+  play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, true); },
   stop(room) {
     stopGame(room);
     for (const ws of [room.host, ...online(room).map((p) => p.ws)]) send(ws, { t: "game", phase: null });
   },
 };
 const asPlayer = {
-  answer(room, msg, p) {
-    const g = room.game;
-    if (g?.phase !== "question" || msg.n !== g.n || g.answers.has(p.id) || !Number.isInteger(msg.i) || !(msg.i in g.q.options)) return;
-    g.answers.set(p.id, { i: msg.i, left: Math.max(0, g.deadline - Date.now()) });
-    send(p.ws, gameView(room, p));
-    send(room.host, gameView(room));
-    revealIfDone(room);
-  },
+  play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, false); },
   leave(room, msg, p) {
     room.players.delete(p.id);
     p.ws.ctx = null;
@@ -255,8 +232,9 @@ wss.on("connection", (ws, req) => {
     try { msg = JSON.parse(raw); } catch { return; }
     if (!msg || typeof msg !== "object") return;
     const { room, p } = ws.ctx ?? {};
-    const table = !room ? outside : p ? asPlayer : asHost;
-    if (!Object.hasOwn(table, msg.t)) return;
+    const tables = !room ? [outside] : !p ? [asHost] : room.chief === p.id ? [asHost, asPlayer] : [asPlayer];
+    const table = tables.find((t) => Object.hasOwn(t, msg.t));
+    if (!table) return;
     try {
       const error = room ? table[msg.t](room, msg, p) : await table[msg.t](ws, msg, req);
       if (typeof error === "string") send(ws, { t: "error", text: error });
@@ -265,7 +243,7 @@ wss.on("connection", (ws, req) => {
   ws.on("close", () => {
     const { room, p } = ws.ctx ?? {};
     if (!room) return;
-    if (p) { if (p.ws === ws) p.ws = null; } else if (room.host === ws) room.host = null;
+    if (p) { if (p.ws === ws) { p.ws = null; p.left = Date.now(); } } else if (room.host === ws) room.host = null;
     broadcast(room);
   });
 });
@@ -277,8 +255,11 @@ setInterval(() => {
     ws.alive = false;
     ws.ping();
   }
-  for (const room of rooms.values())
+  for (const room of rooms.values()) {
+    const chief = room.players.get(room.chief), heir = online(room)[0];
+    if (chief && !chief.ws && heir && Date.now() - chief.left > HANDOVER_MS) { room.chief = heir.id; broadcast(room); }
     if (!room.host && ![...room.players.values()].some((p) => p.ws) && Date.now() - room.touched > ROOM_IDLE_MS) closeRoom(room);
+  }
 }, 5000);
 
 server.listen(PORT, () => console.log(`Site prêt : http://localhost:${PORT}`));

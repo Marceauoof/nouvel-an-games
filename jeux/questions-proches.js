@@ -1,6 +1,6 @@
-// Jeu « Au plus proche » : parmi quatre capitales (ou quatre pays), laquelle est la plus proche de celle affichée ?
+// Questions du jeu « Au plus proche » : parmi quatre capitales (ou quatre pays), laquelle est la plus proche de celle affichée ?
 import { readFileSync } from "node:fs";
-import { randomInt } from "node:crypto";
+import { pick, shuffle } from "./salon.js";
 
 const { pays, frontieres } = JSON.parse(readFileSync(new URL("./pays.json", import.meta.url), "utf8"));
 const RAD = Math.PI / 180;
@@ -17,12 +17,6 @@ export const MODES = {
   capitales: { title: "Capitales", pool: pays.flatMap((p, i) => (p.capitale ? [i] : [])), km: (a, b) => flight(pays[a].lieu, pays[b].lieu), name: (p) => p.capitale, detail: (p) => p.pays, at: (p) => p.lieu },
   pays: { title: "Pays", pool: pays.map((_, i) => i), km: border, name: (p) => p.pays, detail: () => "", at: (p) => p.centre },
 };
-
-const pick = (list) => list[randomInt(list.length)];
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) { const j = randomInt(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
-  return list;
-}
 
 // level va de 0 (début de partie) à 1 (fin) : les écarts se resserrent, et les pays peu connus arrivent à la fin.
 export function makeQuestion(mode, level, used = new Set()) {
