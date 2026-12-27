@@ -9,9 +9,10 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 - **Roulette** (2 et plus) : chacun son tour lance la roue, avec ou sans alcool. On peut ajouter des personnes sans téléphone.
 - **Au plus proche** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dans le monde entier ou seulement en Europe. Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
 - **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Au plus proche ». Les questions sont dans `jeux/quiz-2026.js`.
+- **Blind test** : un extrait de 30 secondes, quatre réponses, le titre ou l'artiste à trouver. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
 - **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
-- **Tous les jeux** (2 et plus) : les sept jeux à la suite, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
+- **Tous les jeux** (2 et plus) : les huit jeux à la suite, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
 
 ## Équipes et points
 

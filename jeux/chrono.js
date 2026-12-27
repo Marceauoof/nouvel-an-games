@@ -8,16 +8,30 @@ const ANSWER_MS = 20_000;
 export const speedPoints = (left, span) => 500 + Math.round((500 * left) / span);
 
 // info : ce qui ne change pas pendant la partie. make : une question, avec options et correct.
+// prepare (facultatif) : va chercher de quoi jouer avant la première question, et renvoie faux en cas d'échec.
 // ask : ce que les joueurs voient. answer : ce qui s'ajoute une fois la question terminée.
-export function timed({ options, setup, info, make, ask: asked, answer }) {
+export function timed({ options, setup, info, prepare, make, ask: asked, answer }) {
   const begin = (room) => {
     const g = room.game;
+    if (prepare && !g.ready) return load(room);
     g.n++; g.phase = "question"; g.answers = new Map();
     g.q = make(g);
     g.deadline = Date.now() + ANSWER_MS;
     g.timer = setTimeout(reveal, ANSWER_MS + 400, room); // un peu de marge pour les connexions lentes
     sendGame(room);
   };
+  async function load(room) {
+    const g = room.game;
+    g.phase = "load";
+    sendGame(room);
+    let ok = false;
+    try { ok = await prepare(room, g); } catch (e) { console.error(e); }
+    if (room.game !== g) return; // la partie a été arrêtée entre-temps
+    g.ready = ok;
+    if (ok) return begin(room);
+    g.phase = "fail";
+    sendGame(room);
+  }
   function reveal(room) {
     const g = room.game;
     clearTimeout(g.timer);
@@ -42,6 +56,7 @@ export function timed({ options, setup, info, make, ask: asked, answer }) {
     // La bonne réponse n'est envoyée qu'une fois la question terminée.
     view(room, p) {
       const g = room.game, v = { ...info(g), total: g.total };
+      if (g.phase === "load" || g.phase === "fail") return v;
       if (g.phase !== "end") {
         Object.assign(v, asked(g.q), { span: ANSWER_MS, ms: Math.max(0, g.deadline - Date.now()), progress: state(room) });
         if (g.phase === "reveal") {
@@ -68,6 +83,7 @@ export function timed({ options, setup, info, make, ask: asked, answer }) {
     next(room) {
       const g = room.game;
       if (g.phase === "question") reveal(room);
+      else if (g.phase === "fail") begin(room);
       else if (g.phase === "reveal" && g.n < g.total) begin(room);
       else if (g.phase === "reveal") { g.phase = "end"; sendGame(room); }
     },

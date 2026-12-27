@@ -9,7 +9,7 @@ const wedges = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#fff6ee", "#d81e6b", "#7fe0c3"
 
 export const GAMES = {
   tout: {
-    name: "Tous les jeux", tag: "Les 7 à la suite", min: 2,
+    name: "Tous les jeux", tag: "Les 8 à la suite", min: 2,
     icon: icon('<path d="M24 2l6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 36 11 43l2.500-15L3 17.500l14.500-2z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="23" r="2.500" fill="#3a0b1e"/><circle cx="30" cy="23" r="2.500" fill="#3a0b1e"/><path d="M18 29q6 5 12 0" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linecap="round"/>'),
     rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Undercover demande au moins 3 joueurs.",
     options: [["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
@@ -43,6 +43,12 @@ export const GAMES = {
     icon: icon('<rect x="5" y="8" width="38" height="36" rx="6" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3"/><path d="M5 19V14a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v5z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3"/><path d="M15 3v9M33 3v9" stroke="#3a0b1e" stroke-width="4" stroke-linecap="round"/><path d="M19.500 27a4.800 4.800 0 1 1 7 4.300q-2.500 1.200-2.500 3" fill="none" stroke="#3a0b1e" stroke-width="3.500" stroke-linecap="round"/><circle cx="24" cy="39.500" r="2.200" fill="#3a0b1e"/>'),
     rules: "10 questions sur 2026 : sport, musique, cinéma, exploits. 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],
+  },
+  blindtest: {
+    name: "Blind test", tag: "Reconnaissez le morceau", min: 1,
+    icon: icon('<path d="M17 36V10l24-6v26" fill="none" stroke="#3a0b1e" stroke-width="5" stroke-linejoin="round"/><path d="M17 10l24-6v8l-24 6z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11.500" cy="37" rx="7.500" ry="6" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3"/><ellipse cx="35.500" cy="31" rx="7.500" ry="6" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/>'),
+    rules: "Un extrait passe, trouvez le bon morceau parmi quatre. 10 extraits, 20 secondes pour répondre, et plus de points si vous êtes rapide. Montez le son de l'appareil qui diffuse la musique.",
+    options: [["find", "À trouver", [["titre", "Le titre"], ["artiste", "L'artiste"]]], ["style", "Musique", [["mix", "Mélange"], ["france", "Française"], ["monde", "Internationale"]]], ["sound", "Son", [["hote", "Chez l'hôte"], ["tous", "Sur tous les téléphones"]]]],
   },
   dessin: {
     name: "Dessine et devine", tag: "Un dessin, un mot", min: 2,
