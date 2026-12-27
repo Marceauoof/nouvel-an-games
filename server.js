@@ -6,12 +6,14 @@ import { randomBytes, randomInt } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import QRCode from "qrcode";
+import { MODES, makeQuestion, questionView, answerView } from "./jeux/proximite.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
 const ROOM_IDLE_MS = 30 * 60_000; // un salon vide est effacé après 30 minutes
+const QUESTIONS = 10, ANSWER_MS = 20_000;
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".woff2": "font/woff2" };
 
 const rooms = new Map();
 const token = () => randomBytes(18).toString("base64url");
@@ -46,6 +48,71 @@ function broadcast(room) {
   };
   send(room.host, msg);
   for (const p of room.players.values()) send(p.ws, msg);
+  if (room.game?.phase === "question") {
+    send(room.host, gameView(room)); // le nombre de réponses attendues a pu changer
+    revealIfDone(room);
+  }
+}
+
+/* ---------- Partie en cours ---------- */
+const online = (room) => [...room.players.values()].filter((p) => p.ws);
+function ranking(room) {
+  const list = [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: p.points, gained: p.gained })).sort((a, b) => b.points - a.points);
+  for (const [i, r] of list.entries()) r.rank = i && list[i - 1].points === r.points ? list[i - 1].rank : i + 1;
+  return list;
+}
+// p absent : la vue de l'hôte. La bonne réponse n'est envoyée qu'une fois la question terminée.
+function gameView(room, p, board = room.game.phase === "question" ? null : ranking(room)) {
+  const g = room.game, v = { t: "game", mode: g.mode, title: MODES[g.mode].title, phase: g.phase, n: g.n, total: QUESTIONS };
+  if (g.phase !== "end") {
+    Object.assign(v, questionView(g.q), { span: ANSWER_MS, ms: Math.max(0, g.deadline - Date.now()) });
+    if (g.phase === "reveal") v.answer = answerView(g.q);
+    if (p) v.mine = g.answers.get(p.id)?.i ?? null;
+    else {
+      v.count = g.answers.size;
+      v.of = new Set([...g.answers.keys(), ...online(room).map((x) => x.id)]).size;
+      if (v.answer) v.picks = g.q.options.map((_, i) => [...g.answers.values()].filter((a) => a.i === i).length);
+    }
+  }
+  if (board) {
+    if (p) v.me = board.find((r) => r.id === p.id);
+    v.players = board.length;
+    v.board = g.phase === "end" ? board : p ? [] : board.slice(0, 3);
+  }
+  return v;
+}
+function sendGame(room) {
+  room.touched = Date.now();
+  const board = room.game.phase === "question" ? null : ranking(room);
+  send(room.host, gameView(room, null, board));
+  for (const p of room.players.values()) send(p.ws, gameView(room, p, board));
+}
+function ask(room) {
+  const g = room.game;
+  g.n++; g.phase = "question"; g.answers = new Map();
+  g.q = makeQuestion(g.mode, (g.n - 1) / (QUESTIONS - 1), g.used);
+  g.deadline = Date.now() + ANSWER_MS;
+  g.timer = setTimeout(reveal, ANSWER_MS + 400, room); // un peu de marge pour les connexions lentes
+  sendGame(room);
+}
+function reveal(room) {
+  const g = room.game;
+  clearTimeout(g.timer);
+  g.phase = "reveal";
+  for (const p of room.players.values()) {
+    const a = g.answers.get(p.id);
+    p.gained = a?.i === g.q.correct ? 500 + Math.round((500 * a.left) / ANSWER_MS) : 0;
+    p.points += p.gained;
+  }
+  sendGame(room);
+}
+function revealIfDone(room) {
+  const g = room.game;
+  if (g.phase === "question" && g.answers.size && online(room).every((p) => g.answers.has(p.id))) reveal(room);
+}
+function stopGame(room) {
+  clearTimeout(room.game?.timer);
+  room.game = null;
 }
 
 /* ---------- Salons ---------- */
@@ -72,6 +139,7 @@ async function attachHost(ws, room, req) {
   room.host = ws;
   ws.ctx = { room };
   send(ws, { t: "hosting", code: room.code, token: room.hostToken, qr });
+  if (room.game) send(ws, gameView(room));
   broadcast(room);
 }
 function attachPlayer(ws, room, p) {
@@ -79,9 +147,11 @@ function attachPlayer(ws, room, p) {
   p.ws = ws;
   ws.ctx = { room, p };
   send(ws, { t: "joined", code: room.code, token: p.token, id: p.id });
+  if (room.game) send(ws, gameView(room, p));
   broadcast(room);
 }
 function closeRoom(room) {
+  stopGame(room);
   rooms.delete(room.code);
   for (const ws of [room.host, ...[...room.players.values()].map((p) => p.ws)])
     if (ws) { send(ws, { t: "closed" }); ws.ctx = null; }
@@ -94,7 +164,7 @@ const outside = {
     if (rooms.size >= MAX_ROOMS) return "Trop de salons ouverts, réessayez dans quelques minutes.";
     let code;
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
-    const room = { code, url: "", hostToken: token(), host: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1 };
+    const room = { code, url: "", hostToken: token(), host: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, game: null };
     rooms.set(code, room);
     await attachHost(ws, room, req);
   },
@@ -113,7 +183,7 @@ const outside = {
     if ([...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) return "Ce nom est déjà pris dans ce salon.";
     if (room.players.size >= MAX_PLAYERS) return "Ce salon est complet.";
     const avatar = Number.isInteger(msg.avatar) && msg.avatar >= 0 && msg.avatar < AVATARS ? msg.avatar : randomInt(AVATARS);
-    const p = { id: "p" + room.nextId++, token: token(), name, avatar, ws: null };
+    const p = { id: "p" + room.nextId++, token: token(), name, avatar, ws: null, points: 0, gained: 0 };
     room.players.set(p.id, p);
     attachPlayer(ws, room, p);
   },
@@ -135,8 +205,35 @@ const asHost = {
     broadcast(room);
   },
   close: closeRoom,
+  start(room, msg) {
+    if (!Object.hasOwn(MODES, msg.mode) || (room.game && room.game.phase !== "end")) return;
+    if (!online(room).length) return "Il faut au moins un joueur pour commencer.";
+    for (const p of room.players.values()) p.points = p.gained = 0;
+    room.game = { mode: msg.mode, n: 0, used: new Set() };
+    ask(room);
+  },
+  // L'hôte dit ce qu'il voyait : un appui en retard ne saute pas une question.
+  next(room, msg) {
+    const g = room.game;
+    if (!g || msg.n !== g.n || msg.phase !== g.phase) return;
+    if (g.phase === "question") reveal(room);
+    else if (g.phase === "reveal" && g.n < QUESTIONS) ask(room);
+    else if (g.phase === "reveal") { g.phase = "end"; sendGame(room); }
+  },
+  stop(room) {
+    stopGame(room);
+    for (const ws of [room.host, ...online(room).map((p) => p.ws)]) send(ws, { t: "game", phase: null });
+  },
 };
 const asPlayer = {
+  answer(room, msg, p) {
+    const g = room.game;
+    if (g?.phase !== "question" || msg.n !== g.n || g.answers.has(p.id) || !Number.isInteger(msg.i) || !(msg.i in g.q.options)) return;
+    g.answers.set(p.id, { i: msg.i, left: Math.max(0, g.deadline - Date.now()) });
+    send(p.ws, gameView(room, p));
+    send(room.host, gameView(room));
+    revealIfDone(room);
+  },
   leave(room, msg, p) {
     room.players.delete(p.id);
     p.ws.ctx = null;

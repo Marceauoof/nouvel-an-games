@@ -1,4 +1,5 @@
 import { avatar, discoBall, spots } from "./art.js";
+import { stage, pad, gamePicker, tick } from "./game.js";
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -13,7 +14,7 @@ const tab = () => sessionStorage, device = () => localStorage;
 let ws, retry = 0, queue = [];
 let screen = "home";       // home | name | host | player | end
 let seat = store.get(tab, "seat"); // { role, code, token } : la place à retrouver après une coupure
-let state = null, qr = "", myId = null, code = "", endText = "", fromLink = false;
+let state = null, game = null, qr = "", myId = null, code = "", endText = "", fromLink = false;
 let draft = store.get(device, "me") ?? { name: "", avatar: Math.floor(Math.random() * AVATARS) };
 
 /* ---------- Connexion ---------- */
@@ -40,9 +41,16 @@ function dropSeat() { seat = null; store.set(tab, "seat", null); store.set(devic
 function finish(text) { dropSeat(); endText = text; screen = "end"; render(); }
 
 const on = {
-  hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = null; },
-  joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; screen = "player"; state = null; history.replaceState(null, "", "/"); },
+  hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
+  joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
   state(m) { const first = !state; state = m; first ? render() : patch(); },
+  game(m) {
+    const same = game && m.phase === game.phase && m.n === game.n;
+    game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0) } : null;
+    if (!state) return; // la page s'affichera avec l'état du salon, qui suit
+    if (same && screen === "host") $("#answers").textContent = `${m.count} / ${m.of}`;
+    else render();
+  },
   found(m) {
     const scanned = fromLink;
     fromLink = false; code = m.code;
@@ -64,8 +72,10 @@ const on = {
 
 /* ---------- Écrans ---------- */
 function render() {
-  app.className = screen;
-  app.innerHTML = views[screen]();
+  const playing = game && state && (screen === "host" || screen === "player");
+  app.className = playing ? (screen === "host" ? "stage" : "pad") : screen;
+  app.innerHTML = playing ? (screen === "host" ? stage(game, state) : pad(game, myId)) : views[screen]();
+  if (playing) tick(game);
   if (state && (screen === "host" || screen === "player")) patch();
   $("[data-focus]")?.focus({ preventScroll: true });
 }
@@ -106,6 +116,7 @@ const views = {
     <section class="crowd">
       <header><h1 id="count" aria-live="polite"></h1>
         <div class="row"><button class="ghost" data-do="lock" id="lock"></button><button class="ghost" data-do="close">Fermer le salon</button></div></header>
+      ${gamePicker()}
       <p class="empty" id="empty">Scannez le QR code ou tapez le code pour apparaître ici.</p>
       <ul id="people"></ul>
     </section>`,
@@ -125,6 +136,7 @@ const views = {
 function patch() {
   const { players, locked, hostOn, url } = state, host = screen === "host";
   if (!host && screen !== "player") return;
+  if (game) { if (!host) $("#hostOff").hidden = hostOn; return; }
   const here = players.filter((p) => p.on).length;
   $("#bigCode").textContent = state.code;
   $("#count").textContent = players.length === 0 ? "On attend les joueurs" : `${here} ${here > 1 ? "joueurs" : "joueur"} dans le salon`;
@@ -146,6 +158,7 @@ function patch() {
     $("#site").textContent = u.host;
     $("#localWarn").hidden = !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.host);
     $("#empty").hidden = players.length > 0;
+    $("#picker").hidden = here === 0;
     $("#lock").textContent = locked ? "Rouvrir les entrées" : "Bloquer les entrées";
     $("#lock").setAttribute("aria-pressed", locked);
     app.classList.toggle("locked", locked);
@@ -188,6 +201,10 @@ const act = {
   kick(b) { send({ t: "kick", id: b.dataset.id }); },
   close: (b) => sure(b, () => send({ t: "close" })),
   leave: (b) => sure(b, () => { send({ t: "leave" }); dropSeat(); state = null; act.home(); }),
+  start(b) { send({ t: "start", mode: b.dataset.mode }); },
+  next() { send({ t: "next", n: game.n, phase: game.phase }); },
+  answer(b) { send({ t: "answer", n: game.n, i: Number(b.dataset.i) }); },
+  stop(b) { game.phase === "end" ? send({ t: "stop" }) : sure(b, () => send({ t: "stop" })); },
   reload() { location.href = "/"; },
 };
 // Demande un second appui avant une action définitive.
@@ -218,5 +235,6 @@ if (!seat) {
   render();
 }
 connect();
+setInterval(() => { if (game) tick(game); }, 250);
 // Un petit message par minute : certains hébergeurs gratuits endorment un site sans trafic, ce qui effacerait les salons.
 setInterval(() => { if (seat && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 60_000);
