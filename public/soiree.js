@@ -1,13 +1,10 @@
 // Écrans de Hot Seat, Undercover et Roulette. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
+import { esc, num, page, status } from "./commun.js";
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const votes = (n) => `${n} vote${n > 1 ? "s" : ""}`;
-const page = (step, head, body, foot) => `<section class="top">${step ? `<p class="step">${step}</p>` : ""}${head}</section><section class="sheet">${body}${foot}</section>`;
 const nextButton = (ctx, text, cls = "main") => (ctx.lead ? `<button class="${cls}" data-do="next">${text}</button>` : "");
 const waitHost = (ctx, text) => (ctx.lead ? "" : `<p class="note">${text}</p>`);
-export const waitingText = (p) => (p.waiting.length ? `On attend ${p.waiting.join(", ")}${p.more ? ` et ${p.more} de plus` : ""}` : "");
-const status = (g) => `<p class="note" role="status"><b id="answers">${g.progress.count} / ${g.progress.of}</b> <span id="waiting">${esc(waitingText(g.progress))}</span></p>`;
 const tally = (list) => `<ol class="tally">${list.map((r) => `<li style="--w:${Math.round((100 * r.votes) / list[0].votes)}%">${avatar(r.avatar)}<span>${esc(r.name)}</span><em>${votes(r.votes)}</em></li>`).join("")}</ol>`;
 const faces = (list, mine, off, showOnly) => `<div class="votes">${list.map((p) => showOnly
   ? `<div>${avatar(p.avatar)}<span>${esc(p.name)}</span></div>`
@@ -28,7 +25,7 @@ export function hotseat(g, ctx) {
     `${status(g)}${faces(g.choices, g.mine, false, !ctx.me)}${ctx.me ? `<p class="note">${g.mine ? "Vote enregistré. Vous pouvez encore changer." : "Les votes sont secrets."}</p>` : ""}${nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
   const top = g.result.filter((r) => r.votes === g.result[0].votes), names = top.map((r) => esc(r.name));
   return page(step, `<p>${ask}</p>${top.length ? `<div class="winners">${top.slice(0, 4).map((r) => avatar(r.avatar)).join("")}</div>` : ""}<h1>${!top.length ? "Personne n'a voté" : top.length > 3 ? "Égalité !" : names.join(" et ")}</h1>`,
-    `${top.length ? tally(g.result) : ""}${nextButton(ctx, g.n < g.total ? "Question suivante" : "Voir le bilan")}${waitHost(ctx, "La question suivante arrive bientôt.")}`, ctx.foot);
+    `${g.count && g.gained !== null ? `<p class="note">${g.gained ? `Vous avez voté comme la majorité : <b>+${num(g.gained)} points</b>` : "Vous n'avez pas voté comme la majorité : pas de points."}</p>` : ""}${top.length ? tally(g.result) : ""}${nextButton(ctx, g.n < g.total ? "Question suivante" : "Voir le bilan")}${waitHost(ctx, "La question suivante arrive bientôt.")}`, ctx.foot);
 }
 
 /* ---------- Undercover ---------- */
@@ -86,5 +83,7 @@ export function roulette(g, ctx) {
   const later = `style="animation-delay:${Math.round(SPIN_MS - g.since)}ms"`;
   return page("Roulette", `<p>${name} lance la roue</p><h1 class="later" ${later}>${esc(g.wheel[g.seg])}</h1>`,
     `${wheel(g, true)}<div class="later gage" ${later}>${g.foe ? `<div class="versus">${avatar(g.who.avatar)}<b>contre</b>${avatar(g.foe.avatar)}</div>` : ""}<p role="status">${esc(g.text)}</p>
-    ${can ? `<button class="main" data-do="play">Au suivant</button>` : ""}</div>`, ctx.foot);
+    ${!can ? "" : !g.count || !(g.foe || g.dare) ? `<button class="main" data-do="play">Au suivant</button>`
+      : g.foe ? `<div class="row"><button class="main" data-do="win" data-id="${g.who.id}">${name} gagne</button><button class="main" data-do="win" data-id="${g.foe.id}">${esc(g.foe.name)} gagne</button></div><p class="hint">1 000 points pour qui gagne le duel</p>`
+        : `<div class="row"><button class="main" data-do="win" data-id="${g.who.id}">Réussi, +500</button><button class="second" data-do="win">Raté</button></div>`}</div>`, ctx.foot);
 }

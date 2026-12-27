@@ -8,8 +8,19 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 - **Undercover** (3 et plus) : un mot pour les civils, un mot proche pour l'undercover, aucun pour Mr White. Indices à voix haute, puis vote. Les civils gagnent quand tous les imposteurs sont éliminés, les imposteurs quand il ne reste qu'un civil, Mr White s'il devine le mot des civils après son élimination.
 - **Roulette** (2 et plus) : chacun son tour lance la roue, avec ou sans alcool. On peut ajouter des personnes sans téléphone.
 - **Au plus proche** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
+- **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Au plus proche ». Les questions sont dans `jeux/quiz-2026.js`.
+- **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
+- **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
 
-Les questions, les mots et les gages sont dans `jeux/textes.js`.
+## Équipes et points
+
+Dans le salon, l'hôte peut former 2 à 4 équipes et choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
+
+- Hot Seat : 500 points pour avoir voté comme la majorité.
+- Undercover : 2000 points par civil si les civils gagnent, 4000 par imposteur sinon.
+- Roulette : 1000 points pour un duel gagné, 500 pour un défi ou une vérité. Boire ne rapporte rien.
+
+Les autres questions, les mots et les gages sont dans `jeux/textes.js`.
 
 Les données viennent de [Natural Earth](https://www.naturalearthdata.com) (domaine public). `outils/preparer-donnees.py` les régénère.
 

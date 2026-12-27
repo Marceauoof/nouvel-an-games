@@ -1,5 +1,6 @@
 // Les jeux proposés, leurs règles et leurs réglages.
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { esc } from "./commun.js";
+
 const icon = (s) => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
 const wedges = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#fff6ee", "#d81e6b", "#7fe0c3"].map((c, i) => {
   const at = (k) => `${(24 + 19 * Math.sin(k * Math.PI / 3)).toFixed(1)} ${(24 - 19 * Math.cos(k * Math.PI / 3)).toFixed(1)}`;
@@ -10,19 +11,19 @@ export const GAMES = {
   hotseat: {
     name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
     icon: icon('<path d="M25 3c2 9 14 14 14 27a15 15 0 0 1-30 0c0-7 4-10 6-16 3 2 4 4 5 7 4-5 6-10 5-18z" fill="#ee3f2f"/><path d="M25 24c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 2-5 3-8 2 1 2 2 3 3 2-2 3-5 3-8z" fill="#ffd23f"/>'),
-    rules: "Une question s'affiche, chacun vote en secret pour une personne. On découvre ensuite qui a reçu le plus de votes.",
+    rules: "Une question s'affiche, chacun vote en secret pour une personne. On découvre ensuite qui a reçu le plus de votes. 500 points si vous avez voté comme la majorité.",
     options: [["questions", "Questions", [["auto", "10 au hasard"], ["perso", "Les vôtres"]]]],
   },
   undercover: {
     name: "Undercover", tag: "Trouvez l'imposteur !", min: 3,
     icon: icon('<path d="M13 19 16 6q8 4 16 0l3 13z" fill="#3a0b1e"/><path d="M15 14h18l1 5H14z" fill="#ee3f2f"/><rect x="4" y="18" width="40" height="5" rx="2.500" fill="#3a0b1e"/><circle cx="16" cy="32" r="7" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><circle cx="33" cy="32" r="7" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><path d="M22 31q2.500-2 5 0" fill="none" stroke="#3a0b1e" stroke-width="3"/>'),
-    rules: "Tout le monde reçoit le même mot, sauf l'undercover, qui en a un très proche. Chacun donne un indice à voix haute, puis on vote pour éliminer quelqu'un. Mr White, lui, n'a aucun mot.",
+    rules: "Tout le monde reçoit le même mot, sauf l'undercover, qui en a un très proche. Chacun donne un indice à voix haute, puis on vote pour éliminer quelqu'un. Mr White, lui, n'a aucun mot. 2 000 points pour chaque civil qui gagne, 4 000 pour un imposteur.",
     options: [["count", "Undercovers", [[1, "1"], [2, "2"], [3, "3"]]], ["white", "Mr White", [[false, "Non"], [true, "Oui"]]], ["known", "L'undercover connaît son rôle", [[false, "Non"], [true, "Oui"]]]],
   },
   roulette: {
     name: "Roulette", tag: "Duel de boisson !", min: 2,
     icon: icon(`<circle cx="24" cy="24" r="22" fill="#3a0b1e"/>${wedges}<circle cx="24" cy="24" r="5" fill="#3a0b1e"/><path d="M19 0h10l-5 9z" fill="#3a0b1e"/>`),
-    rules: "Chacun son tour lance la roue : duel, gorgées, défi, vérité ou coup de chance. On peut toujours remplacer une gorgée par de l'eau.",
+    rules: "Chacun son tour lance la roue : duel, gorgées, défi, vérité ou coup de chance. On peut toujours remplacer une gorgée par de l'eau. Seuls les duels et les défis réussis rapportent des points.",
     options: [["soft", "Version", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
   },
   proche: {
@@ -31,7 +32,28 @@ export const GAMES = {
     rules: "Trouvez la capitale ou le pays le plus proche de celui affiché. 10 questions, et plus de points si vous êtes rapide.",
     options: [["mode", "Mode", [["capitales", "Capitales"], ["pays", "Pays"]]]],
   },
+  quiz: {
+    name: "Quiz de l'année", tag: "Que retenez-vous de 2026 ?", min: 1,
+    icon: icon('<rect x="5" y="8" width="38" height="36" rx="6" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3"/><path d="M5 19V14a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v5z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3"/><path d="M15 3v9M33 3v9" stroke="#3a0b1e" stroke-width="4" stroke-linecap="round"/><path d="M19.500 27a4.800 4.800 0 1 1 7 4.300q-2.500 1.200-2.500 3" fill="none" stroke="#3a0b1e" stroke-width="3.500" stroke-linecap="round"/><circle cx="24" cy="39.500" r="2.200" fill="#3a0b1e"/>'),
+    rules: "10 questions sur 2026 : sport, musique, cinéma, exploits. 20 secondes pour répondre, et plus de points si vous êtes rapide.",
+    options: [],
+  },
+  dessin: {
+    name: "Dessine et devine", tag: "Un dessin, un mot", min: 2,
+    icon: icon('<path d="M4 40q8-9 15-4t14 3" fill="none" stroke="#ee3f2f" stroke-width="5" stroke-linecap="round"/><path d="M15 33l2-10L35 5a4 4 0 0 1 6 0l2 2a4 4 0 0 1 0 6L25 31z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 33l1.500-7.500 6 6z" fill="#3a0b1e"/>'),
+    rules: "Chacun son tour dessine un mot sur son téléphone, les autres l'écrivent. Plus vous trouvez vite, plus vous gagnez de points, et l'artiste aussi.",
+    options: [["turns", "Dessins par joueur", [[1, "1"], [2, "2"]]]],
+  },
+  rapide: {
+    name: "Le plus rapide", tag: "Un gage pour le dernier", min: 2,
+    icon: icon('<circle cx="24" cy="24" r="21" fill="#7fe0c3" stroke="#3a0b1e" stroke-width="3"/><path d="M27 7 13 27h9l-2 14 15-21h-9z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
+    rules: "Quand l'écran devient vert, appuyez aussitôt. Attention aux fausses alertes. La dernière personne a un gage, la première 1 000 points.",
+    options: [["rounds", "Manches", [[5, "5"], [10, "10"]]]],
+  },
 };
+
+// Les réglages du salon, valables pour tous les jeux.
+export const ROOM_RULES = [["teams", "Équipes", [[0, "Sans"], [2, "2"], [3, "3"], [4, "4"]]], ["count", "Points de la soirée", [[true, "Oui"], [false, "Non"]]]];
 
 export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un jeu</legend><div>${Object.entries(GAMES).map(([id, g]) =>
   `<label><input type="radio" name="game" value="${id}" ${id === chosen ? "checked" : ""}><span>${g.icon}<b>${g.name}</b><small>${g.tag}</small></span></label>`).join("")}</div></fieldset>`;
@@ -40,13 +62,14 @@ export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un
 export function setup(state, lead) {
   const g = GAMES[state.pick], opts = state.opts[state.pick];
   const phones = state.players.filter((p) => p.on && !p.local).length;
-  const here = state.pick === "undercover" || state.pick === "proche" ? phones : phones + state.players.filter((p) => p.local).length;
+  const here = state.pick !== "hotseat" && state.pick !== "roulette" ? phones : phones + state.players.filter((p) => p.local).length;
   const need = state.pick === "undercover" ? 2 * (opts.count + (opts.white ? 1 : 0)) + 1 : g.min;
   if (!lead) return `<div class="about">${g.icon}<div><h2>${g.name}</h2><p>${g.rules}</p></div></div>`;
   const local = state.players.filter((p) => p.local);
   return `${gameCards(state.pick)}<p class="rules">${g.rules}</p>
-    ${g.options.map(([key, label, values]) => `<div class="opt"><span>${label}</span><div role="group" aria-label="${esc(label)}">${values.map(([v, text], i) =>
-      `<button data-do="option" data-key="${key}" data-i="${i}" aria-pressed="${opts[key] === v}">${text}</button>`).join("")}</div></div>`).join("")}
+    ${[...g.options.map((o) => [...o, opts]), ...ROOM_RULES.map((o) => [...o, state])].map(([key, label, values, from]) => `<div class="opt"><span>${label}</span><div role="group" aria-label="${esc(label)}">${values.map(([v, text], i) =>
+      `<button data-do="option" data-key="${key}" data-i="${i}" aria-pressed="${from[key] === v}">${text}</button>`).join("")}</div></div>`).join("")}
+    ${state.teams ? `<p class="hint">Touchez l'équipe sous un prénom pour la changer. <button class="link" data-do="deal">Mélanger les équipes</button></p>` : ""}
     ${state.pick === "roulette" ? `<form id="addForm" class="opt"><label for="addName">Ajouter quelqu'un sans téléphone</label><div><input id="addName" maxlength="16" autocomplete="off" placeholder="Prénom" required><button>Ajouter</button></div></form>` : ""}
     ${state.pick !== "roulette" && local.length ? `<p class="hint">${state.pick === "hotseat" ? "Les personnes sans téléphone peuvent être désignées, mais ne votent pas." : "Les personnes sans téléphone ne participent pas à ce jeu."}</p>` : ""}
     <button class="main go" data-do="start" ${here < need ? "disabled" : ""}>${here < need ? `Il faut ${need} joueurs (${here} pour l'instant)` : "Lancer la partie"}</button>`;
