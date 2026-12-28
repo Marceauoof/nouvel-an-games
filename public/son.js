@@ -2,6 +2,35 @@
 const audio = new Audio();
 let current = null, muted = false, broken = false, unlocked = false;
 
+// Le volume est propre à chaque appareil, et gardé d'une partie à l'autre.
+let volume = 0.8, context = null, gain = null;
+try { const v = JSON.parse(localStorage.getItem("volume")); if (typeof v === "number") volume = Math.min(1, Math.max(0, v)); } catch {}
+// Sur iPhone et iPad, une page ne peut pas changer le volume d'un lecteur : on fait alors passer le son par un amplificateur.
+audio.volume = 0.5;
+const fixed = audio.volume !== 0.5;
+if (fixed) audio.crossOrigin = "anonymous"; // sans quoi l'amplificateur resterait muet
+function amplify() {
+  if (!fixed) return;
+  if (!context) {
+    try { navigator.audioSession.type = "playback"; } catch {} // sinon le bouton silencieux du téléphone coupe la musique
+    context = new (window.AudioContext ?? window.webkitAudioContext)();
+    gain = context.createGain();
+    context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+    applyVolume();
+  }
+  if (context.state !== "running") context.resume().catch(() => {});
+}
+function applyVolume() {
+  const level = volume ** 2; // l'oreille perçoit mieux les réglages doux ainsi
+  if (gain) gain.gain.value = level; else if (!fixed) audio.volume = level;
+}
+applyVolume();
+export function setVolume(v) {
+  volume = v;
+  applyVolume();
+  try { localStorage.setItem("volume", JSON.stringify(v)); } catch {}
+}
+
 // Un court silence, joué au premier appui, débloque le lecteur pour toute la soirée.
 function silence() {
   const n = 800, b = new DataView(new ArrayBuffer(44 + n)), text = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
@@ -11,6 +40,7 @@ function silence() {
   return URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" }));
 }
 document.addEventListener("click", () => {
+  amplify();
   if (unlocked || current) return;
   audio.src = silence();
   audio.play().then(() => { unlocked = true; }, () => {});
@@ -18,6 +48,8 @@ document.addEventListener("click", () => {
 
 const start = () => audio.play().then(() => { unlocked = true; }, () => {}).finally(label);
 function label() {
+  const range = document.getElementById("volume");
+  if (range) range.value = Math.round(volume * 100);
   const b = document.getElementById("sound");
   if (b) b.textContent = broken ? "Extrait indisponible, réessayer" : audio.paused ? "Écouter l'extrait" : "Couper le son";
 }
