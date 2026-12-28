@@ -295,3 +295,6 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .split .most{outline:4px solid var(--deep)}.split small{display:block;font-weight:600;font-size:15px}
 .sheet .scene{display:block;height:auto;border:4px solid var(--deep);border-radius:18px}
 .shut{display:grid;place-items:center;max-width:170px;height:min(34vh,270px);background:#7fe0c3;border:5px solid var(--deep);border-radius:14px 14px 4px 4px;font:400 72px/1 Bowlby,sans-serif}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ladder li{display:grid;grid-template-columns:1.6em 36px 1fr auto;gap:10px;align-items:center;padding:6px 14px;border-radius:12px;font-weight:750;background:linear-gradient(90deg,var(--sun) var(--w,100%),#ffeeda var(--w,100%))}
+.ladder b{font:400 20px/1 Bowlby,sans-serif}.ladder em{font-style:normal}.ladder span{overflow-wrap:anywhere}.ladder small{display:block;font-weight:600}
