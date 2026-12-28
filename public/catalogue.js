@@ -79,8 +79,8 @@ export const GAMES = {
   alibi: {
     name: "Le pire duo va en prison", tag: "Un alibi à deux", min: 4, squeezie: true,
     icon: icon('<rect x="6" y="6" width="36" height="36" rx="5" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M14 6v36M24 6v36M34 6v36" stroke="#3a0b1e" stroke-width="4"/>'),
-    rules: "Chaque duo a 75 secondes pour préparer son alibi, puis répond aux mêmes questions sans se parler. 250 points par réponse identique. Le duo le moins d'accord a une peine. À nombre impair, il y a un trio.",
-    options: [["rounds", "Affaires", [[2, "2"], [3, "3"]]]],
+    rules: "Deux groupes de deux complètent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse avec les deux autres. Questions préparées, puis questions surprises : il faut répondre comme son partenaire. 300 points par réponse identique, 500 pour le meilleur duo, la prison pour l'autre. À partir de 5 joueurs, quelqu'un joue l'inspecteur.",
+    options: [["rounds", "Affaires", [[1, "1"], [2, "2"], [3, "3"]]]],
   },
   juges: {
     name: "On vous juge", tag: "Du plus au moins…", min: 3, squeezie: true,
