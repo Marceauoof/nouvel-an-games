@@ -12,7 +12,7 @@ export const GAMES = {
     name: "Tous les jeux", tag: "À la suite", min: 2,
     icon: icon('<path d="M24 2l6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 36 11 43l2.500-15L3 17.500l14.500-2z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="23" r="2.500" fill="#3a0b1e"/><circle cx="30" cy="23" r="2.500" fill="#3a0b1e"/><path d="M18 29q6 5 12 0" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linecap="round"/>'),
     rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Ceux qui demandent plus de joueurs sont sautés.",
-    options: [["set", "Jeux", [["base", "Les classiques"], ["squeezie", "Ceux de Squeezie"], ["mix", "Les 17"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
+    options: [["set", "Jeux", [["base", "Les classiques"], ["squeezie", "Ceux de Squeezie"], ["mix", "Les 18"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
   },
   hotseat: {
     name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
@@ -62,6 +62,12 @@ export const GAMES = {
     icon: icon('<circle cx="24" cy="24" r="21" fill="#7fe0c3" stroke="#3a0b1e" stroke-width="3"/><path d="M27 7 13 27h9l-2 14 15-21h-9z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
     rules: "Quand l'écran devient vert, appuyez aussitôt. Attention aux fausses alertes. La dernière personne a un gage, la première 1 000 points.",
     options: [["rounds", "Manches", [[5, "5"], [10, "10"]]]],
+  },
+  sondage: {
+    name: "Sondage anonyme", tag: "Devinez la majorité", min: 4,
+    icon: icon('<rect x="6" y="20" width="36" height="24" rx="4" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><path d="M14 27V5h20v22z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M19 14l4 4 7-8" fill="none" stroke="#ee3f2f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 27h26" stroke="#3a0b1e" stroke-width="5" stroke-linecap="round"/>'),
+    rules: "Tout le monde répond en secret à une question générale, sauf une personne, qui doit deviner la réponse majoritaire. 1 000 points si elle trouve. Chacun devine à son tour. Seuls les totaux s'affichent, jamais qui a voté quoi.",
+    options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
   },
   // Inspirés des vidéos de Squeezie, adaptés au téléphone.
   imposteur: {

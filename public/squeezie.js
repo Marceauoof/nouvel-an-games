@@ -1,6 +1,6 @@
 // Écrans des jeux de Squeezie. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
-import { esc, num, page, status, timer, teamBoard, board, nextButton, finalPage, tally, faces } from "./commun.js";
+import { esc, num, page, status, timer, teamBoard, board, nextButton, finalPage, tally, faces, COLORS, options } from "./commun.js";
 
 const soon = (ctx) => (ctx.lead ? "" : `<p class="note">La suite arrive bientôt.</p>`);
 const note = (text) => `<p class="note">${text}</p>`;
@@ -81,8 +81,6 @@ export function alibi(g, ctx) {
   return page(step, g.jail === null ? `<h1>Égalité, personne en prison</h1>` : `<p>En prison !</p>${portraits(g.duos[g.jail])}<h1>${names(g.duos[g.jail])}</h1><p>${esc(g.sentence)}</p>`,
     `${gained(g)}<ul class="roles">${g.duos.map((d, i) => `<li class="${g.jail === i ? "undercover" : ""}">${avatar(d[0].avatar)}<span>${names(d)}</span><b>${g.scores[i]} / ${g.lines[i].length}</b></li>`).join("")}</ul>${after(g, ctx)}${compare(g, false)}`, ctx.foot);
 }
-const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
-const options = (list, mine, off) => `<div class="picks">${list.map((o, i) => `<button class="${mine === i ? "mine" : ""}" style="--c:${COLORS[i]}" data-do="word" data-i="${i}" aria-pressed="${mine === i}" ${off ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
 
 /* ---------- Des inconnus nous jugent ---------- */
 const ladder = (list) => `<ol class="ladder">${list.map((c, i) => `<li><b>${i + 1}</b>${avatar(c.avatar)}<span>${esc(c.name)}</span></li>`).join("")}</ol>`;
