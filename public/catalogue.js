@@ -89,10 +89,10 @@ export const GAMES = {
     options: [["rounds", "Affaires", [[1, "1"], [2, "2"], [3, "3"]]]],
   },
   juges: {
-    name: "On vous juge", tag: "L'avis du groupe en %", min: 3, squeezie: true,
+    name: "On vous juge", tag: "La moyenne de vos listes", min: 3, squeezie: true,
     icon: icon('<path d="M4 44V30h13V16h14v20h13v8z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="8" r="5" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
-    rules: "« Qui est le plus courageux ? » Chacun vote en secret pour une personne, puis le pourcentage de votes de tout le monde s'affiche. Pas de points, juste l'avis du groupe.",
-    options: [["rounds", "Questions", [[5, "5"], [8, "8"]]]],
+    rules: "Chacun classe tout le groupe en secret, du plus au moins courageux par exemple. Le site fait la moyenne de toutes les listes et donne à chacun sa place et son pourcentage. Pas de points, juste l'avis du groupe.",
+    options: [["rounds", "Classements", [[5, "5"], [8, "8"]]]],
   },
   portes: {
     name: "Qui subira la pire épreuve ?", tag: "Trois portes, un choix", min: 2, squeezie: true,

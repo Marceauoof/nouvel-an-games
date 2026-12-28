@@ -335,6 +335,16 @@ const act = {
     play({});
     squeezie.dodge();
   },
+  // Classer le groupe : la liste part quand la dernière personne est placée.
+  rank(b) {
+    game.order = [...(game.order ?? []), b.dataset.id];
+    // S'il n'en reste qu'une, sa place est connue.
+    const left = game.choices.filter((c) => !game.order.includes(c.id));
+    if (left.length === 1) game.order.push(left[0].id);
+    if (left.length <= 1) play({ order: game.order });
+    render();
+  },
+  unrank() { game.order = []; render(); },
   dead: (b) => sure(b, () => play({ dead: true })),
   shoot: (b) => sure(b, () => play({ id: b.dataset.id })),
   sound: toggleSound,
