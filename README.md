@@ -16,7 +16,7 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 
 ## Équipes et points
 
-Dans le salon, l'hôte peut former 2 à 4 équipes et choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
+Dans le salon, un espace « Équipes » permet de composer 2 à 4 équipes avant de jouer : l'hôte place les joueurs ou les mélange, et chacun peut rejoindre une autre équipe. Les noms d'équipe sont tirés au hasard dans `jeux/noms.js`. L'hôte peut aussi choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
 
 - Hot Seat : 500 points pour avoir voté comme la majorité.
 - Undercover : 2000 points par civil si les civils gagnent, 4000 par imposteur sinon.

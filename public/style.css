@@ -217,8 +217,14 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .teams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;width:100%}
 .teams li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--c);color:var(--deep);border-radius:14px;padding:10px 14px;font-weight:750}
 .teams b,.teams em{font:400 19px/1 Bowlby,sans-serif}
-.team{min-height:44px;padding:4px 14px;background:var(--c);font-size:15px;border:3px solid var(--deep);margin-top:4px}
-.team:disabled{opacity:1;border-color:transparent;cursor:default}
+.squads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.squad{background:var(--c);border-radius:18px;padding:12px;display:grid;gap:8px;align-content:start}
+.squad h3{margin:0;font:400 clamp(14.5px,1.4vw,18px)/1.2 Bowlby,sans-serif;overflow-wrap:anywhere}
+.squad h3 button{width:100%;min-height:44px;padding:4px 6px;background:#fff6ee99;border-radius:12px;font-weight:400;text-align:left}
+.squad ul{list-style:none;display:grid;gap:4px;font-weight:700}
+.squad li>button,.squad li>div{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 8px;text-align:left;background:#fff6ee99;border:3px solid transparent;border-radius:12px;font-weight:700;overflow-wrap:anywhere}
+.squad li>.me,.squad [aria-pressed=true]{border-color:var(--deep);background:var(--paper)}
+.squad .main{padding:8px;overflow-wrap:anywhere}
 .evening{display:grid;gap:12px}
 .crowd .evening{background:var(--paper);border-radius:22px;padding:18px 22px;margin-top:28px;max-width:720px}
 .hint .link{min-height:44px;padding:4px 8px}

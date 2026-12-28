@@ -1,6 +1,6 @@
 import { avatar, discoBall, spots } from "./art.js";
 import { stage, pad } from "./game.js";
-import { TEAMS, tick, waitingText, scores, evening } from "./commun.js";
+import { setTeamNames, squads, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
 import * as soiree from "./soiree.js";
@@ -52,7 +52,7 @@ function finish(text) { dropSeat(); endText = text; screen = "end"; render(); }
 const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
   joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; qr = m.qr; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
-  state(m) { const first = !state; state = m; first ? render() : patch(); },
+  state(m) { const first = !state; state = m; setTeamNames(m.teamNames); first ? render() : patch(); },
   game(m) {
     game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0), shownAt: performance.now() } : null;
     if (game) loadInk(game);
@@ -170,6 +170,7 @@ const views = {
     <section class="crowd">
       <header><h1 id="count" aria-live="polite"></h1>
         <div class="row"><button class="ghost" data-do="lock" id="lock"></button><button class="ghost" data-do="close">Fermer le salon</button></div></header>
+      <div class="setup" id="squads"></div>
       <div class="setup" id="setup"></div>
       <p class="empty" id="empty">Scannez le QR code ou tapez le code pour apparaître ici.</p>
       <ul id="people"></ul>
@@ -185,10 +186,19 @@ const views = {
       <button class="main" data-do="share">Inviter quelqu'un</button>
       <p class="warn" id="localWarn" hidden>Ce lien marche seulement pour les téléphones connectés au même Wi-Fi.</p>
     </section>
-    <section class="others"><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="evening" id="evening"></div><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
+    <section class="others"><div class="setup" id="squads"></div><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="evening" id="evening"></div><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
   end: () => `${spots()}<div class="card"><h1>${esc(endText)}</h1><button class="main" data-do="reload">Retour à l'accueil</button></div>`,
 };
 
+let held = null; // le joueur que l'hôte est en train de placer dans une équipe
+function patchSquads() {
+  const box = $("#squads"), html = squads(state, screen === "host" ? null : myId, leads(), held);
+  box.hidden = !html;
+  if (box.dataset.html === html) return;
+  const f = document.activeElement?.closest("#squads") && document.activeElement.dataset;
+  box.innerHTML = html; box.dataset.html = html;
+  if (f) [...box.querySelectorAll("button")].find((b) => ["do", "id", "team", "i"].every((k) => b.dataset[k] === f[k]))?.focus({ preventScroll: true });
+}
 let wasLead = false;
 // Met à jour la liste sans reconstruire la page, pour que seuls les nouveaux arrivants s'animent.
 function patch() {
@@ -211,20 +221,14 @@ function patch() {
     if (!li) {
       li = document.createElement("li");
       li.dataset.id = p.id;
-      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="team" data-do="team" data-id="${p.id}"></button><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
+      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
       list.append(li);
     }
     li.classList.toggle("off", !p.on);
     li.querySelector(".kick").hidden = !lead || p.id === myId;
-    const team = li.querySelector(".team"), own = p.team != null;
-    team.hidden = !own;
-    if (own) {
-      team.textContent = TEAMS[p.team][0]; team.style.setProperty("--c", TEAMS[p.team][1]);
-      team.disabled = !lead && p.id !== myId;
-      team.setAttribute("aria-label", `Équipe de ${p.name} : ${TEAMS[p.team][0]}. Changer`);
-    }
     li.querySelector("small").textContent = !p.on ? "déconnecté" : p.local ? "sans téléphone" : p.id === state.chief ? (p.id === myId ? "vous, l'hôte" : "l'hôte") : p.id === myId ? "c'est vous" : "";
   }
+  patchSquads();
   const box = $("#setup"), html = setup(state, lead);
   if (box.dataset.html !== html) {
     const typed = $("#addName")?.value, focus = document.activeElement?.closest("#setup") && document.activeElement;
@@ -296,7 +300,9 @@ const act = {
   },
   deal() { send({ t: "rules", deal: true }); },
   reset: (b) => sure(b, () => send({ t: "rules", reset: true })),
-  team(b) { const p = state.players.find((x) => x.id === b.dataset.id); send({ t: "team", id: p.id, team: (p.team + 1) % state.teams }); },
+  hold(b) { held = held === b.dataset.id ? null : b.dataset.id; patchSquads(); },
+  place(b) { send({ t: "team", id: held ?? myId, team: Number(b.dataset.team) }); held = null; },
+  rename(b) { send({ t: "rules", names: b.dataset.team ? Number(b.dataset.team) : true }); },
   win(b) { play({ win: b.dataset.id ?? null }); },
   word(b) { play({ i: Number(b.dataset.i) }); },
   ...tools,

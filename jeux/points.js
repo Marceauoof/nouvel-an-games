@@ -1,5 +1,6 @@
 // Points et équipes. Les points d'une partie s'ajoutent au classement de la soirée, gardé tant que le salon existe.
 import { randomInt } from "node:crypto";
+import { teamName } from "./noms.js";
 
 export const TEAM_COUNTS = [0, 2, 3, 4];
 const rank = (list) => {
@@ -54,8 +55,14 @@ export function deal(room) {
 }
 export function setTeams(room, n) {
   room.teams = n;
+  room.teamNames.length = Math.min(room.teamNames.length, n);
+  while (room.teamNames.length < n) room.teamNames.push(teamName(room.teamNames));
   room.teamTotals = Array(n).fill(0);
   deal(room);
+}
+// Tire un nouveau nom pour une équipe, ou pour toutes si team est absent.
+export function rename(room, team) {
+  for (let i = 0; i < room.teams; i++) if (team === undefined || i === team) room.teamNames[i] = teamName(room.teamNames);
 }
 export function resetEvening(room) {
   for (const p of room.players.values()) p.total = 0;
