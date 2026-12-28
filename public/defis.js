@@ -1,9 +1,6 @@
 // Écrans de « Dessine et devine » et « Le plus rapide ».
 import { avatar } from "./art.js";
-import { esc, num, page, status, timer, teamBoard, board, winners } from "./commun.js";
-
-const nextButton = (ctx, text, cls = "main") => (ctx.lead ? `<button class="${cls}" data-do="next">${text}</button>` : "");
-const finalPage = (name, g, ctx) => page(name, `<h1>${esc(winners(g.scores.board, g.scores.teams))}</h1>`, `${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}`, ctx.foot);
+import { esc, num, page, status, timer, teamBoard, nextButton, finalPage } from "./commun.js";
 
 export const tout = (g, ctx) => finalPage("Tous les jeux, classement final", g, ctx);
 

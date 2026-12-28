@@ -1,12 +1,13 @@
 import { avatar, discoBall, spots } from "./art.js";
 import { stage, pad } from "./game.js";
 import { setTeamNames, squads, tick, waitingText, scores, evening } from "./commun.js";
-import { GAMES, ROOM_RULES, gameCards, setup } from "./catalogue.js";
+import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
 import * as soiree from "./soiree.js";
+import * as squeezie from "./squeezie.js";
 import { dessin, rapide, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
-const SCREENS = { ...soiree, dessin, rapide, tout };
+const SCREENS = { ...soiree, ...squeezie, dessin, rapide, tout };
 const asksQuestions = (id) => ["proche", "quiz", "blindtest"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
@@ -276,6 +277,7 @@ async function copy() {
 }
 const play = (m) => send({ t: "play", n: game.n, phase: game.phase, ...m });
 function keepName() { draft.name = $("#name").value.trim(); store.set(device, "me", draft); }
+let caught = 0;
 const act = {
   tv() { send({ t: "create", screen: true, game: chosen }); },
   code() { keepName(); screen = "code"; render(); },
@@ -317,6 +319,25 @@ const act = {
   advance(b) { const go = () => send({ t: "advance", game: game.game }); game.phase === "end" ? go() : sure(b, go); },
   start() { send({ t: "start" }); },
   play() { play({}); },
+  shelf(b) {
+    setShelf(Number(b.dataset.i));
+    if (screen === "home") { keepName(); render(); } else patch();
+    document.querySelector(`[data-do=shelf][data-i="${b.dataset.i}"]`)?.focus({ preventScroll: true });
+  },
+  catch() {
+    if (performance.now() - caught < 400) return; // le clic qui suit le doigt posé
+    caught = performance.now();
+    play({});
+    squeezie.dodge();
+  },
+  rank(b) {
+    game.order = [...(game.order ?? []), b.dataset.id];
+    if (game.order.length === game.judged.length) play({ order: game.order });
+    render();
+  },
+  unrank() { game.order = []; render(); },
+  dead: (b) => sure(b, () => play({ dead: true })),
+  shoot: (b) => sure(b, () => play({ id: b.dataset.id })),
   sound: toggleSound,
   vote(b) {
     // La sélection se voit tout de suite, sans attendre le serveur.
@@ -337,7 +358,7 @@ function sure(b, fn) {
   setTimeout(() => { delete b.dataset.sure; b.textContent = before; }, 3000);
 }
 // Au jeu de rapidité, on compte dès que le doigt touche l'écran ; le clic qui suit est alors sans effet.
-app.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-do=tap]")) act.tap(); });
+app.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-do=tap]")) act.tap(); if (e.target.closest("[data-do=catch]")) act.catch(); });
 app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b) act[b.dataset.do](b); });
 const forms = {
   codeForm() { send({ t: "check", code: $("#code").value }); },
@@ -346,9 +367,12 @@ const forms = {
   addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
+  fakeForm() { play({ text: $("#fake").value }); },
+  secretForm() { play({ texts: [...document.querySelectorAll("#secretForm input")].map((i) => i.value) }); },
+  countForm() { play({ i: Number($("#howMany").value) }); },
   guessForm() { play({ text: $("#guess").value }); },
 };
-app.addEventListener("input", (e) => { if (e.target.id === "volume") setVolume(e.target.value / 100); });
+app.addEventListener("input", (e) => { if (e.target.id === "volume") setVolume(e.target.value / 100); if (e.target.id === "howMany") $("#howManyText").textContent = e.target.value; });
 app.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.submitter && !["addForm", "tryForm"].includes(e.target.id)) e.submitter.disabled = true;

@@ -1,0 +1,148 @@
+// Écrans des jeux de Squeezie. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
+import { avatar } from "./art.js";
+import { esc, num, page, status, timer, teamBoard, board, nextButton, finalPage, tally, faces } from "./commun.js";
+
+const soon = (ctx) => (ctx.lead ? "" : `<p class="note">La suite arrive bientôt.</p>`);
+const note = (text) => `<p class="note">${text}</p>`;
+const gained = (g) => (g.gained == null ? "" : note(g.gained ? `Vous gagnez <b>+${num(g.gained)} points</b>` : "Pas de points cette fois."));
+const after = (g, ctx, last = "Voir le classement") => `${teamBoard(g.teams)}${nextButton(ctx, g.round < g.total ? "Continuer" : last)}${soon(ctx)}`;
+const secret = (label, title, text) => `<details class="secret"><summary>${label}</summary><strong>${title}</strong><p>${text}</p></details>`;
+const ready = (g, ctx) => `${ctx.me && g.asked ? (g.mine ? note("On attend les autres.") : `<button class="main" data-do="play">C'est retenu</button>`) : ""}${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`;
+const names = (list) => list.map((p) => esc(p.name)).join(" et ");
+const portraits = (list) => `<div class="winners">${list.map((p) => avatar(p.avatar)).join("")}</div>`;
+const voted = (g) => (g.mine === null ? "" : note("Vote enregistré. Vous pouvez encore changer."));
+const watching = note("Vous regardez cette manche. Vous jouerez à la prochaine.");
+
+/* ---------- Qui est l'imposteur ? ---------- */
+export function imposteur(g, ctx) {
+  if (g.phase === "end") return finalPage("Qui est l'imposteur ?", g, ctx);
+  const step = `Manche ${g.round} sur ${g.total}`, job = `<p>Leur métier</p><h1 class="long">${esc(g.job)}</h1>`;
+  const mine = !ctx.me ? "" : g.role === "liar" ? secret("Voir mon rôle", "Imposteur", `Vous ne connaissez rien à ce métier : inventez.${g.friend ? ` ${esc(g.friend)} est votre complice dans le public.` : ""}`)
+    : g.role === "real" ? secret("Voir mon rôle", "Vous dites vrai", `Vous faites vraiment ce métier. Servez-vous de ces infos :<br>${g.facts.map(esc).join("<br>")}`)
+    : g.role === "friend" ? secret("Voir mon rôle", "Complice", `L'imposteur est ${esc(g.liar)}. Faites en sorte que personne ne s'en doute, sans vous faire remarquer.`)
+    : secret("Voir mon rôle", "Public", "Posez des questions et trouvez qui ment. Quelqu'un d'autre dans le public est peut-être son complice.");
+  if (g.phase === "role") return page(step, job, `${faces(g.cast, null, true, true)}${mine}${ready(g, ctx)}`, ctx.foot);
+  if (g.phase === "talk") return page(step, job, `${timer(g)}${note("Le public pose ses questions à voix haute, les trois répondent.")}${faces(g.cast, null, true, true)}${mine}
+    <ul class="ideas">${g.ideas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>${nextButton(ctx, "Passer au vote", "second")}`, ctx.foot);
+  if (g.phase === "vote") return page(step, `<h1>Qui est l'imposteur ?</h1>`, `${status(g)}${faces(g.cast, g.mine, false, !g.asked)}${g.asked ? voted(g) : ctx.me ? note("Le public vote.") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
+  const liar = g.cast.find((c) => c.id === g.liar), list = g.votes.filter((v) => v.votes).sort((a, b) => b.votes - a.votes);
+  return page(step, `<p>L'imposteur, c'était</p>${portraits([liar])}<h1>${esc(liar.name)}</h1>${g.friend ? `<p>Son complice : <b>${esc(g.friend.name)}</b></p>` : ""}`, `${gained(g)}${list.length ? tally(list) : ""}${after(g, ctx)}`, ctx.foot);
+}
+
+/* ---------- Qui aura l'objet piégé ? ---------- */
+export function piege(g, ctx) {
+  if (g.phase === "end") return finalPage("Qui aura l'objet piégé ?", g, ctx);
+  const step = `Objet ${g.round} sur ${g.total}`, icon = `<p class="thing" aria-hidden="true">${g.icon}</p>`;
+  if (g.phase === "role") return page(step, `${icon}<h1>Chacun reçoit ${esc(g.thing)}</h1><p>Un seul est piégé. Cachez votre écran.</p>`,
+    `${!ctx.me ? "" : !g.holding ? watching : secret("Regarder mon objet", g.trap ? "Piégé !" : "Rien à signaler", g.trap ? `Le vôtre est ${esc(g.trap)}. Pendant le test, il s'échappe : attrapez-le ${g.need} fois en gardant l'air normal.` : "Le vôtre est normal. Pendant le test, touchez-le tranquillement et regardez la tête des autres.")}${ready(g, ctx)}`, ctx.foot);
+  if (g.phase === "test") return page(step, `<h1>${ctx.me ? "Testez votre objet" : "Regardez bien les visages"}</h1>`, `${timer(g)}${ctx.me && g.holding
+    ? `<div class="arena"><button class="${g.trap ? "loose" : ""}" data-do="catch" aria-label="Toucher l'objet">${g.icon}</button></div>${note("Gardez l'air normal, et observez les autres.")}` : note("Quelqu'un a du mal avec son objet. Qui ?")}`, ctx.foot);
+  if (g.phase === "vote") return page(step, `<h1>Qui avait l'objet piégé ?</h1>`, `${status(g)}${faces(g.choices.filter((c) => c.id !== ctx.me), g.mine, false, !g.asked)}${g.asked ? voted(g) : ""}${g.trap ? note("C'était vous. Accusez quelqu'un d'autre !") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
+  return page(step, `<p>${g.icon} ${esc(g.trap[0].toUpperCase() + g.trap.slice(1))} : c'était pour</p>${portraits([g.trapped])}<h1>${esc(g.trapped.name)}</h1>`,
+    `${gained(g)}${note(g.hits >= g.need ? "L'objet a été attrapé assez de fois." : `L'objet a été attrapé ${g.hits} fois sur ${g.need} : points divisés par deux.`)}${g.votes.length ? tally(g.votes) : ""}${after(g, ctx)}`, ctx.foot);
+}
+// L'objet piégé change de place à chaque contact, et tout seul si l'on traîne.
+export function dodge() {
+  const b = document.querySelector(".loose");
+  if (!b) return;
+  b.style.left = `${Math.random() * 74}%`; b.style.top = `${Math.random() * 70}%`;
+}
+setInterval(dodge, 900);
+
+/* ---------- Le pire duo va en prison ---------- */
+export function alibi(g, ctx) {
+  if (g.phase === "end") return finalPage("Le pire duo va en prison", g, ctx);
+  const step = `Affaire ${g.round} sur ${g.total}`, title = esc(g.title);
+  if (g.phase === "plan") return page(step, `<p>${title}</p><h1>${g.playing ? `Votre alibi avec ${names(g.partners)}` : "Les duos préparent leur alibi"}</h1>`,
+    `${timer(g)}${g.playing ? `<p class="story">${esc(g.story)}</p>${note("Mettez-vous d'accord à voix basse, même sur les détails qui manquent. Ensuite, silence !")}${g.mine ? note("On attend les autres.") : `<button class="main" data-do="play">On est prêts</button>`}`
+      : `${ctx.me ? watching : ""}<ul class="roles">${g.duos.map((d) => `<li>${avatar(d[0].avatar)}<span>${names(d)}</span></li>`).join("")}</ul>`}${status(g)}${nextButton(ctx, "Commencer l'interrogatoire", "second")}`, ctx.foot);
+  if (g.phase === "ask") return page(`${title}, question ${g.at} sur ${g.of}`, `<h1 class="long">${esc(g.question)}</h1>`,
+    `${timer(g)}${g.playing ? note("Sans vous parler : répondez la même chose.") : ""}${options(g.options, g.mine, !g.playing)}${status(g)}`, ctx.foot);
+  const jail = g.result.filter((r) => r.jail);
+  return page(step, jail.length ? `<p>En prison !</p>${portraits(jail.flatMap((r) => r.members).slice(0, 4))}<h1 class="long">${jail.length > 2 ? `${jail.length} duos à égalité` : jail.map((r) => names(r.members)).join(", ")}</h1><p>${esc(g.sentence)}</p>` : `<h1>Personne en prison</h1><p>Tous les alibis se valent.</p>`,
+    `${gained(g)}<ol class="roles">${g.result.map((r) => `<li class="${r.jail ? "undercover" : ""}">${avatar(r.members[0].avatar)}<span>${names(r.members)}</span><b>${r.marks.filter(Boolean).length} / ${r.marks.length}</b></li>`).join("")}</ol>
+    ${g.list ? `<h2>Vos réponses</h2><ul class="answers">${g.list.map((q) => `<li class="${q.same ? "yes" : ""}"><b>${esc(q.question)}</b>${q.said.map((s) => `<span>${esc(s.name)} : ${esc(s.text)}</span>`).join("")}</li>`).join("")}</ul>` : ""}${after(g, ctx)}`, ctx.foot);
+}
+const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
+const options = (list, mine, off) => `<div class="picks">${list.map((o, i) => `<button class="${mine === i ? "mine" : ""}" style="--c:${COLORS[i]}" data-do="word" data-i="${i}" aria-pressed="${mine === i}" ${off ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+
+/* ---------- Des inconnus nous jugent ---------- */
+const ladder = (list) => `<ol class="ladder">${list.map((c, i) => `<li><b>${i + 1}</b>${avatar(c.avatar)}<span>${esc(c.name)}</span></li>`).join("")}</ol>`;
+export function juges(g, ctx) {
+  if (g.phase === "end") return finalPage("On vous juge", g, ctx);
+  const step = `Classement ${g.round} sur ${g.total}`, ask = `<p>Du plus au moins</p><h1 class="long">${esc(g.ask)}</h1>`;
+  if (g.phase === "rank") {
+    const order = g.order ?? g.mine ?? [], left = g.judged.filter((c) => !order.includes(c.id));
+    return page(step, ask, `${ctx.me ? `${order.length ? ladder(order.map((id) => g.judged.find((c) => c.id === id))) : ""}${left.length ? `${note(order.length ? "Et ensuite ?" : "Touchez d'abord la personne qui l'est le plus.")}<div class="votes">${left.map((p) => `<button data-do="rank" data-id="${p.id}">${avatar(p.avatar)}<span>${esc(p.name)}</span></button>`).join("")}</div>` : note("Classement envoyé.")}
+      ${order.length ? `<button class="second" data-do="unrank">Recommencer</button>` : ""}` : faces(g.judged, null, true, true)}${status(g)}${nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
+  }
+  if (!g.group.length) return page(step, ask, `${note("Personne n'a voté.")}${after(g, ctx)}`, ctx.foot);
+  return page(step, ask, `<h2>L'avis du groupe</h2>${ladder(g.group)}${g.own ? note(`Vous aviez dit : ${g.own.map((id) => esc(g.group.find((c) => c.id === id).name)).join(", ")}`) : ""}${gained(g)}${after(g, ctx)}`, ctx.foot);
+}
+
+/* ---------- Qui subira la pire épreuve ? ---------- */
+const LEVELS = { douce: "Épreuve douce", corsee: "Épreuve corsée", pire: "La pire épreuve" };
+export function portes(g, ctx) {
+  if (g.phase === "end") return finalPage("Qui subira la pire épreuve ?", g, ctx);
+  const step = `Tour ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name);
+  if (g.phase === "door") return page(step, `<p>${mine ? "C'est votre tour" : "C'est au tour de"}</p><h1>${mine ? "Choisissez une porte" : name}</h1>`,
+    `<div class="doors">${[0, 1, 2].map((i) => `<button data-do="word" data-i="${i}" style="--c:${COLORS[i]}" ${mine ? "" : "disabled"} aria-label="Porte ${i + 1}">${i + 1}</button>`).join("")}</div>${note(mine ? "Une épreuve douce, une corsée, et la pire." : `${name} va ouvrir une porte.`)}${mine ? "" : nextButton(ctx, "Passer son tour", "second")}`, ctx.foot);
+  const d = g.doors[g.open], others = g.doors.map((x, i) => ({ ...x, i })).filter((x) => x.i !== g.open);
+  return page(step, `<p>Porte ${g.open + 1} : ${LEVELS[d.level].toLowerCase()} pour ${name}</p><h1 class="long">${esc(d.text)}</h1>`,
+    `${mine || ctx.lead ? `<div class="row"><button class="main" data-do="win" data-id="${g.who.id}">Réussi, +${num(d.worth)}</button><button class="second" data-do="win">Raté ou refusé</button></div>` : note("Le groupe décide si c'est réussi.")}
+    <h2>Derrière les autres portes</h2><ul class="answers">${others.map((x) => `<li><b>Porte ${x.i + 1}, ${LEVELS[x.level].toLowerCase()}</b><span>${esc(x.text)}</span></li>`).join("")}</ul>`, ctx.foot);
+}
+
+/* ---------- Y'a quoi derrière la porte ? ---------- */
+export function derriere(g, ctx) {
+  if (g.phase === "end") return finalPage("Y'a quoi derrière la porte ?", g, ctx);
+  const step = `Porte ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name);
+  if (g.phase === "write") return page(step, `${portraits([g.who])}<h1>${mine ? "Vous gardez la porte" : `${name} garde la porte`}</h1>`, `${timer(g)}${mine
+    ? g.mine === null ? `<p class="story">La vraie scène : <b>${esc(g.truth)}</b></p><form id="fakeForm"><label for="fake">Inventez une fausse scène du même genre</label><input id="fake" maxlength="90" autocomplete="off" placeholder="Un facteur qui…" required><button class="main">Envoyer</button></form>` : note("C'est envoyé.")
+    : note("Deux scènes vont s'afficher : une vraie, une inventée.")}${nextButton(ctx, "Continuer sans attendre", "second")}`, ctx.foot);
+  if (g.phase === "guess") return page(step, `<h1>Y'a quoi derrière la porte ?</h1>`, `${timer(g)}${options(g.scenes, g.mine, !g.asked)}${mine ? note(`La vraie est la ${g.right ? "deuxième" : "première"}. Défendez l'autre !`) : note(`${name} connaît la réponse : posez-lui des questions.`)}${status(g)}${nextButton(ctx, "Ouvrir la porte", "second")}`, ctx.foot);
+  return page(step, `<p>Derrière la porte, il y avait</p><h1 class="long">${esc(g.scenes[g.right])}</h1>`,
+    `${gained(g)}<ul class="answers">${g.scenes.map((s, i) => `<li class="${i === g.right ? "yes" : ""}"><b>${esc(s)}</b><span>${g.picks[i]} vote${g.picks[i] > 1 ? "s" : ""}${i === g.right ? "" : ", scène inventée"}${g.own === i ? ", dont le vôtre" : ""}</span></li>`).join("")}</ul>${after(g, ctx)}`, ctx.foot);
+}
+
+/* ---------- Les pires dilemmes ---------- */
+export function dilemmes(g, ctx) {
+  if (g.phase === "end") return finalPage("Les pires dilemmes", g, ctx);
+  const step = `Dilemme ${g.round} sur ${g.total}`;
+  if (g.phase === "choose") return page(step, `<h1>Vous préférez…</h1>`, `${options(g.pair, g.mine, !ctx.me)}${note("Votre choix reste secret.")}${status(g)}${nextButton(ctx, "Continuer sans attendre", "second")}`, ctx.foot);
+  if (g.phase === "guess") {
+    const half = g.mine ?? Math.floor(g.voters / 2);
+    return page(step, `<p>Combien ont choisi</p><h1 class="long">${esc(g.pair[0])}</h1><p>plutôt que « ${esc(g.pair[1])} » ?</p>`, `${ctx.me ? `<form id="countForm"><label for="howMany"><output id="howManyText">${half}</output> sur ${g.voters}</label><input type="range" id="howMany" min="0" max="${g.voters}" value="${half}"><button class="main">${g.mine === null ? "Valider" : "Changer"}</button></form>` : ""}${status(g)}${nextButton(ctx, "Voir la réponse", "second")}`, ctx.foot);
+  }
+  const share = [g.first, g.voters - g.first];
+  return page(step, `<h1>${share[0] === share[1] ? "Égalité parfaite" : esc(g.pair[share[0] > share[1] ? 0 : 1])}</h1>`,
+    `<ul class="split">${g.pair.map((t, i) => `<li style="--c:${COLORS[i]};--w:${Math.round((100 * share[i]) / g.voters)}%"><span>${esc(t)}</span><b>${share[i]}</b></li>`).join("")}</ul>${g.said === null ? "" : note(`Pour le premier choix, vous aviez dit ${g.said}. La réponse était ${g.first}.`)}${gained(g)}${after(g, ctx)}`, ctx.foot);
+}
+
+/* ---------- Qui nous cache quelque chose ? ---------- */
+export function secrets(g, ctx) {
+  if (g.phase === "end") return finalPage("Qui nous cache quelque chose ?", g, ctx);
+  if (g.phase === "write") return page("Qui nous cache quelque chose ?", `<h1>Écrivez un secret sur vous</h1><p>Le groupe devra trouver à qui il est.</p>`,
+    `${!ctx.me ? "" : g.mine ? note("C'est envoyé. Gardez l'air innocent.") : `<form id="secretForm">${["J'ai déjà raté l'avion pour une raclette", "Je dors encore avec une peluche"].slice(0, g.each).map((x, i) => `<input id="s${i}" maxlength="140" autocomplete="off" aria-label="Secret ${i + 1}" placeholder="${x}">`).join("")}<button class="main">Envoyer</button></form>${note("Choisissez un secret que vous acceptez de révéler. Laissez vide pour passer.")}`}${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`, ctx.foot);
+  const step = `Secret ${g.round} sur ${g.total}`, text = `<h1 class="long">« ${esc(g.text)} »</h1>`;
+  if (g.phase === "vote") return page(step, `<p>Qui cache ça ?</p>${text}`, `${status(g)}${faces(g.choices, g.mine, false, !ctx.me)}${g.yours ? note("C'est votre secret. Votez pour quelqu'un d'autre, l'air de rien.") : voted(g)}${nextButton(ctx, "Révéler", "second")}`, ctx.foot);
+  return page(step, `<p>« ${esc(g.text)} »</p>${portraits([g.owner])}<h1>C'était ${esc(g.owner.name)}</h1>`, `${gained(g)}${g.votes.length ? tally(g.votes) : ""}${after(g, ctx)}`, ctx.foot);
+}
+
+/* ---------- Qui est le meurtrier ? ---------- */
+const ROLE = { killer: "Meurtrier", detective: "Détective", innocent: "Innocent" };
+export function meurtrier(g, ctx) {
+  const title = "Qui est le meurtrier ?";
+  if (g.phase === "end") return page(title, `<h1>${g.winner === "killers" ? "Les meurtriers gagnent !" : "Les innocents gagnent !"}</h1>`,
+    `<ul class="roles">${g.seats.map((s) => `<li class="${s.role === "killer" ? "undercover" : s.role === "detective" ? "white" : ""}">${avatar(s.avatar)}<span>${esc(s.name)}</span><b>${ROLE[s.role]}, ${s.alive ? "en vie" : "hors jeu"}</b></li>`).join("")}</ul>${g.count ? `<h2>Points de la partie</h2>${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}` : ""}`, ctx.foot);
+  const many = g.killers > 1, me = g.me;
+  const role = !ctx.me ? "" : !me ? watching : secret("Voir mon rôle", ROLE[me.role], me.role === "killer"
+    ? `Pour tuer, touchez l'épaule de quelqu'un sans témoin et chuchotez « tu es mort ».${g.friends.length ? ` Avec vous : ${g.friends.map(esc).join(" et ")}.` : ""}`
+    : me.armed ? "Vous avez l'arme. Pour tirer sur un meurtrier, ouvrez « Mes notes » plus bas. Si vous touchez un innocent, l'arme change de mains." : "Restez en vie et observez. Vous pouvez hériter de l'arme : regardez votre rôle de temps en temps. Tout le monde a « Mes notes », pour ne pas trahir qui est armé.");
+  if (g.phase === "role") return page(title, `<h1>${many ? `${g.killers} meurtriers` : "Un meurtrier"} parmi vous</h1><p>${g.minutes} minutes pour survivre, dans toute la maison.</p>`,
+    `${role}${note("Un meurtrier touche une épaule pour tuer. La victime s'allonge ou s'assoit sans rien dire. Marchez, ne courez pas, et laissez les escaliers libres.")}${ready(g, ctx)}`, ctx.foot);
+  const last = g.shots.at(-1);
+  return page(title, `<h1>${me && !me.alive ? "Vous êtes hors jeu" : "La chasse est ouverte"}</h1>${last ? `<p>Coup de feu ! ${esc(last.name)} était ${last.killer ? "un meurtrier" : "innocent"}.</p>` : ""}`,
+    `${timer(g)}${me && !me.alive ? note("Restez où vous êtes, sans rien révéler.") : `${role}${!me || me.role === "killer" ? "" : `<button class="main" data-do="dead">On vient de me tuer</button>`}
+    ${g.targets ? `<details class="gun"><summary>Mes notes</summary><p>Tirer sur :</p><div class="picks">${g.targets.map((p) => `<button style="--c:#ffd23f" data-do="shoot" data-id="${p.id}">${esc(p.name)}</button>`).join("")}</div></details>` : me ? `<details class="gun"><summary>Mes notes</summary><p>Rien à noter pour l'instant.</p></details>` : ""}`}`, ctx.foot);
+}

@@ -9,10 +9,10 @@ const wedges = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#fff6ee", "#d81e6b", "#7fe0c3"
 
 export const GAMES = {
   tout: {
-    name: "Tous les jeux", tag: "Les 8 à la suite", min: 2,
+    name: "Tous les jeux", tag: "À la suite", min: 2,
     icon: icon('<path d="M24 2l6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 36 11 43l2.500-15L3 17.500l14.500-2z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="23" r="2.500" fill="#3a0b1e"/><circle cx="30" cy="23" r="2.500" fill="#3a0b1e"/><path d="M18 29q6 5 12 0" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linecap="round"/>'),
-    rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Undercover demande au moins 3 joueurs.",
-    options: [["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
+    rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Ceux qui demandent plus de joueurs sont sautés.",
+    options: [["set", "Jeux", [["base", "Les classiques"], ["squeezie", "Ceux de Squeezie"], ["mix", "Les 17"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
   },
   hotseat: {
     name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
@@ -21,13 +21,13 @@ export const GAMES = {
     options: [["questions", "Questions", [["auto", "10 au hasard"], ["perso", "Les vôtres"]]]],
   },
   undercover: {
-    name: "Undercover", tag: "Trouvez l'imposteur !", min: 3,
+    name: "Undercover", tag: "Trouvez l'imposteur !", min: 3,
     icon: icon('<path d="M13 19 16 6q8 4 16 0l3 13z" fill="#3a0b1e"/><path d="M15 14h18l1 5H14z" fill="#ee3f2f"/><rect x="4" y="18" width="40" height="5" rx="2.500" fill="#3a0b1e"/><circle cx="16" cy="32" r="7" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><circle cx="33" cy="32" r="7" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><path d="M22 31q2.500-2 5 0" fill="none" stroke="#3a0b1e" stroke-width="3"/>'),
     rules: "Tout le monde reçoit le même mot, sauf l'undercover, qui en a un très proche. Chacun donne un indice à voix haute, puis on vote pour éliminer quelqu'un. Mr White, lui, n'a aucun mot. 2 000 points pour chaque civil qui gagne, 4 000 pour un imposteur.",
     options: [["count", "Undercovers", [[1, "1"], [2, "2"], [3, "3"]]], ["white", "Mr White", [[false, "Non"], [true, "Oui"]]], ["known", "L'undercover connaît son rôle", [[false, "Non"], [true, "Oui"]]]],
   },
   roulette: {
-    name: "Roulette", tag: "Duel de boisson !", min: 2,
+    name: "Roulette", tag: "Duel de boisson !", min: 2,
     icon: icon(`<circle cx="24" cy="24" r="22" fill="#3a0b1e"/>${wedges}<circle cx="24" cy="24" r="5" fill="#3a0b1e"/><path d="M19 0h10l-5 9z" fill="#3a0b1e"/>`),
     rules: "Chacun son tour lance la roue : duel, gorgées, défi, vérité ou coup de chance. On peut toujours remplacer une gorgée par de l'eau. Seuls les duels et les défis réussis rapportent des points.",
     options: [["soft", "Version", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
@@ -39,7 +39,7 @@ export const GAMES = {
     options: [["mode", "Mode", [["capitales", "Capitales"], ["pays", "Pays"]]], ["zone", "Région", [["monde", "Monde entier"], ["europe", "Europe"]]]],
   },
   quiz: {
-    name: "Quiz de l'année", tag: "Que retenez-vous de 2026 ?", min: 1,
+    name: "Quiz de l'année", tag: "Que retenez-vous de 2026 ?", min: 1,
     icon: icon('<rect x="5" y="8" width="38" height="36" rx="6" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3"/><path d="M5 19V14a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v5z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3"/><path d="M15 3v9M33 3v9" stroke="#3a0b1e" stroke-width="4" stroke-linecap="round"/><path d="M19.500 27a4.800 4.800 0 1 1 7 4.300q-2.500 1.200-2.500 3" fill="none" stroke="#3a0b1e" stroke-width="3.500" stroke-linecap="round"/><circle cx="24" cy="39.500" r="2.200" fill="#3a0b1e"/>'),
     rules: "10 questions sur 2026 : sport, musique, cinéma, exploits. 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],
@@ -63,12 +63,72 @@ export const GAMES = {
     rules: "Quand l'écran devient vert, appuyez aussitôt. Attention aux fausses alertes. La dernière personne a un gage, la première 1 000 points.",
     options: [["rounds", "Manches", [[5, "5"], [10, "10"]]]],
   },
+  // Inspirés des vidéos de Squeezie, adaptés au téléphone.
+  imposteur: {
+    name: "Qui est l'imposteur ?", tag: "Un métier, un menteur", min: 4, squeezie: true,
+    icon: icon('<path d="M6 10q18 8 36 0 2 26-18 34Q4 36 6 10z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M12 21q5-5 9 0-5 4-9 0zM27 21q5-5 9 0-5 4-9 0z" fill="#3a0b1e"/><path d="M15 32q9 6 18-2" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'),
+    rules: "Trois personnes disent faire le même métier, mais l'une d'elles ment. Le public les interroge à voix haute, puis vote. À six joueurs ou plus, l'imposteur a un complice dans le public. 1 000 points pour qui le démasque, jusqu'à 2 000 pour l'imposteur.",
+    options: [["rounds", "Manches", [[3, "3"], [5, "5"]]]],
+  },
+  piege: {
+    name: "Qui aura l'objet piégé ?", tag: "Gardez l'air normal", min: 3, squeezie: true,
+    icon: icon('<rect x="7" y="20" width="34" height="23" rx="3" fill="#ffb3c7" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v30M24 13q-12-1-9-8 6-3 9 8 3-11 9-8 3 7-9 8z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
+    rules: "Tout le monde reçoit le même objet sur son téléphone, mais un seul est piégé et s'échappe sans arrêt. Pendant 15 secondes, regardez la tête des autres, puis votez. 1 000 points si vous trouvez, jusqu'à 2 000 pour la personne piégée.",
+    options: [["rounds", "Objets", [[5, "5"], [8, "8"]]]],
+  },
+  alibi: {
+    name: "Le pire duo va en prison", tag: "Un alibi à deux", min: 4, squeezie: true,
+    icon: icon('<rect x="6" y="6" width="36" height="36" rx="5" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M14 6v36M24 6v36M34 6v36" stroke="#3a0b1e" stroke-width="4"/>'),
+    rules: "Chaque duo a 75 secondes pour préparer son alibi, puis répond aux mêmes questions sans se parler. 250 points par réponse identique. Le duo le moins d'accord a une peine. À nombre impair, il y a un trio.",
+    options: [["rounds", "Affaires", [[2, "2"], [3, "3"]]]],
+  },
+  juges: {
+    name: "On vous juge", tag: "Du plus au moins…", min: 3, squeezie: true,
+    icon: icon('<path d="M4 44V30h13V16h14v20h13v8z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="8" r="5" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
+    rules: "Comme dans « Des inconnus nous jugent », mais entre amis : chacun classe les mêmes personnes en secret, du plus au moins courageux par exemple. Plus vous êtes proche de l'avis du groupe, plus vous marquez, jusqu'à 1 000 points.",
+    options: [["rounds", "Classements", [[5, "5"], [8, "8"]]]],
+  },
+  portes: {
+    name: "Qui subira la pire épreuve ?", tag: "Trois portes, un choix", min: 2, squeezie: true,
+    icon: icon('<rect x="3" y="10" width="12" height="30" rx="2" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="12" cy="26" r="1.500" fill="#3a0b1e"/><rect x="18" y="10" width="12" height="30" rx="2" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="26" r="1.500" fill="#3a0b1e"/><rect x="33" y="10" width="12" height="30" rx="2" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="26" r="1.500" fill="#3a0b1e"/>'),
+    rules: "Chacun son tour ouvre une des trois portes sans savoir ce qu'elle cache : une épreuve douce à 500 points, une corsée à 1 000 ou la pire à 1 500. On peut toujours refuser, sans points.",
+    options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
+  },
+  derriere: {
+    name: "Y'a quoi derrière la porte ?", tag: "Une vraie scène, une fausse", min: 2, squeezie: true,
+    icon: icon('<rect x="11" y="4" width="26" height="40" rx="3" fill="#7fe0c3" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M20 19a4 4 0 1 1 6 3.500q-2 1-2 3" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="31" r="2" fill="#3a0b1e"/>'),
+    rules: "Une personne connaît la vraie scène derrière la porte et en invente une fausse. Les autres l'interrogent et choisissent. 1 000 points pour la bonne scène, jusqu'à 1 500 pour avoir trompé tout le monde.",
+    options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
+  },
+  dilemmes: {
+    name: "Les pires dilemmes", tag: "Vous préférez…", min: 3, squeezie: true,
+    icon: icon('<path d="M24 6v36M14 42h20M6 14h36" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 28 9 14l7 14q-7 7-14 0z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M32 28l7-14 7 14q-7 7-14 0z" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
+    rules: "Comme dans « 100 personnes répondent aux pires dilemmes », mais c'est votre groupe qui répond, en secret. Devinez ensuite combien ont fait le premier choix : 1 000 points si vous tombez juste.",
+    options: [["rounds", "Dilemmes", [[8, "8"], [12, "12"]]]],
+  },
+  secrets: {
+    name: "Qui nous cache quelque chose ?", tag: "À qui est ce secret ?", min: 3, squeezie: true,
+    icon: icon('<path d="M14 22v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#3a0b1e" stroke-width="5"/><rect x="7" y="21" width="34" height="23" rx="5" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.500" fill="#3a0b1e"/><path d="M24 31v7" stroke="#3a0b1e" stroke-width="3"/>'),
+    rules: "Chacun écrit un secret sur soi. Ils s'affichent un par un, et le groupe vote pour trouver à qui ils sont. 1 000 points si vous trouvez, jusqu'à 1 500 si personne ne vous démasque.",
+    options: [["each", "Secrets par personne", [[1, "1"], [2, "2"]]]],
+  },
+  meurtrier: {
+    name: "Qui est le meurtrier ?", tag: "En vrai, dans la maison", min: 4, squeezie: true,
+    icon: icon('<circle cx="20" cy="20" r="14" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M31 31l12 12" stroke="#3a0b1e" stroke-width="6" stroke-linecap="round"/><path d="M20 11q7 9 7 13a7 7 0 0 1-14 0q0-4 7-13z" fill="#ee3f2f"/>'),
+    rules: "Une partie en vrai, dans toute la maison. Un meurtrier (deux à partir de 7 joueurs, trois à partir de 14) élimine les autres en leur touchant l'épaule. Le détective a la seule arme, sur son téléphone. Les innocents gagnent s'ils tiennent jusqu'au bout.",
+    options: [["minutes", "Durée", [[5, "5 min"], [10, "10 min"], [15, "15 min"]]]],
+  },
 };
 
 // Les réglages du salon, valables pour tous les jeux. Le nombre d'équipes se choisit dans l'espace « Équipes ».
 export const ROOM_RULES = [["teams", "Équipes", [[0, "Sans"], [2, "2"], [3, "3"], [4, "4"]]], ["count", "Points de la soirée", [[true, "Oui"], [false, "Non"]]]];
 
-export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un jeu</legend><div>${Object.entries(GAMES).map(([id, g]) =>
+// Deux rayons, pour que la liste reste courte sur un téléphone.
+const SHELVES = ["Classiques", "Jeux de Squeezie"];
+let shelf = 0;
+export const setShelf = (i) => { shelf = i; };
+export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un jeu</legend><div class="shelves" role="group" aria-label="Rayon">${SHELVES.map((s, i) => `<button type="button" data-do="shelf" data-i="${i}" aria-pressed="${shelf === i}">${s}</button>`).join("")}</div>
+  ${!!GAMES[chosen].squeezie === !!shelf ? "" : `<p class="hint">Jeu choisi : <b>${GAMES[chosen].name}</b></p>`}<div class="cards">${Object.entries(GAMES).filter(([, g]) => !!g.squeezie === !!shelf).map(([id, g]) =>
   `<label><input type="radio" name="game" value="${id}" ${id === chosen ? "checked" : ""}><span>${g.icon}<b>${g.name}</b><small>${g.tag}</small></span></label>`).join("")}</div></fieldset>`;
 
 // Dans le salon : l'hôte règle la partie, les autres lisent les règles.
