@@ -70,7 +70,7 @@ export const PEINES = [
   "Parler en même temps, en disant la même chose, pendant une minute.", "Faire dix squats dos à dos.",
 ];
 
-// Les juges : du plus au moins…
+// On vous juge : « Qui est le plus… ? »
 export const CLASSEMENTS = [
   "prêt à survivre sur une île déserte", "capable de garder un secret", "drôle sans le faire exprès", "mauvais perdant", "à l'aise sur une piste de danse", "susceptible de devenir célèbre", "bon menteur", "accro à son téléphone",
   "en retard", "courageux devant une araignée", "doué en cuisine", "romantique", "têtu", "généreux avec ses frites", "stylé ce soir", "capable de gagner un marathon", "bordélique", "rassurant en cas d'urgence",

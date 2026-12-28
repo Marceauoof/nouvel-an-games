@@ -335,12 +335,6 @@ const act = {
     play({});
     squeezie.dodge();
   },
-  rank(b) {
-    game.order = [...(game.order ?? []), b.dataset.id];
-    if (game.order.length === game.judged.length) play({ order: game.order });
-    render();
-  },
-  unrank() { game.order = []; render(); },
   dead: (b) => sure(b, () => play({ dead: true })),
   shoot: (b) => sure(b, () => play({ id: b.dataset.id })),
   sound: toggleSound,
