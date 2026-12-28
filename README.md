@@ -12,7 +12,21 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 - **Blind test** : un extrait de 30 secondes, quatre réponses. On devine le titre ou l'artiste d'une chanson, ou bien le film, la série, le jeu vidéo, l'animé ou le dessin animé d'où vient la musique. Chaque appareil règle son volume. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js` et `jeux/oeuvres.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
 - **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
-- **Tous les jeux** (2 et plus) : les huit jeux à la suite, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
+- **Tous les jeux** (2 et plus) : les huit jeux ci-dessus à la suite, ceux de Squeezie ou les dix-sept, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
+
+### Jeux de Squeezie
+
+Des adaptations pour téléphone de formats vus sur la chaîne YouTube de Squeezie. Le code et les textes sont écrits pour ce site, qui n'a aucun lien officiel avec Squeezie. Les textes sont dans `jeux/textes-squeezie.js`, le déroulé commun dans `jeux/etapes.js`.
+
+- **Qui est l'imposteur ?** (4 et plus) : trois personnes disent faire le même métier, une seule ment. À partir de six joueurs, l'imposteur a un complice dans le public.
+- **Qui aura l'objet piégé ?** (3 et plus) : un seul objet s'échappe sur l'écran. On cherche qui a du mal à garder l'air normal.
+- **Le pire duo va en prison** (4 et plus) : 75 secondes pour préparer un alibi à deux, puis six questions sans se parler.
+- **On vous juge** (3 et plus) : chacun classe cinq personnes en secret, il faut tomber sur l'ordre du groupe.
+- **Qui subira la pire épreuve ?** (2 et plus) : trois portes, trois niveaux d'épreuve.
+- **Y'a quoi derrière la porte ?** (2 et plus) : une vraie scène, une inventée par la personne qui garde la porte.
+- **Les pires dilemmes** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
+- **Qui nous cache quelque chose ?** (3 et plus) : à qui appartient ce secret ?
+- **Qui est le meurtrier ?** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
 
 ## Équipes et points
 

@@ -1,14 +1,8 @@
 // Écrans de Hot Seat, Undercover et Roulette. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
-import { esc, num, page, status } from "./commun.js";
+import { esc, num, page, status, nextButton, tally, faces } from "./commun.js";
 
-const votes = (n) => `${n} vote${n > 1 ? "s" : ""}`;
-const nextButton = (ctx, text, cls = "main") => (ctx.lead ? `<button class="${cls}" data-do="next">${text}</button>` : "");
 const waitHost = (ctx, text) => (ctx.lead ? "" : `<p class="note">${text}</p>`);
-const tally = (list) => `<ol class="tally">${list.map((r) => `<li style="--w:${Math.round((100 * r.votes) / list[0].votes)}%">${avatar(r.avatar)}<span>${esc(r.name)}</span><em>${votes(r.votes)}</em></li>`).join("")}</ol>`;
-const faces = (list, mine, off, showOnly) => `<div class="votes">${list.map((p) => showOnly
-  ? `<div>${avatar(p.avatar)}<span>${esc(p.name)}</span></div>`
-  : `<button data-do="vote" data-id="${p.id}" aria-pressed="${mine === p.id}" ${off ? "disabled" : ""}>${avatar(p.avatar)}<span>${esc(p.name)}</span></button>`).join("")}</div>`;
 
 /* ---------- Hot Seat ---------- */
 // « de » devient « d' » devant une voyelle ou un h muet.

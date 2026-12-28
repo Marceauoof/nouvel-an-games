@@ -14,7 +14,9 @@ export const status = (g) => `<p class="note" role="status"><b id="answers">${g.
 export const timer = (g) => `<div class="timer"><b id="secs" role="timer"></b><i><s style="animation-duration:${g.span}ms;animation-delay:${Math.round(g.ms - g.span)}ms"></s></i></div>`;
 export function tick(g) {
   const el = document.getElementById("secs");
-  if (el) el.textContent = Math.max(0, Math.ceil((g.end - performance.now()) / 1000));
+  if (!el) return;
+  const s = Math.max(0, Math.ceil((g.end - performance.now()) / 1000));
+  el.textContent = g.span > 120_000 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : s;
 }
 
 export const chip = (i) => (i == null ? "" : `<i class="chip" style="--c:${team(i).color}">${team(i).name}</i>`);
@@ -33,6 +35,15 @@ export function winners(list, teams) {
   return first.length > 3 ? "Égalité en tête !" : `${first.join(" et ")} ${first.length > 1 ? "gagnent" : "gagne"} !`;
 }
 export const scores = (g, me) => (g.scores.board.length ? `<h2>Points de la partie</h2>${teamBoard(g.scores.teams)}${board(g.scores.board, me)}` : "");
+
+export const nextButton = (ctx, text, cls = "main") => (ctx.lead ? `<button class="${cls}" data-do="next">${text}</button>` : "");
+export const finalPage = (name, g, ctx) => page(name, `<h1>${esc(winners(g.scores.board, g.scores.teams))}</h1>`, `${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}`, ctx.foot);
+const votes = (n) => `${n} vote${n > 1 ? "s" : ""}`;
+export const tally = (list) => `<ol class="tally">${list.map((r) => `<li style="--w:${Math.round((100 * r.votes) / list[0].votes)}%">${avatar(r.avatar)}<span>${esc(r.name)}</span><em>${votes(r.votes)}</em></li>`).join("")}</ol>`;
+// Des visages à toucher pour voter, ou seulement à regarder.
+export const faces = (list, mine, off, showOnly) => `<div class="votes">${list.map((p) => showOnly
+  ? `<div>${avatar(p.avatar)}<span>${esc(p.name)}</span></div>`
+  : `<button data-do="vote" data-id="${p.id}" aria-pressed="${mine === p.id}" ${off ? "disabled" : ""}>${avatar(p.avatar)}<span>${esc(p.name)}</span></button>`).join("")}</div>`;
 
 // Le classement de la soirée, affiché dans le salon.
 export function evening(state, me, lead) {

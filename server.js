@@ -16,10 +16,19 @@ import * as quiz from "./jeux/quiz.js";
 import * as blindtest from "./jeux/blindtest.js";
 import * as dessin from "./jeux/dessin.js";
 import * as rapide from "./jeux/rapide.js";
+import * as imposteur from "./jeux/imposteur.js";
+import * as piege from "./jeux/piege.js";
+import * as alibi from "./jeux/alibi.js";
+import * as juges from "./jeux/juges.js";
+import * as portes from "./jeux/portes.js";
+import * as derriere from "./jeux/derriere.js";
+import * as dilemmes from "./jeux/dilemmes.js";
+import * as secrets from "./jeux/secrets.js";
+import * as meurtrier from "./jeux/meurtrier.js";
 import * as tout from "./jeux/tout.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
-const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, tout };
+const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, imposteur, piege, alibi, juges, portes, derriere, dilemmes, secrets, meurtrier, tout };
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
@@ -244,7 +253,7 @@ const asHost = {
     if (room.game && room.game.phase !== "end") return;
     if (room.pick !== "tout") return launch(room, room.pick, room.opts[room.pick]);
     if (online(room).length < tout.min) return `Il faut au moins ${tout.min} joueurs pour ce jeu.`;
-    room.tour = { ids: tout.ORDER, at: -1, points: new Map() };
+    room.tour = { ids: tout.ORDERS[room.opts.tout.set], at: -1, points: new Map() };
     nextGame(room);
   },
   // Dans l'enchaînement : passer au jeu suivant. msg.game évite qu'un double appui en saute deux.
