@@ -5,9 +5,9 @@ import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
 import * as soiree from "./soiree.js";
 import * as squeezie from "./squeezie.js";
-import { dessin, rapide, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
+import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
-const SCREENS = { ...soiree, ...squeezie, dessin, rapide, tout };
+const SCREENS = { ...soiree, ...squeezie, dessin, rapide, sondage, tout };
 const asksQuestions = (id) => ["proche", "quiz", "blindtest"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;

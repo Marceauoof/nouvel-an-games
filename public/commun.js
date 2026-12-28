@@ -73,3 +73,6 @@ export function squads(state, me, lead, held) {
     <div class="squads">${Array.from({ length: state.teams }, (_, i) => box(i)).join("")}</div>
     ${lead ? `<div class="row"><button class="second" data-do="deal">Mélanger les joueurs</button><button class="second" data-do="rename">🎲 Tous les noms</button></div>` : ""}`}`;
 }
+// Des réponses à toucher, une couleur chacune.
+export const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
+export const options = (list, mine, off) => `<div class="picks">${list.map((o, i) => `<button class="${mine === i ? "mine" : ""}" style="--c:${COLORS[i]}" data-do="word" data-i="${i}" aria-pressed="${mine === i}" ${off ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;

@@ -1,6 +1,6 @@
-// Écrans de « Dessine et devine » et « Le plus rapide ».
+// Écrans de « Dessine et devine », « Le plus rapide » et « Sondage anonyme ».
 import { avatar } from "./art.js";
-import { esc, num, page, status, timer, teamBoard, nextButton, finalPage } from "./commun.js";
+import { esc, num, page, status, timer, teamBoard, nextButton, finalPage, COLORS, options } from "./commun.js";
 
 export const tout = (g, ctx) => finalPage("Tous les jeux, classement final", g, ctx);
 
@@ -137,4 +137,23 @@ export function rapide(g, ctx) {
   const sub = !ctx.me ? "" : !g.racing ? "Vous jouerez à la prochaine manche." : early ? "Vous serez en fin de classement." : done ? "On attend les autres." : go ? "" : "Appuyez quand l'écran devient vert.";
   const color = go && !early ? "#2fd07f" : g.decoy ? DECOYS[g.decoy - 1] : "#ffd23f";
   return page(step, `<h1>Le plus rapide</h1>`, `${ctx.me && g.racing ? `<button class="buzz" data-do="tap" style="--c:${color}" ${done ? "disabled" : ""}><b>${text}</b><span>${sub}</span></button>` : `<div class="buzz" style="--c:${color}"><b>${text}</b><span>${sub}</span></div>`}`, ctx.foot);
+}
+
+/* ---------- Sondage anonyme ---------- */
+export function sondage(g, ctx) {
+  if (g.phase === "end") return finalPage("Sondage anonyme", g, ctx);
+  const step = `Sondage ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name), ask = `<h1 class="long">${esc(g.question)}</h1>`;
+  const note = (text) => `<p class="note">${text}</p>`;
+  const tiles = `<ul class="split">${g.answers.map((a, i) => `<li style="--c:${COLORS[i]};--w:100%"><span>${esc(a)}</span></li>`).join("")}</ul>`;
+  if (g.phase === "vote") return page(step, `<p>${mine ? "À vous de deviner la majorité" : `${name} devra deviner la majorité`}</p>${ask}`,
+    `${g.asked ? `${options(g.answers, g.mine)}${note(g.mine === null ? "Votre vote est anonyme." : "Vote enregistré. Vous pouvez encore changer.")}` : `${tiles}${mine ? note("Les autres votent. Réfléchissez à leur réponse.") : ""}`}${status(g)}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
+  if (g.phase === "guess") return page(step, `<p>${mine ? "Quelle réponse a eu le plus de votes ?" : `${name} cherche la majorité`}</p>${ask}`,
+    `${mine ? options(g.answers, g.mine) : `${tiles}${note(ctx.me ? "Ne laissez rien paraître." : "Les votes sont clos.")}`}${mine ? "" : nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
+  const onward = `${teamBoard(g.teams)}${nextButton(ctx, g.round < g.total ? "Sondage suivant" : "Voir le classement")}${ctx.lead ? "" : note("La suite arrive bientôt.")}`;
+  if (!g.votes) return page(step, `<h1>Sondage annulé</h1><p>${esc(g.question)}</p>`, `${note("Il faut au moins trois votes pour qu'ils restent anonymes.")}${onward}`, ctx.foot);
+  const sum = g.votes.reduce((a, b) => a + b), top = Math.max(...g.votes);
+  const title = g.said === null ? "Pas de réponse" : g.right ? (mine ? "Bien vu !" : `${name} a trouvé !`) : mine ? "Raté !" : `${name} n'a pas trouvé`;
+  return page(step, `<p>${esc(g.question)}</p><h1>${title}</h1>`,
+    `<ul class="split">${g.answers.map((a, i) => `<li class="${g.votes[i] === top ? "most" : ""}" style="--c:${COLORS[i]};--w:${Math.round((100 * g.votes[i]) / sum)}%"><span>${esc(a)}${g.said === i ? `<small>${mine ? "Votre réponse" : `Réponse de ${name}`}</small>` : ""}</span><b>${g.votes[i]}</b></li>`).join("")}</ul>
+    ${note(g.votes.filter((v) => v === top).length > 1 ? "Égalité en tête : chacune de ces réponses était bonne." : `${sum} votes, tous anonymes.`)}${g.right && g.count ? note(`${mine ? "Vous gagnez" : `${name} gagne`} <b>+${num(g.worth)} points</b>`) : ""}${onward}`, ctx.foot);
 }

@@ -12,7 +12,8 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 - **Blind test** : un extrait de 30 secondes, quatre réponses. On devine le titre ou l'artiste d'une chanson, ou bien le film, la série, le jeu vidéo, l'animé ou le dessin animé d'où vient la musique. Chaque appareil règle son volume. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js` et `jeux/oeuvres.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
 - **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
-- **Tous les jeux** (2 et plus) : les huit jeux ci-dessus à la suite, ceux de Squeezie ou les dix-sept, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
+- **Sondage anonyme** (4 et plus) : tout le monde répond en secret à une question générale, sauf une personne, qui doit deviner la réponse majoritaire pour 1000 points. Chacun devine à son tour. Seuls les totaux s'affichent ; sous trois votes, la question est annulée pour que personne ne soit reconnu. Les questions sont dans `jeux/textes.js`.
+- **Tous les jeux** (2 et plus) : les neuf jeux ci-dessus à la suite, ceux de Squeezie ou les dix-huit, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
 
 ### Jeux de Squeezie
 
