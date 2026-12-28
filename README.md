@@ -24,7 +24,7 @@ Des adaptations pour téléphone de formats vus sur la chaîne YouTube de Squeez
 - **Le pire duo va en prison** (4 et plus) : deux duos remplissent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse. Quatre questions préparées, trois surprises. À partir de cinq joueurs, l'un d'eux est l'inspecteur ; sinon l'hôte compare les réponses.
 - **On vous juge** (3 et plus) : chacun vote en secret pour une personne, puis le pourcentage de votes de tout le monde s'affiche. Sans points.
 - **Qui subira la pire épreuve ?** (2 et plus) : trois portes, trois niveaux d'épreuve.
-- **Y'a quoi derrière la porte ?** (2 et plus) : une vraie scène, une inventée par la personne qui garde la porte.
+- **Y'a quoi derrière la porte ?** (2 et plus) : une personne voit seule une scène en image, choisit de dire la vérité ou de mentir, et la raconte. Les autres votent. Les images de `public/scenes/` sont composées avec les emojis Fluent de Microsoft (licence MIT) par `outils/preparer-scenes.mjs`.
 - **Les pires dilemmes** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
 - **Qui nous cache quelque chose ?** (3 et plus) : à qui appartient ce secret ?
 - **Qui est le meurtrier ?** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.

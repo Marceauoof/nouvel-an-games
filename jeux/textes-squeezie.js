@@ -85,15 +85,33 @@ export const EPREUVES = {
   pire: ["Boire un verre d'eau avec une petite cuillère de vinaigre.", "Laisser le groupe choisir sa photo de profil jusqu'à demain.", "Manger une bouchée d'un mélange préparé par le groupe dans la cuisine, sans allergène.", "Appeler un proche et lui chanter une chanson entière.", "Se faire maquiller les yeux fermés par deux personnes.", "Faire la chaise contre un mur pendant une minute et demie.", "Laisser le groupe envoyer un message à une personne de son choix, après l'avoir relu.", "Garder un glaçon dans le dos jusqu'à ce qu'il fonde.", "Défiler dehors en chaussettes, aller et retour.", "Porter ses vêtements à l'envers jusqu'à la fin de la soirée."],
 };
 
-// Y'a quoi derrière la porte ? Des scènes complètes, sans point final.
+// Y'a quoi derrière la porte ? L'image, dans public/scenes/, et sa légende, montrée à tous à la fin.
+// Les images sont dessinées par outils/preparer-scenes.mjs.
 export const SCENES = [
-  "Un chevalier en armure qui repasse des chemises", "Trois mamies qui jouent à la console en hurlant", "Un homme en pyjama qui donne un cours de yoga à un poney", "Un orchestre qui joue avec des légumes", "Une sirène qui attend chez le dentiste",
-  "Deux clowns qui signent leur divorce", "Un cosmonaute coincé dans un distributeur de boissons", "Un mariage où tous les invités sont des mannequins de vitrine", "Un boxeur qui tricote une écharpe de six mètres", "Un vampire qui se plaint de sa mutuelle",
-  "Un chef étoilé qui prépare des pâtes au ketchup", "Une chorale de pères Noël qui répète un morceau de rap", "Un détective qui interroge une plante verte", "Une classe d'adultes qui apprend à faire ses lacets", "Un dinosaure qui passe l'aspirateur",
-  "Un magicien qui cherche son lapin depuis trois jours", "Deux pirates qui se disputent une place de parking", "Un coiffeur qui coupe les cheveux d'une perruque posée sur un melon", "Une réunion très sérieuse dans une piscine à balles", "Un gardien de musée qui danse avec une statue",
-  "Une mariée qui dévore un kebab en cachette", "Un catcheur qui endort un bébé avec une berceuse", "Un roi qui attend son tour à la poste", "Quatre personnes qui jouent au tennis sans balle", "Un robot qui pleure devant un feuilleton",
-  "Un fantôme qui plie des draps", "Une équipe de foot qui prend le thé avec le petit doigt levé", "Un pompier qui n'arrive pas à éteindre une bougie", "Un zombie qui fait un régime", "Une momie qui a perdu le bout de son bandage",
-  "Un prof de sport qui fait courir des escargots", "Un ninja très bruyant qui mange des chips",
+  ["trex-menage", "Un tyrannosaure qui passe le balai dans un salon"],
+  ["vache-douche", "Une vache qui prend un bain moussant avec un canard"],
+  ["pieuvre-concert", "Une pieuvre qui donne un concert toute seule"],
+  ["pingouins-plage", "Deux pingouins en vacances à la plage"],
+  ["bonhomme-plage", "Un bonhomme de neige qui bronze avec des lunettes de soleil"],
+  ["pere-noel-muscle", "Le père Noël à un concours d'haltérophilie"],
+  ["vampire-dentiste", "Un vampire qui se brosse les dents"],
+  ["astronaute-pizza", "Un astronaute qui partage une pizza avec un extraterrestre sur la Lune"],
+  ["ours-the", "Un ours qui prend le thé avec un lapin"],
+  ["fantome-lit", "Un fantôme qui saute sur un lit"],
+  ["crocodile-toilettes", "Un crocodile qui attend devant les toilettes"],
+  ["elephant-velo", "Un éléphant en chapeau sur un vélo"],
+  ["singe-ordinateur", "Un singe qui travaille sur un ordinateur"],
+  ["requin-bain", "Un requin dans une baignoire, avec du vin et une bougie"],
+  ["licorne-parking", "Une licorne arrêtée par la police"],
+  ["lama-coiffeur", "Un lama chez le coiffeur"],
+  ["robot-danse", "Un robot qui danse avec une danseuse de flamenco"],
+  ["escargot-course", "Un escargot et une tortue qui font la course"],
+  ["zombie-chaton", "Un zombie qui joue avec un chat"],
+  ["girafe-bureau", "Une girafe en réunion au bureau"],
+  ["ninja-crepes", "Un ninja qui prépare des pancakes et met le feu"],
+  ["poules-tele", "Deux poules qui regardent la télé avec du pop-corn"],
+  ["gorille-camping", "Un gorille qui campe dans la neige et grille un hot-dog"],
+  ["princesse-boxe", "Une princesse qui boxe contre un dragon"],
 ];
 
 // Les pires dilemmes : deux choix, à placer après « Vous préférez… ».

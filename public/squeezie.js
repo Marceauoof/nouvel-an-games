@@ -105,15 +105,20 @@ export function portes(g, ctx) {
 }
 
 /* ---------- Y'a quoi derrière la porte ? ---------- */
+const TRUTH = ["Vérité", "Mensonge"];
+const picture = (g) => `<img class="scene" src="/scenes/${esc(g.image)}.svg" width="400" height="300" alt="${esc(g.legend)}">`;
+const shut = `<div class="shut" aria-hidden="true">?</div>`;
 export function derriere(g, ctx) {
   if (g.phase === "end") return finalPage("Y'a quoi derrière la porte ?", g, ctx);
   const step = `Porte ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name);
-  if (g.phase === "write") return page(step, `${portraits([g.who])}<h1>${mine ? "Vous gardez la porte" : `${name} garde la porte`}</h1>`, `${timer(g)}${mine
-    ? g.mine === null ? `<p class="story">La vraie scène : <b>${esc(g.truth)}</b></p><form id="fakeForm"><label for="fake">Inventez une fausse scène du même genre</label><input id="fake" maxlength="90" autocomplete="off" placeholder="Un facteur qui…" required><button class="main">Envoyer</button></form>` : note("C'est envoyé.")
-    : note("Deux scènes vont s'afficher : une vraie, une inventée.")}${nextButton(ctx, "Continuer sans attendre", "second")}`, ctx.foot);
-  if (g.phase === "guess") return page(step, `<h1>Y'a quoi derrière la porte ?</h1>`, `${timer(g)}${options(g.scenes, g.mine, !g.asked)}${mine ? note(`La vraie est la ${g.right ? "deuxième" : "première"}. Défendez l'autre !`) : note(`${name} connaît la réponse : posez-lui des questions.`)}${status(g)}${nextButton(ctx, "Ouvrir la porte", "second")}`, ctx.foot);
-  return page(step, `<p>Derrière la porte, il y avait</p><h1 class="long">${esc(g.scenes[g.right])}</h1>`,
-    `${gained(g)}<ul class="answers">${g.scenes.map((s, i) => `<li class="${i === g.right ? "yes" : ""}"><b>${esc(s)}</b><span>${g.picks[i]} vote${g.picks[i] > 1 ? "s" : ""}${i === g.right ? "" : ", scène inventée"}${g.own === i ? ", dont le vôtre" : ""}</span></li>`).join("")}</ul>${after(g, ctx)}`, ctx.foot);
+  if (g.phase === "choose") return page(step, `<h1>${mine ? "Gardez cette image secrète" : `${name} regarde derrière la porte`}</h1>`,
+    mine ? `${picture(g)}${note("Vous allez la raconter à voix haute. Que choisissez-vous ?")}<div class="picks"><button style="--c:${COLORS[3]}" data-do="word" data-i="0">Dire la vérité</button><button style="--c:${COLORS[2]}" data-do="word" data-i="1">Mentir</button></div>`
+      : `${shut}${note(`${name} choisit de dire la vérité ou de mentir.`)}${nextButton(ctx, "Passer son tour", "link")}`, ctx.foot);
+  if (g.phase === "guess") return page(step, `<h1>${mine ? (g.lied ? "Inventez une autre scène" : "Racontez ce que vous voyez") : "Vérité ou mensonge ?"}</h1>`,
+    `${timer(g)}${mine ? `${picture(g)}${note(g.lied ? "Vous avez choisi de mentir. Restez crédible, et répondez aux questions." : "Vous avez choisi la vérité. À vous de semer le doute, et répondez aux questions.")}`
+      : `${shut}${note(`Écoutez ${name}, posez vos questions, puis votez.`)}${options(TRUTH, g.mine, !g.asked)}`}${status(g)}${nextButton(ctx, "Ouvrir la porte", "second")}`, ctx.foot);
+  return page(step, `<p>${name} ${g.lied ? "mentait" : "disait la vérité"}</p><h1 class="long">${esc(g.legend)}</h1>`,
+    `${picture(g)}${gained(g)}<ul class="answers">${TRUTH.map((t, i) => `<li class="${i === g.lied ? "yes" : ""}"><b>${t}</b><span>${g.picks[i]} vote${g.picks[i] > 1 ? "s" : ""}${g.own === i ? ", dont le vôtre" : ""}</span></li>`).join("")}</ul>${after(g, ctx)}`, ctx.foot);
 }
 
 /* ---------- Les pires dilemmes ---------- */
