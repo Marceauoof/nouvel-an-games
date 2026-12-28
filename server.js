@@ -61,7 +61,7 @@ function broadcast(room) {
   keepChief(room);
   const msg = {
     t: "state", code: room.code, url: room.url, locked: room.locked, screen: room.screen, chief: room.chief, pick: room.pick, opts: room.opts,
-    teams: room.teams, count: room.count, teamTotals: room.teamTotals,
+    teams: room.teams, count: room.count, teamTotals: room.teamTotals, teamNames: room.teamNames,
     hostOn: room.screen ? !!room.host : !!room.players.get(room.chief)?.ws,
     players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws || p.local, local: p.local, team: p.team, total: p.total })),
   };
@@ -146,7 +146,7 @@ const outside = {
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
     const room = {
       code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null, tour: null, // tour : la suite des jeux, dans le mode qui les enchaîne tous
-      teams: 0, count: true, teamTotals: [],
+      teams: 0, count: true, teamTotals: [], teamNames: [],
       pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
       opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
     };
@@ -234,6 +234,8 @@ const asHost = {
     if (points.TEAM_COUNTS.includes(msg.teams) && msg.teams !== room.teams) points.setTeams(room, msg.teams);
     if (typeof msg.count === "boolean") room.count = msg.count;
     if (msg.deal && room.teams) points.deal(room);
+    if (msg.names === true) points.rename(room);
+    else if (Number.isInteger(msg.names)) points.rename(room, msg.names);
     if (msg.reset) points.resetEvening(room);
     broadcast(room);
   },

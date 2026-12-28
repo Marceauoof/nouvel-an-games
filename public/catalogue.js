@@ -65,7 +65,7 @@ export const GAMES = {
   },
 };
 
-// Les réglages du salon, valables pour tous les jeux.
+// Les réglages du salon, valables pour tous les jeux. Le nombre d'équipes se choisit dans l'espace « Équipes ».
 export const ROOM_RULES = [["teams", "Équipes", [[0, "Sans"], [2, "2"], [3, "3"], [4, "4"]]], ["count", "Points de la soirée", [[true, "Oui"], [false, "Non"]]]];
 
 export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un jeu</legend><div>${Object.entries(GAMES).map(([id, g]) =>
@@ -80,9 +80,8 @@ export function setup(state, lead) {
   if (!lead) return `<div class="about">${g.icon}<div><h2>${g.name}</h2><p>${g.rules}</p></div></div>`;
   const local = state.players.filter((p) => p.local);
   return `${gameCards(state.pick)}<p class="rules">${g.rules}</p>
-    ${[...g.options.map((o) => [...o, opts]), ...ROOM_RULES.map((o) => [...o, state])].map(([key, label, values, from]) => `<div class="opt"><span>${label}</span><div role="group" aria-label="${esc(label)}">${values.map(([v, text], i) =>
+    ${[...g.options.map((o) => [...o, opts]), ...ROOM_RULES.slice(1).map((o) => [...o, state])].map(([key, label, values, from]) => `<div class="opt"><span>${label}</span><div role="group" aria-label="${esc(label)}">${values.map(([v, text], i) =>
       `<button data-do="option" data-key="${key}" data-i="${i}" aria-pressed="${from[key] === v}">${text}</button>`).join("")}</div></div>`).join("")}
-    ${state.teams ? `<p class="hint">Touchez l'équipe sous un prénom pour la changer. <button class="link" data-do="deal">Mélanger les équipes</button></p>` : ""}
     ${state.pick === "roulette" ? `<form id="addForm" class="opt"><label for="addName">Ajouter quelqu'un sans téléphone</label><div><input id="addName" maxlength="16" autocomplete="off" placeholder="Prénom" required><button>Ajouter</button></div></form>` : ""}
     ${state.pick !== "roulette" && local.length ? `<p class="hint">${state.pick === "hotseat" ? "Les personnes sans téléphone peuvent être désignées, mais ne votent pas." : "Les personnes sans téléphone ne participent pas à ce jeu."}</p>` : ""}
     <button class="main go" data-do="start" ${here < need ? "disabled" : ""}>${here < need ? `Il faut ${need} joueurs (${here} pour l'instant)` : "Lancer la partie"}</button>`;
