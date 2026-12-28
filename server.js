@@ -36,7 +36,7 @@ const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
 const ROOM_IDLE_MS = 30 * 60_000; // un salon vide est effacé après 30 minutes
 const HANDOVER_MS = 60_000; // hôte absent depuis une minute : quelqu'un d'autre prend la main
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 const rooms = new Map();
 const token = () => randomBytes(18).toString("base64url");

@@ -367,7 +367,6 @@ const forms = {
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
   sayForm() { play({ text: $("#sayForm input").value }); },
-  fakeForm() { play({ text: $("#fake").value }); },
   secretForm() { play({ texts: [...document.querySelectorAll("#secretForm input")].map((i) => i.value) }); },
   countForm() { play({ i: Number($("#howMany").value) }); },
   guessForm() { play({ text: $("#guess").value }); },

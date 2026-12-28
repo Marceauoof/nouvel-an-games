@@ -101,9 +101,9 @@ export const GAMES = {
     options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
   },
   derriere: {
-    name: "Y'a quoi derrière la porte ?", tag: "Une vraie scène, une fausse", min: 2, squeezie: true,
+    name: "Y'a quoi derrière la porte ?", tag: "Vérité ou mensonge ?", min: 2, squeezie: true,
     icon: icon('<rect x="11" y="4" width="26" height="40" rx="3" fill="#7fe0c3" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M20 19a4 4 0 1 1 6 3.500q-2 1-2 3" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="31" r="2" fill="#3a0b1e"/>'),
-    rules: "Une personne connaît la vraie scène derrière la porte et en invente une fausse. Les autres l'interrogent et choisissent. 1 000 points pour la bonne scène, jusqu'à 1 500 pour avoir trompé tout le monde.",
+    rules: "Une personne voit seule une scène en image. Elle choisit de dire la vérité ou de mentir, puis la raconte à voix haute. Les autres posent des questions et votent. 1 000 points si vous votez juste, jusqu'à 1 500 pour avoir trompé tout le monde.",
     options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
   },
   dilemmes: {
