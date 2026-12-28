@@ -50,18 +50,36 @@ export function dodge() {
 setInterval(dodge, 900);
 
 /* ---------- Le pire duo va en prison ---------- */
+const GROUPS = ["Groupe A", "Groupe B"];
+const pairs = (g) => `<ul class="roles">${g.duos.map((d, i) => `<li>${avatar(d[0].avatar)}<span>${names(d)}</span><b>${GROUPS[i]}</b></li>`).join("")}</ul>`;
+const inspector = (g) => (g.judging ? note("Vous êtes l'inspecteur ou l'inspectrice.") : g.inspector ? note(`Inspection : <b>${esc(g.inspector.name)}</b>`) : "");
+// Les réponses des deux membres de chaque duo, côte à côte. L'inspecteur touche une ligne pour la corriger.
+const compare = (g, can) => g.lines.map((list, d) => `<h2>${GROUPS[d]} : ${names(g.duos[d])}</h2><ul class="answers">${list.map((q, k) => {
+  const text = `<b>${esc(q.question)}</b>${q.said.map((s) => `<span>${esc(s.name)} : ${esc(s.text)}</span>`).join("")}<em>${q.same ? "Même réponse" : "Pas la même réponse"}</em>`;
+  return can ? `<li class="pick"><button class="${q.same ? "yes" : ""}" data-do="word" data-i="${d * 100 + k}" aria-pressed="${q.same}">${text}</button></li>` : `<li class="${q.same ? "yes" : ""}">${text}</li>`;
+}).join("")}</ul>`).join("");
 export function alibi(g, ctx) {
   if (g.phase === "end") return finalPage("Le pire duo va en prison", g, ctx);
-  const step = `Affaire ${g.round} sur ${g.total}`, title = esc(g.title);
-  if (g.phase === "plan") return page(step, `<p>${title}</p><h1>${g.playing ? `Votre alibi avec ${names(g.partners)}` : "Les duos préparent leur alibi"}</h1>`,
-    `${timer(g)}${g.playing ? `<p class="story">${esc(g.story)}</p>${note("Mettez-vous d'accord à voix basse, même sur les détails qui manquent. Ensuite, silence !")}${g.mine ? note("On attend les autres.") : `<button class="main" data-do="play">On est prêts</button>`}`
-      : `${ctx.me ? watching : ""}<ul class="roles">${g.duos.map((d) => `<li>${avatar(d[0].avatar)}<span>${names(d)}</span></li>`).join("")}</ul>`}${status(g)}${nextButton(ctx, "Commencer l'interrogatoire", "second")}`, ctx.foot);
-  if (g.phase === "ask") return page(`${title}, question ${g.at} sur ${g.of}`, `<h1 class="long">${esc(g.question)}</h1>`,
-    `${timer(g)}${g.playing ? note("Sans vous parler : répondez la même chose.") : ""}${options(g.options, g.mine, !g.playing)}${status(g)}`, ctx.foot);
-  const jail = g.result.filter((r) => r.jail);
-  return page(step, jail.length ? `<p>En prison !</p>${portraits(jail.flatMap((r) => r.members).slice(0, 4))}<h1 class="long">${jail.length > 2 ? `${jail.length} duos à égalité` : jail.map((r) => names(r.members)).join(", ")}</h1><p>${esc(g.sentence)}</p>` : `<h1>Personne en prison</h1><p>Tous les alibis se valent.</p>`,
-    `${gained(g)}<ol class="roles">${g.result.map((r) => `<li class="${r.jail ? "undercover" : ""}">${avatar(r.members[0].avatar)}<span>${names(r.members)}</span><b>${r.marks.filter(Boolean).length} / ${r.marks.length}</b></li>`).join("")}</ol>
-    ${g.list ? `<h2>Vos réponses</h2><ul class="answers">${g.list.map((q) => `<li class="${q.same ? "yes" : ""}"><b>${esc(q.question)}</b>${q.said.map((s) => `<span>${esc(s.name)} : ${esc(s.text)}</span>`).join("")}</li>`).join("")}</ul>` : ""}${after(g, ctx)}`, ctx.foot);
+  const step = `Affaire ${g.round} sur ${g.total}`, title = esc(g.title), judge = g.inspector ? g.judging : ctx.lead;
+  if (g.phase === "plan") {
+    if (!g.story) return page(step, `<p>${title}</p><h1>Les deux groupes préparent leur alibi</h1>`, `${timer(g)}${pairs(g)}${inspector(g)}${g.judging ? note("Vous lirez les questions à voix haute, puis vous direz si les réponses sont les mêmes.") : ""}${status(g)}${nextButton(ctx, "Commencer l'interrogatoire", "second")}`, ctx.foot);
+    const parts = g.story.split("___");
+    return page(step, `<p>${title}</p><h1>${GROUPS[g.group]}, avec ${esc(g.partner.name)}</h1>`, `${timer(g)}${note("Remplissez les trous à deux, à voix basse. Vos mots s'affichent aussi chez votre partenaire.")}
+      <p class="story holes">${parts.map((t, i) => `${esc(t)}${i < parts.length - 1 ? `<input id="hole${i}" data-hole="${i}" maxlength="40" autocomplete="off" aria-label="${esc(g.prepared[i])}" value="${esc(g.notes[i])}">` : ""}`).join("")}</p>
+      ${note("L'inspecteur posera une question sur chaque trou, puis trois questions surprises. Retenez tout : le texte va disparaître.")}
+      ${g.mine ? note("On attend les autres.") : `<button class="main" data-do="play">On est prêts</button>`}${status(g)}${nextButton(ctx, "Commencer l'interrogatoire", "second")}`, ctx.foot);
+  }
+  if (g.phase === "call") return page(step, `<p>${g.pass ? "On inverse" : "Premier passage"}</p>${portraits(g.inside)}<h1 class="long">${names(g.inside)} face à l'inspecteur</h1>`,
+    `${g.away ? note("Sortez de la pièce : vous ne devez rien entendre.") : note(`${names(g.outside)} sortent de la pièce et ne doivent rien entendre.`)}${inspector(g)}${judge || ctx.lead ? `<button class="main" data-do="play">Commencer l'interrogatoire</button>` : note("L'interrogatoire va commencer.")}`, ctx.foot);
+  if (g.phase === "ask") {
+    if (g.away) return page(step, `<h1>Attendez dehors</h1>`, `${note(g.pass ? "Vous êtes déjà passé. Ne dites rien à votre partenaire." : "Révisez votre alibi dans votre tête. Votre tour arrive.")}`, ctx.foot);
+    const mine = ctx.me === g.turn.id;
+    return page(`${g.surprise ? "Question surprise" : "Question préparée"}, ${g.at} sur ${g.of}`, `<p>${GROUPS[g.side]} : ${mine ? "à vous de répondre" : esc(g.turn.name)}</p><h1 class="long">${esc(g.question)}</h1>`,
+      `${timer(g)}${mine ? `<form id="sayForm"><label for="say${g.n}">Dites votre réponse à voix haute, puis écrivez-la</label><input id="say${g.n}" maxlength="40" autocomplete="off" enterkeyhint="send" required data-focus><button class="main">Répondre</button></form>` : g.judging ? note(`Lisez la question à ${esc(g.turn.name)}, à voix haute.`) : note(`${esc(g.turn.name)} répond.`)}${portraits([g.turn])}${ctx.lead && !mine ? nextButton(ctx, "Passer cette question", "link") : ""}`, ctx.foot);
+  }
+  if (g.phase === "verdict") return page(step, `<h1>Les réponses concordent-elles ?</h1>`, `${judge ? `${note("Touchez une ligne pour la corriger, par exemple si deux mots veulent dire la même chose.")}` : note(`${g.inspector ? esc(g.inspector.name) : "L'hôte"} vérifie les réponses.`)}${compare(g, judge)}${judge || ctx.lead ? `<button class="main" data-do="${judge ? "play" : "next"}">Rendre le verdict</button>` : ""}`, ctx.foot);
+  return page(step, g.jail === null ? `<h1>Égalité, personne en prison</h1>` : `<p>En prison !</p>${portraits(g.duos[g.jail])}<h1>${names(g.duos[g.jail])}</h1><p>${esc(g.sentence)}</p>`,
+    `${gained(g)}<ul class="roles">${g.duos.map((d, i) => `<li class="${g.jail === i ? "undercover" : ""}">${avatar(d[0].avatar)}<span>${names(d)}</span><b>${g.scores[i]} / ${g.lines[i].length}</b></li>`).join("")}</ul>${after(g, ctx)}${compare(g, false)}`, ctx.foot);
 }
 const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const options = (list, mine, off) => `<div class="picks">${list.map((o, i) => `<button class="${mine === i ? "mine" : ""}" style="--c:${COLORS[i]}" data-do="word" data-i="${i}" aria-pressed="${mine === i}" ${off ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;

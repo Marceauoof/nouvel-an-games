@@ -61,6 +61,11 @@ const on = {
   },
   ink(m) { receiveInk(m, game); },
   said(m) { receiveSaid(m, game); },
+  // Le partenaire a rempli un trou de l'alibi.
+  hole(m) {
+    const el = game?.n === m.n && document.getElementById(`hole${m.i}`);
+    if (el && el !== document.activeElement) el.value = m.text;
+  },
   near(m) { toast(`« ${m.text} » ? Non, c'est mal écrit : ça ne compte pas.`); },
   // Quelqu'un a répondu : seuls les compteurs changent, pour ne pas gêner ceux qui écrivent.
   progress(m) {
@@ -367,12 +372,21 @@ const forms = {
   addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
+  sayForm() { play({ text: $("#sayForm input").value }); },
   fakeForm() { play({ text: $("#fake").value }); },
   secretForm() { play({ texts: [...document.querySelectorAll("#secretForm input")].map((i) => i.value) }); },
   countForm() { play({ i: Number($("#howMany").value) }); },
   guessForm() { play({ text: $("#guess").value }); },
 };
-app.addEventListener("input", (e) => { if (e.target.id === "volume") setVolume(e.target.value / 100); if (e.target.id === "howMany") $("#howManyText").textContent = e.target.value; });
+const holeTimers = {};
+app.addEventListener("input", (e) => {
+  const { hole } = e.target.dataset;
+  if (hole !== undefined) {
+    const { n } = game;
+    clearTimeout(holeTimers[hole]);
+    holeTimers[hole] = setTimeout(() => { if (game?.n === n) play({ hole: Number(hole), text: e.target.value }); }, 350);
+  }
+  if (e.target.id === "volume") setVolume(e.target.value / 100); if (e.target.id === "howMany") $("#howManyText").textContent = e.target.value; });
 app.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.submitter && !["addForm", "tryForm"].includes(e.target.id)) e.submitter.disabled = true;

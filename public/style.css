@@ -288,3 +288,9 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 #countForm input{padding:0;border:0;background:none;accent-color:var(--deep);cursor:pointer}
 .gun summary{min-height:48px;padding:12px;text-align:center;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .gun p{margin-bottom:10px;text-align:center;font-weight:700}
+.holes{line-height:2.6}
+.sheet .holes input{display:inline-block;width:min(100%,190px);min-height:44px;padding:4px 10px;line-height:1.2;vertical-align:middle}
+.answers em{display:block;margin-top:4px;font-style:normal;font-weight:750}
+.answers .pick{padding:0;background:none}
+.answers .pick button{width:100%;padding:12px 16px;text-align:left;font-weight:500;background:#ffeeda;border:3px solid #e9d3c8}
+.answers .pick .yes{background:#7fe0c3;border-color:var(--deep)}
