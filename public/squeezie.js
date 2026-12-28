@@ -83,17 +83,12 @@ export function alibi(g, ctx) {
 }
 
 /* ---------- Des inconnus nous jugent ---------- */
-const ladder = (list) => `<ol class="ladder">${list.map((c, i) => `<li><b>${i + 1}</b>${avatar(c.avatar)}<span>${esc(c.name)}</span></li>`).join("")}</ol>`;
+const shares = (list) => `<ol class="tally">${list.map((r) => `<li style="--w:${r.share}%">${avatar(r.avatar)}<span>${esc(r.name)}</span><em>${r.share} %</em></li>`).join("")}</ol>`;
 export function juges(g, ctx) {
-  if (g.phase === "end") return finalPage("On vous juge", g, ctx);
-  const step = `Classement ${g.round} sur ${g.total}`, ask = `<p>Du plus au moins</p><h1 class="long">${esc(g.ask)}</h1>`;
-  if (g.phase === "rank") {
-    const order = g.order ?? g.mine ?? [], left = g.judged.filter((c) => !order.includes(c.id));
-    return page(step, ask, `${ctx.me ? `${order.length ? ladder(order.map((id) => g.judged.find((c) => c.id === id))) : ""}${left.length ? `${note(order.length ? "Et ensuite ?" : "Touchez d'abord la personne qui l'est le plus.")}<div class="votes">${left.map((p) => `<button data-do="rank" data-id="${p.id}">${avatar(p.avatar)}<span>${esc(p.name)}</span></button>`).join("")}</div>` : note("Classement envoyé.")}
-      ${order.length ? `<button class="second" data-do="unrank">Recommencer</button>` : ""}` : faces(g.judged, null, true, true)}${status(g)}${nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
-  }
-  if (!g.group.length) return page(step, ask, `${note("Personne n'a voté.")}${after(g, ctx)}`, ctx.foot);
-  return page(step, ask, `<h2>L'avis du groupe</h2>${ladder(g.group)}${g.own ? note(`Vous aviez dit : ${g.own.map((id) => esc(g.group.find((c) => c.id === id).name)).join(", ")}`) : ""}${gained(g)}${after(g, ctx)}`, ctx.foot);
+  if (g.phase === "end") return page("On vous juge", `<h1>Le verdict du groupe</h1>`, g.recap.length ? `<ul class="answers">${g.recap.map((r) => `<li><b>Le plus ${esc(r.ask)}</b><span>${r.top.length > 3 ? "Égalité" : names(r.top)}, ${r.top[0].share} %${r.top.length > 1 ? " chacun" : ""}</span></li>`).join("")}</ul>` : note("Personne n'a voté."), ctx.foot);
+  const step = `Question ${g.round} sur ${g.total}`, ask = `<p>Qui est le plus</p><h1 class="long">${esc(g.ask)} ?</h1>`;
+  if (g.phase === "vote") return page(step, ask, `${status(g)}${faces(g.choices, g.mine, false, !g.asked)}${g.asked ? (g.mine === null ? note("Les votes sont secrets.") : voted(g)) : ""}${nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
+  return page(step, ask, `${g.voters ? shares(g.result) : note("Personne n'a voté.")}${nextButton(ctx, g.round < g.total ? "Question suivante" : "Voir le bilan")}${soon(ctx)}`, ctx.foot);
 }
 
 /* ---------- Qui subira la pire épreuve ? ---------- */

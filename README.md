@@ -22,7 +22,7 @@ Des adaptations pour téléphone de formats vus sur la chaîne YouTube de Squeez
 - **Qui est l'imposteur ?** (4 et plus) : trois personnes disent faire le même métier, une seule ment. À partir de six joueurs, l'imposteur a un complice dans le public.
 - **Qui aura l'objet piégé ?** (3 et plus) : un seul objet s'échappe sur l'écran. On cherche qui a du mal à garder l'air normal.
 - **Le pire duo va en prison** (4 et plus) : deux duos remplissent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse. Quatre questions préparées, trois surprises. À partir de cinq joueurs, l'un d'eux est l'inspecteur ; sinon l'hôte compare les réponses.
-- **On vous juge** (3 et plus) : chacun classe cinq personnes en secret, il faut tomber sur l'ordre du groupe.
+- **On vous juge** (3 et plus) : chacun vote en secret pour une personne, puis le pourcentage de votes de tout le monde s'affiche. Sans points.
 - **Qui subira la pire épreuve ?** (2 et plus) : trois portes, trois niveaux d'épreuve.
 - **Y'a quoi derrière la porte ?** (2 et plus) : une vraie scène, une inventée par la personne qui garde la porte.
 - **Les pires dilemmes** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
