@@ -72,7 +72,7 @@ export const GAMES = {
   tissus: {
     name: "Pot de confiture ou ghutra ?", tag: "Un tissu, deux réponses", min: 1,
     icon: icon('<path d="M10 20h28v18a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#d81e6b" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M12 6h24l7 16-7-3-6 4-6-4-6 4-6-4-7 3z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 8h5v5h-5zM25 8h5v5h-5zM20 13h5v5h-5zM30 13h5v5h-5z" fill="#ee3f2f"/>'),
-    rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
+    rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? Ils sont tous montrés dans les mêmes rouges, alors regardez bien le motif. 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],
   },
   // Inspirés des vidéos de Squeezie, adaptés au téléphone.
