@@ -12,7 +12,7 @@ export const GAMES = {
     name: "Tous les jeux", tag: "À la suite", min: 2,
     icon: icon('<path d="M24 2l6.500 13.500 14.500 2-10.500 10.500 2.500 15L24 36 11 43l2.500-15L3 17.500l14.500-2z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="23" r="2.500" fill="#3a0b1e"/><circle cx="30" cy="23" r="2.500" fill="#3a0b1e"/><path d="M18 29q6 5 12 0" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linecap="round"/>'),
     rules: "Tous les jeux du site s'enchaînent, avec un classement final. L'hôte peut en passer un. Ceux qui demandent plus de joueurs sont sautés.",
-    options: [["set", "Jeux", [["base", "Les classiques"], ["squeezie", "Ceux de Squeezie"], ["mix", "Les 18"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
+    options: [["set", "Jeux", [["base", "Les classiques"], ["squeezie", "Ceux de Squeezie"], ["mix", "Les 19"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]], ["soft", "Roulette", [[false, "Avec alcool"], [true, "Sans alcool"]]]],
   },
   hotseat: {
     name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
@@ -68,6 +68,12 @@ export const GAMES = {
     icon: icon('<rect x="6" y="20" width="36" height="24" rx="4" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/><path d="M14 27V5h20v22z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M19 14l4 4 7-8" fill="none" stroke="#ee3f2f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 27h26" stroke="#3a0b1e" stroke-width="5" stroke-linecap="round"/>'),
     rules: "Tout le monde répond en secret à une question générale, sauf une personne, qui doit deviner la réponse majoritaire. 1 000 points si elle trouve. Chacun devine à son tour. Seuls les totaux s'affichent, jamais qui a voté quoi.",
     options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
+  },
+  tissus: {
+    name: "Pot de confiture ou ghutra ?", tag: "Un tissu, deux réponses", min: 1,
+    icon: icon('<path d="M10 20h28v18a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#d81e6b" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M12 6h24l7 16-7-3-6 4-6-4-6 4-6-4-7 3z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 8h5v5h-5zM25 8h5v5h-5zM20 13h5v5h-5zM30 13h5v5h-5z" fill="#ee3f2f"/>'),
+    rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
+    options: [],
   },
   // Inspirés des vidéos de Squeezie, adaptés au téléphone.
   imposteur: {
