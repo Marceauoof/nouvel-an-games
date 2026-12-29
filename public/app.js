@@ -8,7 +8,7 @@ import * as squeezie from "./squeezie.js";
 import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
 const SCREENS = { ...soiree, ...squeezie, dessin, rapide, sondage, tout };
-const asksQuestions = (id) => ["proche", "quiz", "blindtest"].includes(id); // ces jeux ont leur propre écran de télé
+const asksQuestions = (id) => ["proche", "quiz", "blindtest", "tissus"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
