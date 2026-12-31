@@ -47,7 +47,7 @@ export const GAMES = {
   blindtest: {
     name: "Blind test", tag: "Chansons, films, séries…", min: 1,
     icon: icon('<path d="M17 36V10l24-6v26" fill="none" stroke="#3a0b1e" stroke-width="5" stroke-linejoin="round"/><path d="M17 10l24-6v8l-24 6z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11.500" cy="37" rx="7.500" ry="6" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3"/><ellipse cx="35.500" cy="31" rx="7.500" ry="6" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3"/>'),
-    rules: "Un extrait passe, trouvez la bonne réponse parmi quatre : une chanson, un film, une série, un jeu vidéo, un animé ou un dessin animé. 10 extraits, 20 secondes pour répondre, et plus de points si vous êtes rapide. Montez le son de l'appareil qui diffuse la musique.",
+    rules: "Un extrait passe : une chanson, un film, une série, un jeu vidéo, un animé ou un dessin animé. La première personne qui buzze coupe la musique et répond à voix haute, puis l'hôte accepte ou refuse. Après un refus, la musique reprend pour les autres. 10 extraits, et plus de points si vous êtes rapide. Montez le son de l'appareil qui diffuse la musique.",
     options: [["style", "Musique", [["mix", "Chansons"], ["france", "Françaises"], ["monde", "Internationales"], ["films", "Films"], ["series", "Séries"], ["jeux", "Jeux vidéo"], ["animes", "Animés"], ["dessins", "Dessins animés"], ["ecrans", "Films, séries, jeux et animés"], ["tout", "Tout mélangé"]]],
       ["find", "Pour les chansons, trouver", [["titre", "Le titre"], ["artiste", "L'artiste"]]], ["sound", "Son", [["hote", "Chez l'hôte"], ["tous", "Sur tous les téléphones"]]]],
   },

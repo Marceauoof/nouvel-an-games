@@ -1,6 +1,6 @@
 // Lecture des extraits du blind test. Un seul lecteur pour toute la page : les téléphones n'autorisent le son qu'après un appui.
 const audio = new Audio();
-let current = null, muted = false, broken = false, unlocked = false;
+let current = null, held = false, muted = false, broken = false, unlocked = false;
 
 // Le volume est propre à chaque appareil, et gardé d'une partie à l'autre.
 let volume = 0.8, context = null, gain = null;
@@ -58,20 +58,23 @@ audio.addEventListener("error", () => { if (current) { broken = true; label(); }
 
 // Qui diffuse la musique : l'hôte (ou l'écran commun), ou tout le monde.
 export const hears = (g, lead) => lead || g.sound === "tous";
-// À appeler après chaque affichage : lance, laisse continuer ou arrête l'extrait.
+// À appeler après chaque affichage : lance, laisse continuer ou arrête l'extrait. Il se met en pause quand quelqu'un a buzzé.
 export function listen(g, lead) {
-  const url = g?.audio && hears(g, lead) ? g.audio : null;
+  const hold = g?.phase === "buzz", url = g?.audio && hears(g, lead) ? g.audio : null;
   if (url !== current) {
     current = url; broken = false;
     audio.pause();
     if (url) {
       audio.src = url;
       // Une personne qui revient en cours de question reprend l'extrait au bon endroit.
-      const late = g.phase === "question" ? (g.span - g.ms) / 1000 : 0;
+      const late = g.phase !== "reveal" ? (g.span - g.ms) / 1000 : 0;
       if (late > 1.5) audio.currentTime = late;
-      if (!muted) start();
+      if (!muted && !hold) start();
     }
+  } else if (url && hold !== held) {
+    if (hold) audio.pause(); else if (!muted) start();
   }
+  held = hold;
   label();
 }
 export function toggleSound() {
