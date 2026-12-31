@@ -30,6 +30,10 @@ Des adaptations pour téléphone de formats vus sur la chaîne YouTube de Squeez
 - **Qui nous cache quelque chose ?** (3 et plus) : à qui appartient ce secret ?
 - **Qui est le meurtrier ?** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
 
+## Photos des joueurs
+
+En rejoignant, ou plus tard depuis le salon, chacun peut mettre une photo à la place de sa tête dessinée. Le téléphone la recadre et la réduit (256 pixels) avant l'envoi. Le serveur la garde en mémoire seulement et l'efface quand la personne quitte le salon ou que le salon ferme. Une copie réduite reste sur le téléphone pour les prochaines parties.
+
 ## Équipes et points
 
 Dans le salon, un espace « Équipes » permet de composer 2 à 4 équipes avant de jouer : l'hôte place les joueurs ou les mélange, et chacun peut rejoindre une autre équipe. Les noms d'équipe sont tirés au hasard dans `jeux/noms.js`. L'hôte peut aussi choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
