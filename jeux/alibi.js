@@ -7,6 +7,7 @@ import { ALIBIS, PEINES } from "./textes-squeezie.js";
 
 const PLAN_MS = 180_000, ASK_MS = 25_000, QUESTIONS = 10, SAME = 200, BEST = 500;
 // Une question préparée par trou de l'alibi (six dans ceux du site), puis des surprises pour arriver à dix.
+const INTRO = "Un crime a été commis, et tout vous accuse. Vous dites avoir un alibi : nous allons voir s'il tient."; // pour un alibi ajouté sans intro
 const prepared = (g) => g.story.questions.length;
 const has = (g, id) => g.duos.some((d) => d.includes(id));
 const suspects = (room) => online(room).filter((p) => has(room.game, p.id));
@@ -80,7 +81,7 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
   },
   begin: newRound,
   who: { plan: suspects, ask: (room) => online(room).filter((p) => p.id === speaker(room.game)) },
-  after: { plan: (room) => enter(room, "call"), call: (room) => enter(room, "ask", ASK_MS), ask: heard, verdict: judge, result: newRound },
+  after: { plan: (room) => enter(room, "intro"), intro: (room) => enter(room, "call"), call: (room) => enter(room, "ask", ASK_MS), ask: heard, verdict: judge, result: newRound },
   put(room, msg, p, lead) {
     const g = room.game;
     if (g.phase === "plan" && p && has(g, p.id)) {
@@ -95,7 +96,8 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
       const text = cleanText(msg.text, 90) || g.spare[msg.hole];
       g.questions[prepared(g) + msg.hole] = text;
       for (const id of g.inspectors) if (id !== p.id) send(room.players.get(id)?.ws, { t: "hole", n: g.n, i: msg.hole, text });
-    } else if (g.phase === "call" && isJudge(g, p, lead)) enter(room, "ask", ASK_MS);
+    } else if (g.phase === "intro" && isJudge(g, p, lead)) enter(room, "call");
+    else if (g.phase === "call" && isJudge(g, p, lead)) enter(room, "ask", ASK_MS);
     else if (g.phase === "ask") return cleanText(msg.text, 40);
     else if (g.phase === "verdict" && isJudge(g, p, lead)) {
       if (!("i" in msg)) return void judge(room);
@@ -119,6 +121,7 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
     const v = { title: g.story.titre, duos: g.duos.map((x) => x.map(name)), group: d < 0 ? null : d, from: g.teams, inspectors: g.inspectors.map((id) => room.players.get(id)).filter(Boolean).map((x) => ({ ...face(x), team: x.team })), judging: isInspector(g, p) };
     if (g.phase === "plan" && v.judging) return { ...v, prepared: g.story.questions, surprises: g.questions.slice(prepared(g)) };
     if (g.phase === "plan") return d < 0 ? v : { ...v, partner: name(g.duos[d].find((id) => id !== p.id)), story: g.story.recit, prepared: g.story.questions, notes: g.notes[d] };
+    if (g.phase === "intro") return { ...v, intro: g.story.intro || INTRO };
     // Les deux suspects qui attendent dehors ne doivent voir ni les questions ni les réponses.
     if (g.phase === "call" || g.phase === "ask") {
       v.pass = g.pass; v.inside = g.duos.map((x) => name(x[g.pass])); v.outside = g.duos.map((x) => name(x[1 - g.pass]));
