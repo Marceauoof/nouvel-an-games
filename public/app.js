@@ -26,6 +26,8 @@ let seat = store.get(tab, "seat"); // { role, code, token } : la place à retrou
 let state = null, game = null, qr = "", myId = null, code = "", endText = "", fromLink = false;
 let chosen = "hotseat"; // le jeu choisi à l'accueil
 let draft = store.get(device, "me") ?? { name: "", avatar: Math.floor(Math.random() * AVATARS) };
+let photo = store.get(device, "photo"); // la photo réduite, gardée sur ce téléphone pour les prochaines parties
+const myFace = () => avatar(photo ?? draft.avatar);
 
 /* ---------- Connexion ---------- */
 function connect() {
@@ -53,7 +55,7 @@ function finish(text) { dropSeat(); endText = text; screen = "end"; render(); }
 const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
   joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; qr = m.qr; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
-  state(m) { const first = !state; state = m; setTeamNames(m.teamNames); first ? render() : patch(); },
+  state(m) { const first = !state; state = m; setTeamNames(m.teamNames); first ? render() : patch(); sendPhoto(); },
   game(m) {
     game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0), shownAt: performance.now() } : null;
     if (game) loadInk(game);
@@ -92,6 +94,65 @@ const on = {
   kicked() { finish("L'hôte vous a retiré du salon."); },
   replaced() { seat = null; store.set(tab, "seat", null); endText = "Ce salon est ouvert dans un autre onglet."; screen = "end"; render(); },
 };
+
+/* ---------- Photo ---------- */
+const SIDE = 256; // la photo est recadrée en carré et réduite avant de quitter le téléphone
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
+    c.width = c.height = SIDE;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, SIDE, SIDE);
+    g.imageSmoothingQuality = "high";
+    // Sur une photo en hauteur, le visage est souvent un peu au-dessus du milieu.
+    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) * 0.4, side, side, 0, 0, SIDE, SIDE);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+// Hors de la page affichée : elle peut être reconstruite pendant que l'appareil photo est ouvert.
+const picker = document.createElement("input");
+picker.type = "file"; picker.accept = "image/*"; picker.hidden = true;
+document.body.append(picker);
+picker.addEventListener("change", async () => {
+  const [file] = picker.files;
+  if (!file) return;
+  try { setPhoto(await shrink(file)); } catch { toast("Cette image ne s'ouvre pas. Essayez-en une autre."); }
+  picker.value = "";
+});
+const photoButtons = () => `<button type="button" class="second" data-do="photo">📷 ${photo ? "Changer ma photo" : "Mettre ma photo"}</button>${photo ? `<button type="button" class="link" data-do="unphoto">Retirer</button>` : ""}`;
+let synced = store.get(tab, "synced"), sending = false, failures = 0; // synced : l'adresse, sur le serveur, de la photo choisie ici
+function markSynced(url) { synced = url; store.set(tab, "synced", url); }
+function setPhoto(p) {
+  photo = p; failures = 0; markSynced(null);
+  store.set(device, "photo", p);
+  if (screen === "home" || screen === "name") {
+    $(".face, .big").innerHTML = myFace();
+    $(".shot").innerHTML = photoButtons();
+    document.querySelectorAll("[name=avatar]").forEach((r) => { r.checked = !p && Number(r.value) === draft.avatar; });
+  } else if (state && !game) patch();
+  sendPhoto();
+}
+// Met la tête connue du serveur en accord avec celle choisie ici.
+async function sendPhoto() {
+  const me = screen === "player" && seat && state?.players.find((p) => p.id === myId);
+  if (!me || sending || failures > 2) return;
+  if (!photo) { if (typeof me.avatar === "string") send({ t: "face", avatar: draft.avatar }); return; }
+  if (me.avatar === synced) return;
+  const now = photo;
+  sending = true;
+  try {
+    const body = await (await fetch(now)).blob();
+    const r = await fetch("/tete", { method: "POST", headers: { "X-Place": `${seat.code} ${seat.token}` }, body });
+    if (!r.ok) throw new Error(r.status);
+    const url = await r.text();
+    if (photo === now) markSynced(url);
+  } catch { if (++failures > 2) toast("Votre photo n'est pas passée. Réessayez avec le bouton."); }
+  sending = false;
+  if (photo !== now || failures) setTimeout(sendPhoto, 1000 * failures);
+}
 
 /* ---------- Écrans ---------- */
 const leads = () => screen === "host" || (state && state.chief === myId);
@@ -136,8 +197,9 @@ const views = {
       <h1>Nouvel An Games</h1>
       <form id="homeForm">
         <label for="name">Votre prénom</label>
-        <div class="who"><button type="button" class="face" data-do="face" aria-label="Changer d'avatar">${avatar(draft.avatar)}</button>
+        <div class="who"><button type="button" class="face" data-do="face" aria-label="Changer de tête">${myFace()}</button>
           <input id="name" maxlength="16" autocomplete="nickname" placeholder="Prénom ou pseudo" required value="${esc(draft.name)}"></div>
+        <div class="row shot">${photoButtons()}</div>
         ${gameCards(chosen)}
         <button class="main">Créer une partie</button>
         <button type="button" class="second" data-do="code">Rejoindre une partie</button>
@@ -157,11 +219,13 @@ const views = {
   name: () => `${spots()}
     <form id="nameForm" class="card">
       <p class="where">Salon <b>${esc(code)}</b></p>
-      <div class="big">${avatar(draft.avatar)}</div>
+      <div class="big">${myFace()}</div>
+      <div class="row shot">${photoButtons()}</div>
+      <p class="hint">Facultatif. Les joueurs du salon la verront.</p>
       <label for="name">Votre prénom ou pseudo</label>
       <input id="name" maxlength="16" autocomplete="nickname" required value="${esc(draft.name)}" data-focus>
-      <fieldset><legend>Votre tête de fête</legend><div class="faces">${Array.from({ length: AVATARS }, (_, i) =>
-        `<label><input type="radio" name="avatar" value="${i}" ${i === draft.avatar ? "checked" : ""}><span>${avatar(i)}</span><i>Avatar ${i + 1}</i></label>`).join("")}</div></fieldset>
+      <fieldset><legend>Ou une tête de fête</legend><div class="faces">${Array.from({ length: AVATARS }, (_, i) =>
+        `<label><input type="radio" name="avatar" value="${i}" ${!photo && i === draft.avatar ? "checked" : ""}><span>${avatar(i)}</span><i>Avatar ${i + 1}</i></label>`).join("")}</div></fieldset>
       <button class="main">Entrer dans le salon</button>
       <button type="button" class="link" data-do="home">Changer de code</button>
     </form>`,
@@ -185,6 +249,7 @@ const views = {
   player: () => `
     <section class="wait">
       <div class="big" id="myFace"></div>
+      <div class="row shot" id="shot"></div>
       <h1 id="hello"></h1>
       <p id="status" role="status"></p>
       <p class="where">Code du salon <b id="bigCode"></b></p>
@@ -227,9 +292,10 @@ function patch() {
     if (!li) {
       li = document.createElement("li");
       li.dataset.id = p.id;
-      li.innerHTML = `${avatar(p.avatar)}<span>${esc(p.name)}</span><small></small><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
+      li.innerHTML = `<div></div><span>${esc(p.name)}</span><small></small><button class="kick" data-do="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>`;
       list.append(li);
     }
+    if (li.dataset.face !== String(p.avatar)) { li.dataset.face = p.avatar; li.firstChild.outerHTML = avatar(p.avatar); }
     li.classList.toggle("off", !p.on);
     li.querySelector(".kick").hidden = !lead || p.id === myId;
     li.querySelector("small").textContent = !p.on ? "déconnecté" : p.local ? "sans téléphone" : p.id === state.chief ? (p.id === myId ? "vous, l'hôte" : "l'hôte") : p.id === myId ? "c'est vous" : "";
@@ -258,7 +324,9 @@ function patch() {
     const me = players.find((p) => p.id === myId), chief = players.find((p) => p.id === state.chief);
     if (!me) return;
     $("#chiefTools").hidden = !lead;
-    if (!$("#myFace").innerHTML) $("#myFace").innerHTML = avatar(me.avatar);
+    // Sa propre photo se voit tout de suite, sans attendre l'envoi.
+    for (const [el, html] of [[$("#myFace"), avatar(photo ?? me.avatar)], [$("#shot"), photoButtons()]])
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     $("#hello").textContent = lead ? "Votre partie est prête" : `${me.name}, c'est bon !`;
     $("#status").textContent = !hostOn ? "L'hôte est déconnecté, il peut revenir à tout moment." : lead ? "Faites scanner le QR code, puis lancez le jeu." : `${chief ? chief.name : "L'hôte"} va lancer la partie. Gardez cette page ouverte.`;
   }
@@ -286,7 +354,9 @@ let caught = 0;
 const act = {
   tv() { send({ t: "create", screen: true, game: chosen }); },
   code() { keepName(); screen = "code"; render(); },
-  face(b) { draft.avatar = (draft.avatar + 1) % AVATARS; store.set(device, "me", draft); b.innerHTML = avatar(draft.avatar); },
+  photo() { picker.click(); },
+  unphoto() { setPhoto(null); },
+  face(b) { if (photo) return act.photo(); draft.avatar = (draft.avatar + 1) % AVATARS; store.set(device, "me", draft); b.innerHTML = avatar(draft.avatar); },
   back() { seat = store.get(device, "last"); if (seat) send({ t: "resume", ...seat }); },
   home() { screen = "home"; code = ""; history.replaceState(null, "", "/"); render(); },
   async share() {
@@ -401,7 +471,7 @@ app.addEventListener("change", (e) => {
     else send({ t: "pick", game: e.target.value });
   }
   if (e.target.name !== "avatar") return;
-  draft.avatar = Number(e.target.value); $(".big").innerHTML = avatar(draft.avatar);
+  draft.avatar = Number(e.target.value); setPhoto(null);
 });
 
 const linkCode = new URLSearchParams(location.search).get("code");

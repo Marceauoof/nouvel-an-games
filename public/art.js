@@ -1,4 +1,4 @@
-// Dessins du site, en SVG. Aucune donnée des joueurs ne passe par ici.
+// Dessins du site, en SVG.
 const SKIN = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3", "#ff9b54", "#c9b8ff"];
 const HAT = ["#2f5fe0", "#0f8f80", "#d81e6b", "#3a0b1e", "#8a1c4a", "#ffd23f"];
 const EYES = [
@@ -13,7 +13,8 @@ const TOP = [
   (c) => `<path d="M26 40 22 14l15 11L50 8l13 17 15-11-4 26Q50 32 26 40z" fill="${c}"/><circle cx="50" cy="8" r="4.500" fill="#fff6ee"/><circle cx="22" cy="14" r="4" fill="#fff6ee"/><circle cx="78" cy="14" r="4" fill="#fff6ee"/>`,
   (c) => `<path d="M24 42Q24 12 50 12t26 30Q50 33 24 42z" fill="${c}"/><circle cx="50" cy="11" r="8" fill="#fff6ee"/><path d="M22 43q28-12 56 0" fill="none" stroke="#fff6ee" stroke-width="8" stroke-linecap="round"/>`,
 ];
-export const avatar = (i) => `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="64" r="34" fill="${SKIN[i % 6]}"/><path d="M71 37a34 34 0 0 1-41 54A36 36 0 0 0 71 37z" fill="#3a0b1e" opacity=".12"/><g fill="#3a0b1e">${EYES[i % 3]}${MOUTH[(i + (i / 3 | 0)) % 3]}</g>${TOP[i % 4](HAT[(i + (i / 6 | 0)) % 6])}</svg>`;
+// La tête d'un joueur : un numéro donne un dessin, une adresse donne sa photo.
+export const avatar = (i) => typeof i === "string" ? `<img class="av" src="${i.replace(/[&<>"']/g, "")}" alt="" decoding="sync">` : `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="64" r="34" fill="${SKIN[i % 6]}"/><path d="M71 37a34 34 0 0 1-41 54A36 36 0 0 0 71 37z" fill="#3a0b1e" opacity=".12"/><g fill="#3a0b1e">${EYES[i % 3]}${MOUTH[(i + (i / 3 | 0)) % 3]}</g>${TOP[i % 4](HAT[(i + (i / 6 | 0)) % 6])}</svg>`;
 
 // Boule à facettes : chaque facette est projetée sur la sphère et éclairée depuis le haut à gauche.
 export function discoBall() {

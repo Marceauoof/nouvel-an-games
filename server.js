@@ -43,11 +43,50 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const rooms = new Map();
 const token = () => randomBytes(18).toString("base64url");
 
+/* ---------- Photos des joueurs ---------- */
+// Gardées en mémoire seulement, à une adresse impossible à deviner, et effacées quand la personne quitte le salon ou qu'il ferme.
+const MAX_PHOTO = 80_000, MAX_PHOTOS = 60_000_000, PHOTO_CHANGES = 40;
+const photos = new Map(); // adresse -> JPEG
+let photoBytes = 0;
+function dropPhoto(p) {
+  photoBytes -= photos.get(p.avatar)?.length ?? 0;
+  photos.delete(p.avatar);
+}
+// Le téléphone envoie sa photo déjà réduite, avec le code du salon et le jeton de sa place.
+async function receivePhoto(req, res) {
+  const refuse = (status) => { res.writeHead(status, { Connection: "close" }).end(); };
+  const [code, key] = String(req.headers["x-place"] ?? "").split(" ");
+  const room = rooms.get(code), p = room && [...room.players.values()].find((x) => x.token === key);
+  if (!p) return refuse(403);
+  if ((p.changes = (p.changes ?? 0) + 1) > PHOTO_CHANGES) return refuse(429);
+  if (!(Number(req.headers["content-length"]) <= MAX_PHOTO)) return refuse(413);
+  const chunks = [];
+  try { for await (const c of req) chunks.push(c); } catch { return; }
+  const body = Buffer.concat(chunks);
+  if (body.length < 4 || body.readUIntBE(0, 3) !== 0xffd8ff) return refuse(415);
+  if (rooms.get(code) !== room || room.players.get(p.id) !== p) return refuse(403); // parti pendant l'envoi
+  if (photoBytes + body.length > MAX_PHOTOS) return refuse(507);
+  dropPhoto(p);
+  p.avatar = `/tete/${token()}`;
+  photos.set(p.avatar, body);
+  photoBytes += body.length;
+  res.end(p.avatar);
+  broadcast(room);
+}
+
 /* ---------- Fichiers du site ---------- */
 const server = http.createServer(async (req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { res.writeHead(400).end(); return; }
   if (pathname === "/sante") { res.end("ok"); return; }
+  if (pathname === "/tete" && req.method === "POST") return receivePhoto(req, res);
+  if (pathname.startsWith("/tete/")) {
+    const photo = photos.get(pathname);
+    if (!photo) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400, immutable", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" });
+    res.end(photo);
+    return;
+  }
   if (await admin(req, res, pathname)) return;
   const file = path.join(PUBLIC, { "/": "index.html", "/admin": "admin.html" }[pathname] ?? pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(404).end(); return; }
@@ -130,6 +169,7 @@ function attachPlayer(ws, room, p) {
 function closeRoom(room) {
   stopGame(room);
   rooms.delete(room.code);
+  room.players.forEach(dropPhoto);
   for (const ws of [room.host, ...[...room.players.values()].map((p) => p.ws)])
     if (ws) { send(ws, { t: "closed" }); ws.ctx = null; }
 }
@@ -224,6 +264,7 @@ const asHost = {
     const p = room.players.get(msg.id);
     if (!p) return;
     room.players.delete(p.id);
+    dropPhoto(p);
     if (p.ws) { send(p.ws, { t: "kicked" }); p.ws.ctx = null; }
     broadcast(room);
   },
@@ -275,8 +316,16 @@ const asHost = {
 const asPlayer = {
   team(room, msg, p) { changeTeam(room, p, msg.team); },
   play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, false); },
+  // Retirer sa photo et reprendre une tête dessinée.
+  face(room, msg, p) {
+    if (!Number.isInteger(msg.avatar) || msg.avatar < 0 || msg.avatar >= AVATARS) return;
+    dropPhoto(p);
+    p.avatar = msg.avatar;
+    broadcast(room);
+  },
   leave(room, msg, p) {
     room.players.delete(p.id);
+    dropPhoto(p);
     p.ws.ctx = null;
     broadcast(room);
   },
