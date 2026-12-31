@@ -76,7 +76,7 @@ export function alibi(state, ctx) {
     const parts = g.story.split("___");
     return page(step, `<p>${title}</p><h1>${GROUPS[g.group]}, avec ${esc(g.partner.name)}</h1>`, `${timer(g)}${note("Remplissez les trous à deux, à voix basse. Vos mots s'affichent aussi chez votre partenaire.")}
       <p class="story holes">${parts.map((t, i) => `${esc(t)}${i < parts.length - 1 ? `<input id="hole${i}" data-hole="${i}" maxlength="40" autocomplete="off" aria-label="${esc(g.prepared[i])}" value="${esc(g.notes[i])}">` : ""}`).join("")}</p>
-      ${note("L'inspecteur posera une question sur chaque trou, puis trois questions surprises. Retenez tout : le texte va disparaître.")}
+      ${note("L'inspecteur posera une question sur chaque trou, puis des questions surprises. Retenez tout : le texte va disparaître.")}
       ${g.mine ? note("On attend les autres.") : `<button class="main" data-do="play">On est prêts</button>`}${status(g)}${nextButton(ctx, "Commencer l'interrogatoire", "second")}`, ctx.foot);
   }
   if (g.phase === "call") return page(step, `<p>${g.pass ? "On inverse" : "Premier passage"}</p>${portraits(g.inside)}<h1 class="long">${names(g.inside)} face à l'inspecteur</h1>`,

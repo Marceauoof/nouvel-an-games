@@ -5,7 +5,9 @@ import { award } from "./points.js";
 import { staged, enter, inRoom, cleanText } from "./etapes.js";
 import { ALIBIS, PEINES } from "./textes-squeezie.js";
 
-const PLAN_MS = 120_000, ASK_MS = 25_000, PREPARED = 4, SURPRISES = 3, SAME = 300, BEST = 500;
+const PLAN_MS = 180_000, ASK_MS = 25_000, QUESTIONS = 10, SAME = 200, BEST = 500;
+// Une question préparée par trou de l'alibi (six dans ceux du site), puis des surprises pour arriver à dix.
+const prepared = (g) => g.story.questions.length;
 const has = (g, id) => g.duos.some((d) => d.includes(id));
 const suspects = (room) => online(room).filter((p) => has(room.game, p.id));
 // at compte les réponses d'un passage : groupe A, groupe B, puis la question suivante.
@@ -42,10 +44,10 @@ function newRound(room) {
   const story = draw(room, "alibis", ALIBIS, 1)[0];
   Object.assign(g, {
     duos: [four.slice(0, 2), four.slice(2)].map((d) => d.map((p) => p.id)), names: new Map(four.map((p) => [p.id, face(p)])),
-    story, notes: [0, 1].map(() => Array(PREPARED).fill("")),
-    questions: [...story.questions, ...shuffle([...story.surprises]).slice(0, SURPRISES)], pass: 0, at: 0, said: new Map(four.map((p) => [p.id, []])),
+    story, notes: [0, 1].map(() => Array(story.questions.length).fill("")),
+    questions: [...story.questions, ...shuffle([...story.surprises]).slice(0, QUESTIONS - story.questions.length)], pass: 0, at: 0, said: new Map(four.map((p) => [p.id, []])),
   });
-  g.spare = g.questions.slice(PREPARED);
+  g.spare = g.questions.slice(prepared(g));
   enter(room, "plan", PLAN_MS);
 }
 function heard(room) {
@@ -83,15 +85,15 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
     const g = room.game;
     if (g.phase === "plan" && p && has(g, p.id)) {
       if (!("hole" in msg)) return true;
-      if (!Number.isInteger(msg.hole) || msg.hole < 0 || msg.hole >= PREPARED) return;
+      if (!Number.isInteger(msg.hole) || msg.hole < 0 || msg.hole >= prepared(g)) return;
       const d = g.duos.findIndex((x) => x.includes(p.id)), text = cleanText(msg.text, 40);
       g.notes[d][msg.hole] = text;
       for (const id of g.duos[d]) if (id !== p.id) send(room.players.get(id)?.ws, { t: "hole", n: g.n, i: msg.hole, text });
     } else if (g.phase === "plan" && isInspector(g, p)) {
       // Une question effacée redevient celle du site.
-      if (!Number.isInteger(msg.hole) || msg.hole < 0 || msg.hole >= SURPRISES) return;
+      if (!Number.isInteger(msg.hole) || msg.hole < 0 || msg.hole >= g.spare.length) return;
       const text = cleanText(msg.text, 90) || g.spare[msg.hole];
-      g.questions[PREPARED + msg.hole] = text;
+      g.questions[prepared(g) + msg.hole] = text;
       for (const id of g.inspectors) if (id !== p.id) send(room.players.get(id)?.ws, { t: "hole", n: g.n, i: msg.hole, text });
     } else if (g.phase === "call" && isJudge(g, p, lead)) enter(room, "ask", ASK_MS);
     else if (g.phase === "ask") return cleanText(msg.text, 40);
@@ -115,18 +117,18 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
   view(room, p) {
     const g = room.game, d = p ? g.duos.findIndex((x) => x.includes(p.id)) : -1, name = (id) => g.names.get(id);
     const v = { title: g.story.titre, duos: g.duos.map((x) => x.map(name)), group: d < 0 ? null : d, from: g.teams, inspectors: g.inspectors.map((id) => room.players.get(id)).filter(Boolean).map((x) => ({ ...face(x), team: x.team })), judging: isInspector(g, p) };
-    if (g.phase === "plan" && v.judging) return { ...v, prepared: g.story.questions, surprises: g.questions.slice(PREPARED) };
+    if (g.phase === "plan" && v.judging) return { ...v, prepared: g.story.questions, surprises: g.questions.slice(prepared(g)) };
     if (g.phase === "plan") return d < 0 ? v : { ...v, partner: name(g.duos[d].find((id) => id !== p.id)), story: g.story.recit, prepared: g.story.questions, notes: g.notes[d] };
     // Les deux suspects qui attendent dehors ne doivent voir ni les questions ni les réponses.
     if (g.phase === "call" || g.phase === "ask") {
       v.pass = g.pass; v.inside = g.duos.map((x) => name(x[g.pass])); v.outside = g.duos.map((x) => name(x[1 - g.pass]));
       v.away = d >= 0 && g.duos[d][1 - g.pass] === p.id;
-      if (g.phase === "ask" && !v.away) Object.assign(v, { at: question(g) + 1, of: g.questions.length, question: g.questions[question(g)], surprise: question(g) >= PREPARED, turn: name(speaker(g)), side: g.at % 2 });
+      if (g.phase === "ask" && !v.away) Object.assign(v, { at: question(g) + 1, of: g.questions.length, question: g.questions[question(g)], surprise: question(g) >= prepared(g), turn: name(speaker(g)), side: g.at % 2 });
       // Le dossier ne part que chez les inspecteurs : le deuxième passage ne doit pas entendre parler du premier.
-      if (v.judging) v.file = g.questions.map((q, k) => ({ question: q, surprise: k >= PREPARED, said: g.duos.map((x) => x.map((id) => g.said.get(id)[k] ?? null)) }));
+      if (v.judging) v.file = g.questions.map((q, k) => ({ question: q, surprise: k >= prepared(g), said: g.duos.map((x) => x.map((id) => g.said.get(id)[k] ?? null)) }));
       return v;
     }
-    v.lines = g.duos.map((x, i) => g.questions.map((q, k) => ({ question: q, surprise: k >= PREPARED, said: x.map((id) => ({ name: name(id).name, text: g.said.get(id)[k] || "rien" })), same: g.same[i][k] })));
+    v.lines = g.duos.map((x, i) => g.questions.map((q, k) => ({ question: q, surprise: k >= prepared(g), said: x.map((id) => ({ name: name(id).name, text: g.said.get(id)[k] || "rien" })), same: g.same[i][k] })));
     if (g.phase === "result") Object.assign(v, { scores: g.scores, jail: g.jail, sentence: g.sentence, gained: d < 0 ? null : p.gained });
     return v;
   },
