@@ -61,7 +61,7 @@ const on = {
   },
   ink(m) { receiveInk(m, game); },
   said(m) { receiveSaid(m, game); },
-  // Le partenaire a rempli un trou de l'alibi.
+  // Le partenaire a rempli un trou de l'alibi, ou un autre inspecteur a changé une question.
   hole(m) {
     const el = game?.n === m.n && document.getElementById(`hole${m.i}`);
     if (el && el !== document.activeElement) el.value = m.text;
