@@ -126,7 +126,7 @@ export function portes(g, ctx) {
 
 /* ---------- Y'a quoi derrière la porte ? ---------- */
 const TRUTH = ["Vérité", "Mensonge"];
-const picture = (g) => `<img class="scene" src="${g.image.startsWith("/") ? esc(g.image) : `/scenes/${esc(g.image)}.svg`}" width="400" height="300" alt="${esc(g.legend)}">`;
+const picture = (g) => `<img class="scene" src="${g.image.startsWith("/") ? esc(g.image) : `/scenes/${esc(g.image)}.svg`}" width="400" height="300" alt="La scène derrière la porte">`;
 const shut = `<div class="shut" aria-hidden="true">?</div>`;
 export function derriere(g, ctx) {
   if (g.phase === "end") return finalPage("Y'a quoi derrière la porte ?", g, ctx);
@@ -137,7 +137,7 @@ export function derriere(g, ctx) {
   if (g.phase === "guess") return page(step, `<h1>${mine ? (g.lied ? "Inventez une autre scène" : "Racontez ce que vous voyez") : "Vérité ou mensonge ?"}</h1>`,
     `${timer(g)}${mine ? `${picture(g)}${note(g.lied ? "Vous avez choisi de mentir. Restez crédible, et répondez aux questions." : "Vous avez choisi la vérité. À vous de semer le doute, et répondez aux questions.")}`
       : `${shut}${note(`Écoutez ${name}, posez vos questions, puis votez.`)}${options(TRUTH, g.mine, !g.asked)}`}${status(g)}${nextButton(ctx, "Ouvrir la porte", "second")}`, ctx.foot);
-  return page(step, `<p>${name} ${g.lied ? "mentait" : "disait la vérité"}</p><h1 class="long">${esc(g.legend)}</h1>`,
+  return page(step, `<h1 class="long">${name} ${g.lied ? "mentait" : "disait la vérité"}</h1>`,
     `${picture(g)}${gained(g)}<ul class="answers">${TRUTH.map((t, i) => `<li class="${i === g.lied ? "yes" : ""}"><b>${t}</b><span>${g.picks[i]} vote${g.picks[i] > 1 ? "s" : ""}${g.own === i ? ", dont le vôtre" : ""}</span></li>`).join("")}</ul>${after(g, ctx)}`, ctx.foot);
 }
 

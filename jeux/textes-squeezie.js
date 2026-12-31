@@ -157,7 +157,7 @@ export const EPREUVES = {
     "Montrer les dix dernières photos de son téléphone, ou faire trente squats.", "Chanter une chanson entière debout sur une chaise solide, tenue par quelqu'un.", "Laisser le groupe choisir sa coiffure pour le reste de la soirée.", "Parler avec un accent choisi par le groupe pendant deux tours complets.", "Servir tout le monde pendant vingt minutes, avec le sourire.", "Lire à voix haute le dernier message envoyé, ou mimer pendant une minute ce qu'il disait.", "Publier une photo ridicule choisie par le groupe, visible pendant une heure.", "Tenir une minute avec les pieds dans l'eau froide.", "Faire un discours d'une minute sur sa pire honte.", "Se faire dessiner une moustache au crayon à maquillage, à garder jusqu'à minuit."],
 };
 
-// Y'a quoi derrière la porte ? L'image, dans public/scenes/, et sa légende, montrée à tous à la fin.
+// Y'a quoi derrière la porte ? L'image, dans public/scenes/, et une description qui ne sert qu'à la retrouver dans l'espace admin.
 // Les images sont dessinées par outils/preparer-scenes.mjs.
 export const SCENES = [
   ["trex-menage", "Un tyrannosaure qui passe le balai dans un salon"],
