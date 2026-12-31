@@ -50,6 +50,22 @@ const SCENES = [
   ["poules-tele", "salon", ["television", 300, 255, 130], ["chicken", 70, 280, 90], ["chicken", 150, 290, 90], ["popcorn", 215, 290, 60]],
   ["gorille-camping", "neige", ["tent", 100, 260, 150], ["gorilla", 235, 275, 140], ["fire", 335, 280, 80], ["hot-dog", 335, 190, 50]],
   ["princesse-boxe", "scene", ["princess", 125, 270, 140], ["boxing-glove", 200, 200, 70], ["dragon-face", 285, 265, 130]],
+  ["paresseux-coureur", "pre", ["sloth", 170, 270, 150], ["trophy", 320, 275, 90], ["chequered-flag", 60, 200, 100], ["running-shoe", 235, 292, 55]],
+  ["chameau-neige", "neige", ["camel", 150, 275, 180], ["snowman", 320, 275, 120], ["scarf", 85, 200, 55]],
+  ["cochon-yoga", "plage", ["pig-face", 200, 245, 140], ["candle", 85, 285, 65], ["candle", 315, 285, 65], ["lotus", 200, 295, 65]],
+  ["souris-braquage", "cuisine", ["cheese-wedge", 205, 270, 150], ["mouse-face", 80, 280, 90], ["mouse-face", 330, 280, 90, "r"], ["flashlight", 330, 170, 70]],
+  ["kangourou-boxe", "scene", ["kangaroo", 190, 280, 190], ["boxing-glove", 85, 215, 80], ["bell", 330, 275, 70]],
+  ["hibou-bibliotheque", "bureau", ["owl", 200, 240, 150], ["glasses", 200, 160, 70], ["books", 85, 285, 100], ["graduation-cap", 200, 122, 80], ["books", 325, 285, 100]],
+  ["loup-grand-mere", "chambre", ["bed", 210, 285, 230], ["wolf", 160, 215, 110], ["glasses", 160, 172, 55], ["basket", 345, 285, 80]],
+  ["perroquet-pirate", "plage", ["parrot", 130, 260, 140], ["pirate-flag", 330, 210, 110], ["gem-stone", 235, 285, 70], ["coin", 300, 288, 60]],
+  ["chien-sushi", "cuisine", ["dog-face", 130, 260, 150], ["sushi", 265, 280, 90], ["chopsticks", 340, 230, 90], ["fish", 330, 290, 70]],
+  ["bebe-moto", "rue", ["motorcycle", 270, 290, 160], ["baby", 265, 205, 110], ["police-car", 85, 290, 130]],
+  ["ours-miel", "bain", ["bathtub", 200, 285, 230], ["bear", 190, 210, 130], ["honey-pot", 330, 285, 90], ["honeybee", 300, 100, 50]],
+  ["lion-coiffure", "salon", ["lion", 130, 270, 160], ["mirror", 290, 230, 140], ["scissors", 225, 285, 60], ["lotion-bottle", 350, 288, 65]],
+  ["grenouille-reine", "pre", ["frog", 120, 275, 120], ["crown", 120, 165, 65], ["princess", 280, 275, 150], ["red-heart", 200, 140, 60]],
+  ["clown-lune", "espace", ["clown-face", 200, 260, 140], ["balloon", 90, 200, 90], ["balloon", 310, 190, 90], ["balloon", 200, 110, 90], ["flying-saucer", 335, 85, 70]],
+  ["pere-noel-plage", "plage", ["beach-with-umbrella", 95, 245, 150], ["santa-claus", 220, 275, 130], ["tropical-drink", 320, 285, 75]],
+  ["renard-violon", "scene", ["fox", 150, 260, 150], ["violin", 235, 270, 100], ["chicken", 325, 285, 85], ["musical-notes", 270, 130, 70]],
 ];
 
 const lookup = (name) => icons[name] ?? icons[aliases[name]?.parent] ?? (() => { throw new Error(`Emoji introuvable : ${name}`); })();
