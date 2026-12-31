@@ -1,39 +1,32 @@
-// Écrans des jeux de questions (« Au plus proche », « Quiz de l'année » et « Blind test ») : la scène pour l'écran commun, la manette pour les joueurs.
+// Écrans des jeux de questions (« Au plus proche », « Quiz de l'année » et « Pot de confiture ou ghutra ? ») : la scène pour l'écran commun, la manette pour les joueurs.
 
 import { esc, num, points, board, teamBoard, timer, winners } from "./commun.js";
-import { hears } from "./son.js";
 
 const place = (n) => (n === 1 ? "1er" : `${n}e`);
 const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const ASK = { capitales: "Quelle capitale est la plus proche de cette ville ?", pays: "Quel pays est le plus proche de ce pays ?" };
 const plain = (g) => g.game !== "proche"; // sans carte ni distances
-const blind = (g) => g.game === "blindtest";
 const photo = (g) => (g.photo ? `<img class="photo" src="${esc(g.answer?.photo ?? g.photo)}" alt="${g.answer ? esc(g.options[g.answer.correct]) : "Gros plan d'un tissu"}">` : "");
 const credit = (a) => (a.credit ? `<small class="credit">Photo : ${esc(a.credit)}, Pexels</small>` : "");
-const soundButton = `<div class="sound"><button class="second" id="sound" data-do="sound">Écouter l'extrait</button><label>Volume <input type="range" id="volume" min="0" max="100" step="5"></label></div>`;
-const source = (a) => (a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Écouter en entier sur ${esc(a.source)}</a>` : "");
-// Avant la première question du blind test : les extraits arrivent, ou n'arrivent pas.
-const loading = (g) => (g.phase === "load" ? ["On prépare la musique", "Quelques secondes de patience."] : g.phase === "fail" ? ["La musique ne répond pas", "Vérifiez la connexion, puis réessayez."] : null);
 const RULE = { capitales: "Distance à vol d'oiseau", pays: "Distance de frontière à frontière, sans l'outre-mer" };
 
 const distance = (g, i) => (g.mode === "pays" && g.answer.km[i] === 0 ? "frontière commune" : `${num(g.answer.km[i])} km`);
 
 /* ---------- Écran de l'hôte ---------- */
 export function stage(g, room, onward) {
-  const top = `<header><p>${g.phase === "end" || loading(g) ? esc(g.title) : `Question <b>${g.n}</b> sur ${g.total}`}</p>
+  const top = `<header><p>${g.phase === "end" ? esc(g.title) : `Question <b>${g.n}</b> sur ${g.total}`}</p>
     <p class="where">Code <b>${esc(room.code)}</b></p>${g.phase === "end" ? "" : `<button class="ghost" data-do="stop">${onward ? "Tout arrêter" : "Arrêter la partie"}</button>${onward}`}
     ${g.phase === "reveal" ? `<button class="second" data-do="next" data-focus>${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}</header>`;
   if (g.phase === "end") {
     return `${top}<section class="final"><h1>${esc(winners(g.board, g.teams))}</h1>${teamBoard(g.teams)}${board(g.board)}
       <div class="again"><div class="row">${onward || `<button class="main" data-do="start">Rejouer</button>`}<button class="ghost" data-do="stop">${onward ? "Tout arrêter" : "Retour au salon"}</button></div></div></section>`;
   }
-  if (loading(g)) return `${top}<div class="ask" role="status"><h1>${loading(g)[0]}</h1><p>${loading(g)[1]}</p></div><footer>${g.phase === "fail" ? `<button class="main" data-do="next">Réessayer</button>` : ""}</footer>`;
   const ask = `<div class="ask ${plain(g) ? "long" : ""}"><p>${plain(g) ? "" : ASK[g.mode]}</p><h1>${esc(g.target)}</h1>${photo(g)}</div>`;
   if (g.phase === "question") return `${top}${ask}
     <ul class="tiles">${g.options.map((o, i) => `<li style="--c:${COLORS[i]}">${esc(o)}</li>`).join("")}</ul>
-    <footer>${timer(g)}${blind(g) ? soundButton : ""}<p>${plain(g) ? "" : RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
+    <footer>${timer(g)}<p>${plain(g) ? "" : RULE[g.mode]}</p><p>Réponses <b id="answers">${g.progress.count} / ${g.progress.of}</b></p><button class="ghost" data-do="next">Voir la réponse</button></footer>`;
   const a = g.answer, counts = (i) => `${g.picks[i]} ${g.picks[i] > 1 ? "réponses" : "réponse"}`;
-  if (plain(g)) return `${top}<section class="reveal"><div class="ask"><p>${esc(g.target)}</p><h1>${esc(g.options[a.correct])}</h1>${photo(g)}<p>${esc(a.note)}</p>${credit(a)}${blind(g) ? `<div class="clip">${soundButton} ${source(a)}</div>` : ""}</div>
+  if (plain(g)) return `${top}<section class="reveal"><div class="ask"><p>${esc(g.target)}</p><h1>${esc(g.options[a.correct])}</h1>${photo(g)}<p>${esc(a.note)}</p>${credit(a)}</div>
     <div class="result"><ul class="dist">${g.options.map((o, i) => `<li class="${i === a.correct ? "yes" : ""}" style="--c:${COLORS[i]}"><span>${esc(o)}</span><b></b><em>${counts(i)}</em></li>`).join("")}</ul>
     ${teamBoard(g.teams)}${board(g.board)}</div></section>`;
   const order = g.options.map((_, i) => i).sort((x, y) => a.km[x] - a.km[y]);
@@ -50,8 +43,6 @@ export function stage(g, room, onward) {
 export function pad(g, myId, { lead, alone, foot }) {
   if (g.phase === "end") return `<section class="top"><p>Partie terminée</p><h1>${!g.me ? "" : g.me.rank === 1 ? "Vous gagnez !" : `Vous finissez ${place(g.me.rank)}`}</h1><p><b>${g.me ? points(g.me.points) : ""}</b></p></section>
     <section class="sheet">${teamBoard(g.teams)}${board(g.board, myId)}${foot}</section>`;
-  if (loading(g)) return `<section class="top"><p class="step">${esc(g.title)}</p><h1 role="status">${loading(g)[0]}</h1></section>
-    <section class="sheet"><p class="note">${loading(g)[1]}</p>${g.phase === "fail" && lead ? `<button class="main" data-do="next">Réessayer</button>` : ""}${foot}</section>`;
   const a = g.answer, right = a && g.mine === a.correct;
   const head = a
     ? `<h1 role="status">${right ? "Bien vu !" : g.mine === null ? "Trop tard" : "Raté"}</h1><p>${right ? `<b>+${num(g.me.gained)} points</b>` : `Réponse : <b>${esc(g.options[a.correct])}</b>`}</p>`
@@ -61,11 +52,10 @@ export function pad(g, myId, { lead, alone, foot }) {
   return `<section class="top"><p class="step">Question ${g.n} sur ${g.total}</p>${head}</section>
     <section class="sheet">${a ? "" : timer(g)}${photo(g)}
       ${a && lead ? `<button class="main" data-do="next">${g.n < g.total ? "Question suivante" : "Voir le classement"}</button>` : ""}
-      ${!blind(g) ? "" : hears(g, lead) ? soundButton : a ? "" : `<p class="note">La musique sort ${alone ? "du téléphone de l'hôte" : "de l'écran commun"}.</p>`}
       <div class="picks">${g.options.map((o, i) => `<button style="--c:${COLORS[i]}" data-do="answer" data-i="${i}" ${a || g.mine !== null ? "disabled" : ""}
         class="${g.mine === i ? "mine" : ""} ${a ? (i === a.correct ? "yes" : "no") : ""}">${a && i === a.correct ? "✓ " : ""}${esc(o)}${!a ? "" : plain(g) ? (g.mine === i ? "<small>votre choix</small>" : "") : `<small>${distance(g, i)}${g.mine === i ? ", votre choix" : ""}</small>`}</button>`).join("")}</div>
       <p class="note" role="status">${a ? `${g.me ? `${place(g.me.rank)} sur ${g.players}, avec ${points(g.me.points)}` : ""}` : g.mine !== null ? "Réponse envoyée. On attend les autres." : plain(g) ? "Plus vous êtes rapide, plus vous gagnez de points." : RULE[g.mode]}</p>
-      ${a && plain(g) ? `<p class="note">${esc(a.note)} ${credit(a)}</p>${blind(g) ? `<p class="note">${source(a)}</p>` : ""}` : ""}${a ? teamBoard(g.teams) : ""}
+      ${a && plain(g) ? `<p class="note">${esc(a.note)} ${credit(a)}</p>` : ""}${a ? teamBoard(g.teams) : ""}
       ${map ? `<div class="map" id="map" role="img" aria-label="Carte centrée sur ${esc(g.target)}"></div>` : ""}${foot}</section>`;
 }
 

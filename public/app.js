@@ -3,12 +3,13 @@ import { stage, pad } from "./game.js";
 import { setTeamNames, squads, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
+import { blindtest } from "./blindtest.js";
 import * as soiree from "./soiree.js";
 import * as squeezie from "./squeezie.js";
 import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
-const SCREENS = { ...soiree, ...squeezie, dessin, rapide, sondage, tout };
-const asksQuestions = (id) => ["proche", "quiz", "blindtest", "tissus"].includes(id); // ces jeux ont leur propre écran de télé
+const SCREENS = { ...soiree, ...squeezie, blindtest, dessin, rapide, sondage, tout };
+const asksQuestions = (id) => ["proche", "quiz", "tissus"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -390,6 +391,13 @@ const act = {
     play({ ms });
     render();
   },
+  buzz(b) {
+    if (game?.game !== "blindtest" || game.phase !== "question" || game.out || game.sent) return;
+    game.sent = true; b.disabled = true;
+    play({ buzz: true });
+  },
+  // Un appui de trop sur le buzzer ne doit pas accepter ni refuser la réponse qui vient de s'afficher.
+  judge(b) { if (performance.now() - game.shownAt > 600) play({ ok: !!b.dataset.ok, seen: opened === game.n }); },
   // Passer un jeu en cours demande un second appui ; après la fin, un seul suffit.
   advance(b) { const go = () => send({ t: "advance", game: game.game }); game.phase === "end" ? go() : sure(b, go); },
   start() { send({ t: "start" }); },
@@ -424,7 +432,7 @@ const act = {
     play({ id: b.dataset.id });
     render();
   },
-  next() { send({ t: "next", n: game.n, phase: game.phase }); },
+  next() { if (game.game !== "blindtest" || performance.now() - game.shownAt > 600) send({ t: "next", n: game.n, phase: game.phase }); },
   answer(b) { game.mine = Number(b.dataset.i); play({ i: game.mine }); render(); },
   stop(b) { game.phase === "end" && (!game.tour || game.game === "tout") ? send({ t: "stop" }) : sure(b, () => send({ t: "stop" })); },
   reload() { location.href = "/"; },
@@ -437,7 +445,10 @@ function sure(b, fn) {
   setTimeout(() => { delete b.dataset.sure; b.textContent = before; }, 3000);
 }
 // Au jeu de rapidité, on compte dès que le doigt touche l'écran ; le clic qui suit est alors sans effet.
-app.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-do=tap]")) act.tap(); if (e.target.closest("[data-do=catch]")) act.catch(); });
+app.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-do=tap]")) act.tap(); const buzz = e.target.closest("[data-do=buzz]"); if (buzz) act.buzz(buzz); if (e.target.closest("[data-do=catch]")) act.catch(); });
+// Retient que la réponse du blind test a été dévoilée ici, même si on l'a cachée ensuite.
+let opened = null;
+app.addEventListener("toggle", (e) => { if (e.target.open && game?.game === "blindtest") opened = game.n; }, true);
 app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b) act[b.dataset.do](b); });
 const forms = {
   codeForm() { send({ t: "check", code: $("#code").value }); },
