@@ -55,4 +55,13 @@ Si les téléphones ne trouvent pas la page, autoriser Node.js dans le pare-feu 
 1. Mettre ce dossier dans un dépôt GitHub.
 2. Sur https://dashboard.render.com : New, puis Blueprint, et choisir le dépôt. Le fichier `render.yaml` contient les réglages.
 
+### Espace admin
+
+La page `/admin` montre le contenu de tous les jeux et permet d'en ajouter, ou de retirer ses ajouts. Un ajout entre en jeu dès la partie suivante. Deux variables d'environnement la règlent chez l'hébergeur. Elles ne doivent jamais être écrites dans ce dépôt, qui est public.
+
+- `MOT_DE_PASSE_ADMIN` : le mot de passe, dix caractères au moins. Sans lui, la page reste fermée.
+- `JETON_GITHUB` : un [jeton GitHub](https://github.com/settings/tokens/new?scopes=gist&description=Nouvel%20An%20Games) avec le seul droit « gist ». Les ajouts sont alors gardés dans un gist secret de ce compte et relus à chaque démarrage. Sans jeton, ils disparaissent au redémarrage.
+
+Les listes montrées sont décrites dans `admin/listes.js` : une nouvelle liste de contenu doit y être déclarée pour apparaître.
+
 Les salons sont gardés en mémoire : ils disparaissent si le serveur redémarre. Garder une seule instance du serveur.

@@ -28,6 +28,7 @@ import * as dilemmes from "./jeux/dilemmes.js";
 import * as secrets from "./jeux/secrets.js";
 import * as meurtrier from "./jeux/meurtrier.js";
 import * as tout from "./jeux/tout.js";
+import { admin } from "./admin/serveur.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
 const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, sondage, tissus, imposteur, piege, alibi, juges, portes, derriere, dilemmes, secrets, meurtrier, tout };
@@ -47,7 +48,8 @@ const server = http.createServer(async (req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { res.writeHead(400).end(); return; }
   if (pathname === "/sante") { res.end("ok"); return; }
-  const file = path.join(PUBLIC, pathname === "/" ? "index.html" : pathname);
+  if (await admin(req, res, pathname)) return;
+  const file = path.join(PUBLIC, { "/": "index.html", "/admin": "admin.html" }[pathname] ?? pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(404).end(); return; }
   try {
     const body = await readFile(file);

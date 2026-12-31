@@ -8,7 +8,7 @@ const NOTES = [
   "Les carreaux sur le couvercle : le grand classique du pot de confiture.",
   "La ghutra (ou shemagh, ou keffieh selon les pays) est un grand carré de coton tissé, porté en foulard ou en coiffe.",
 ];
-const src = (id, n) => `/tissus/${id}-${n}.jpg`;
+const src = (id, n) => `/${typeof id === "string" ? "ajouts" : "tissus"}/${id}-${n}.jpg`; // un texte : photo ajoutée depuis l'espace admin
 
 export const { min, options, start, begin, view, changed, play, next } = timed({
   options: {},

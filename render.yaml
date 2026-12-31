@@ -7,3 +7,8 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /sante
+    envVars:
+      - key: MOT_DE_PASSE_ADMIN # ouvre l'espace admin, sur /admin (dix caractères au moins)
+        sync: false
+      - key: JETON_GITHUB # facultatif : garde les ajouts dans un gist secret (droit « gist » seulement)
+        sync: false
