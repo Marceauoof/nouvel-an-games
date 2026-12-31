@@ -53,9 +53,9 @@ export const { min, options, start, begin, view, changed, play, next } = staged(
   },
   // L'image et le choix ne partent que chez la personne qui garde la porte, jusqu'au résultat.
   view(room, p) {
-    const g = room.game, mine = p?.id === g.who.id, [image, legend] = g.scene;
-    if (g.phase === "choose") return { who: g.who, ...(mine ? { image, legend } : {}) };
-    if (g.phase === "guess") return { who: g.who, ...(mine ? { image, legend, lied: g.lied } : {}) };
-    return { who: g.who, image, legend, lied: g.lied, picks: g.picks, own: (p && g.votes.get(p.id)) ?? null, gained: p?.gained };
+    const g = room.game, mine = p?.id === g.who.id, [image] = g.scene;
+    if (g.phase === "choose") return { who: g.who, ...(mine ? { image } : {}) };
+    if (g.phase === "guess") return { who: g.who, ...(mine ? { image, lied: g.lied } : {}) };
+    return { who: g.who, image, lied: g.lied, picks: g.picks, own: (p && g.votes.get(p.id)) ?? null, gained: p?.gained };
   },
 });
