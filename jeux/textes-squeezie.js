@@ -20,12 +20,30 @@ export const METIERS = [
   { metier: "être cascadeur ou cascadeuse", infos: ["Pour une chute de haut, on atterrit sur un énorme coussin d'air ou des cartons.", "Pour prendre feu, on se couvre d'un gel protecteur.", "Une bagarre se répète comme une danse."] },
   { metier: "créer des parfums", infos: ["On parle de notes de tête, de cœur et de fond.", "Le meuble où l'on range les flacons s'appelle un orgue.", "On sent sur des bandes de papier : les mouillettes."] },
   { metier: "garder des moutons en montagne", infos: ["La montée en altitude pour l'été s'appelle l'estive ou l'alpage.", "Le patou protège le troupeau, le border collie le dirige.", "On passe plusieurs mois presque sans voir personne."] },
+  { metier: "faire de la plongée professionnelle", infos: ["On remonte par paliers pour éviter les accidents de décompression.", "Souder sous l'eau fait partie des travaux possibles.", "Dans l'eau trouble, on travaille souvent au toucher."] },
+  { metier: "conduire un camion sur de longues distances", infos: ["Un appareil enregistre les temps de conduite et de repos : le chronotachygraphe.", "Après 4 h 30 de conduite, une pause de 45 minutes est obligatoire en Europe.", "On dort souvent dans la cabine, sur une couchette."] },
+  { metier: "embaumer les défunts", infos: ["Le métier s'appelle thanatopracteur.", "Le maquillage fait partie du travail.", "On travaille souvent à partir d'une photo fournie par la famille."] },
+  { metier: "sculpter la glace", infos: ["On travaille à la tronçonneuse, puis au ciseau.", "La glace la plus transparente gèle lentement, dans un seul sens.", "Une pièce de quelques heures de travail fond en une soirée."] },
+  { metier: "faire le ménage dans un hôtel", infos: ["Le temps par chambre est compté.", "On se fait surtout mal au dos en faisant les lits.", "Les objets oubliés sont notés dans un registre."] },
+  { metier: "élever des escargots", infos: ["L'élevage s'appelle l'héliciculture.", "Avant la vente, on fait jeûner les escargots.", "Ils sortent surtout la nuit et quand il fait humide."] },
+  { metier: "créer des jeux vidéo", infos: ["La période de travail intense avant une sortie s'appelle le « crunch ».", "Des testeurs refont le même niveau des dizaines de fois pour trouver les bugs.", "On commence par un prototype très laid, avec de simples cubes."] },
+  { metier: "faire des croquis au tribunal", infos: ["En France, filmer un procès est en principe interdit : d'où les dessins.", "Il faut finir le dessin en quelques minutes.", "On travaille assis, sur ses genoux, sans gêner personne."] },
+  { metier: "travailler dans une station polaire", infos: ["En plein hiver, le soleil ne se lève plus pendant des semaines.", "Pendant l'hivernage, presque aucun ravitaillement n'est possible.", "L'air très sec abîme la peau et les lèvres."] },
+  { metier: "tailler des diamants", infos: ["Seul un diamant peut en tailler un autre.", "La forme la plus connue, le brillant, compte 57 ou 58 facettes.", "On perd souvent la moitié de la pierre en la taillant."] },
+  { metier: "animer un mariage comme DJ", infos: ["On arrive des heures avant pour installer le son.", "La liste des chansons interdites compte autant que celle des chansons demandées.", "Le plus dur est de faire danser toutes les générations en même temps."] },
+  { metier: "chercher des truffes", infos: ["Aujourd'hui, on cherche surtout avec un chien, plus rarement avec un cochon.", "Les truffes poussent près des racines, souvent de chênes.", "La truffe noire se récolte surtout en hiver."] },
+  { metier: "sauver des gens en montagne", infos: ["L'hélicoptère se pose parfois sur un seul patin.", "Après une avalanche, les quinze premières minutes sont décisives.", "Les chiens d'avalanche s'entraînent en cherchant des personnes volontaires enterrées dans la neige."] },
+  { metier: "fabriquer des bonbons", infos: ["On cuit le sucre à une température précise, au degré près.", "Le sucre d'orge s'étire à la main tant qu'il est chaud.", "L'humidité est l'ennemie : elle rend tout collant."] },
 ];
 export const QUESTIONS_METIER = [
   "C'est quoi, votre pire journée de travail ?", "À quelle heure sonne votre réveil ?", "Quel outil ne vous quitte jamais ?", "Que répondent les gens quand vous annoncez votre métier ?",
   "Quelle erreur font tous les débutants ?", "Dites un mot que seuls vos collègues comprennent.", "Combien gagne-t-on au début ?", "Quelle partie du corps souffre le plus ?",
   "Comment avez-vous appris ?", "Quel client vous a marqué ?", "Montrez-nous le geste que vous faites le plus.", "Quel cliché sur votre métier vous énerve ?",
   "Quel est le moment le plus dangereux ?", "Que portez-vous pour travailler ?", "Quelle est la meilleure saison ?", "Pourquoi voudriez-vous arrêter ?",
+  "Quelle odeur associez-vous à votre travail ?", "Racontez votre premier jour.", "Quelle est la chose la plus chère que vous ayez cassée ?", "Avec qui travaillez-vous tous les jours ?",
+  "Quel film montre bien votre métier ?", "Que faites-vous en premier en arrivant ?", "Quelle question vous pose-t-on tout le temps ?", "Que ne faut-il surtout jamais faire dans ce métier ?",
+  "Avez-vous déjà eu très peur au travail ?", "Votre famille a-t-elle compris votre choix ?", "Quel est le bruit le plus fréquent autour de vous ?", "Combien de temps dure la formation ?",
+  "Quel conseil donneriez-vous à quelqu'un qui commence demain ?", "Quelle est votre plus grande fierté ?",
 ];
 
 // Qui aura l'objet piégé ?
@@ -35,6 +53,11 @@ export const OBJETS = [
   { icone: "🧸", nom: "une peluche", piege: "qui hurle quand on la touche" }, { icone: "🎧", nom: "un casque audio", piege: "bloqué sur du métal à plein volume" }, { icone: "🪑", nom: "une chaise", piege: "à ressort" },
   { icone: "☕", nom: "un café", piege: "salé" }, { icone: "🥚", nom: "un œuf dur", piege: "pas dur du tout" }, { icone: "🖊️", nom: "un stylo", piege: "qui envoie de l'électricité" },
   { icone: "🍪", nom: "un cookie", piege: "aux olives" }, { icone: "🧴", nom: "un shampoing", piege: "qui teint en vert" }, { icone: "🍦", nom: "une glace", piege: "à l'ail" }, { icone: "🎩", nom: "un chapeau", piege: "rempli de farine" },
+  { icone: "🥐", nom: "un croissant", piege: "au beurre d'anchois" }, { icone: "🍬", nom: "un bonbon", piege: "au savon" }, { icone: "🧃", nom: "un jus de fruits", piege: "au vinaigre" },
+  { icone: "🎈", nom: "un ballon", piege: "rempli de mousse à raser" }, { icone: "📦", nom: "un colis", piege: "plein de paillettes" }, { icone: "🪥", nom: "une brosse à dents", piege: "au wasabi" },
+  { icone: "🧤", nom: "une paire de gants", piege: "pleine de miel" }, { icone: "☂️", nom: "un parapluie", piege: "où il pleut à l'intérieur" }, { icone: "🛏️", nom: "un oreiller", piege: "qui ronfle toute la nuit" },
+  { icone: "📱", nom: "un téléphone", piege: "qui envoie des cœurs à votre ex" }, { icone: "🍿", nom: "un seau de pop-corn", piege: "sucré, salé et poivré" }, { icone: "🥧", nom: "une tarte", piege: "prête à finir dans la figure" },
+  { icone: "💄", nom: "un rouge à lèvres", piege: "qui ne part pas avant une semaine" }, { icone: "🕶️", nom: "une paire de lunettes", piege: "aux bords pleins d'encre" }, { icone: "🚿", nom: "une douche", piege: "d'eau glacée" }, { icone: "🎤", nom: "un micro", piege: "qui répète tous vos secrets" },
 ];
 
 // Le meilleur alibi : un récit à trous que chaque duo complète. Chaque trou donne une question préparée, les surprises ne sont pas annoncées.
@@ -63,11 +86,38 @@ export const ALIBIS = [
   { titre: "La statue sans tête", recit: "Lundi, nous visitions ___ avec un groupe de touristes. Le guide portait ___. Nous avons acheté ___ à la boutique, et nous avons raté le car de ___.",
     questions: ["Que visitiez-vous ?", "Que portait le guide ?", "Qu'avez-vous acheté ?", "À quelle heure partait le car ?"],
     surprises: ["De quel pays venait le groupe ?", "Combien coûtait la visite ?", "Lequel de vous deux s'est perdu ?", "Quelle photo avez-vous prise ?", "Comment s'appelait le guide ?"] },
+  { titre: "Le champagne disparu", recit: "Hier après-midi, nous étions au zoo de ___. Un ___ nous a volé ___. Pour nous consoler, le gardien nous a offert ___.",
+    questions: ["Dans quelle ville était le zoo ?", "Quel animal vous a volés ?", "Que vous a-t-il volé ?", "Que vous a offert le gardien ?"],
+    surprises: ["Qui a crié ?", "Quel animal avez-vous vu en premier ?", "Comment était habillé le gardien ?", "Combien de temps êtes-vous restés ?", "Avez-vous revu l'objet volé ?"] },
+  { titre: "L'enlèvement du nain de jardin", recit: "Samedi soir, nous gardions les enfants de ___. Le plus petit s'appelle ___. Il refusait de dormir sans ___, alors nous lui avons raconté l'histoire de ___.",
+    questions: ["De qui gardiez-vous les enfants ?", "Comment s'appelle le plus petit ?", "Que lui fallait-il pour dormir ?", "Quelle histoire avez-vous racontée ?"],
+    surprises: ["Combien y avait-il d'enfants ?", "À quelle heure se sont-ils endormis ?", "Qu'avez-vous mangé dans leur frigo ?", "Qui a changé la couche ?", "Combien avez-vous été payés ?"] },
+  { titre: "Le sabotage du buffet", recit: "Vendredi, nous prenions le train pour ___. Dans notre wagon, un passager transportait ___. Le contrôleur nous a mis une amende de ___ parce que nous avions oublié ___.",
+    questions: ["Où alliez-vous ?", "Que transportait le passager ?", "De combien était l'amende ?", "Qu'aviez-vous oublié ?"],
+    surprises: ["Qui était assis côté fenêtre ?", "Combien de retard avait le train ?", "Qu'avez-vous mangé pendant le trajet ?", "À quoi ressemblait le contrôleur ?", "Quel était le numéro du wagon ?"] },
+  { titre: "Le hold-up de la boulangerie", recit: "Dimanche matin, nous courions une course de ___ kilomètres déguisés en ___. Nous avons fini à la ___ place, et le premier prix était ___.",
+    questions: ["Combien de kilomètres faisait la course ?", "En quoi étiez-vous déguisés ?", "À quelle place avez-vous fini ?", "Quel était le premier prix ?"],
+    surprises: ["Qui est arrivé en premier de vous deux ?", "Quel temps faisait-il ?", "Quel dossard portiez-vous ?", "Qui est tombé ?", "Qui vous encourageait ?"] },
+  { titre: "Le piratage du sonotone", recit: "Mardi soir, nous étions au concert de ___. Nous avons attendu ___ avant d'entrer. Le chanteur a lancé ___ dans la foule, et nous sommes rentrés avec ___.",
+    questions: ["De qui était le concert ?", "Combien de temps avez-vous attendu ?", "Qu'a lancé le chanteur ?", "Avec quoi êtes-vous rentrés ?"],
+    surprises: ["Quelle était la dernière chanson ?", "Lequel de vous deux a perdu sa voix ?", "Où se passait le concert ?", "Combien coûtaient les places ?", "Qui était devant vous ?"] },
+  { titre: "Le faux tableau du musée", recit: "Mercredi, nous aidions ___ à déménager. Il y avait ___ étages sans ascenseur. Nous avons cassé ___, et pour nous faire pardonner nous avons offert ___.",
+    questions: ["Qui aidiez-vous ?", "Combien d'étages y avait-il ?", "Qu'avez-vous cassé ?", "Qu'avez-vous offert ?"],
+    surprises: ["Lequel de vous deux l'a cassé ?", "Quel était le meuble le plus lourd ?", "Qui conduisait la camionnette ?", "Qu'avez-vous mangé après ?", "Quel objet bizarre avez-vous trouvé ?"] },
+  { titre: "Le poney volé", recit: "Jeudi, nous étions à la pêche sur le lac de ___. Nous avons attrapé ___. Notre barque s'appelait ___ et elle a coulé à cause de ___.",
+    questions: ["Sur quel lac étiez-vous ?", "Qu'avez-vous attrapé ?", "Comment s'appelait la barque ?", "Pourquoi a-t-elle coulé ?"],
+    surprises: ["Qui ramait ?", "Quel appât utilisiez-vous ?", "Qui vous a secourus ?", "De quelle couleur était la barque ?", "Qui ne savait pas nager ?"] },
+  { titre: "La panne de courant du 31", recit: "Lundi, nous étions chez le vétérinaire avec ___. Il s'appelle ___ et il avait avalé ___. Le vétérinaire nous a conseillé de ___.",
+    questions: ["Quel animal ameniez-vous ?", "Comment s'appelle-t-il ?", "Qu'avait-il avalé ?", "Quel conseil a donné le vétérinaire ?"],
+    surprises: ["À qui est l'animal ?", "Combien a coûté la visite ?", "Qui d'autre était dans la salle d'attente ?", "Quel âge a l'animal ?", "Lequel de vous deux a pleuré ?"] },
 ];
 export const PEINES = [
   "Rester main dans la main jusqu'à la fin de la prochaine partie.", "Chanter une chanson en duo, une phrase chacun.", "Présenter ses excuses à genoux au reste du groupe.", "Servir à boire à tout le monde.",
   "Danser un slow de trente secondes sans musique.", "Se faire un compliment sincère en se regardant dans les yeux.", "Rejouer la scène du crime sans parler.", "Poser pour une photo de police, de face et de profil.",
   "Parler en même temps, en disant la même chose, pendant une minute.", "Faire dix squats dos à dos.",
+  "Se tenir par les épaules et faire le tour de la pièce au même pas.", "Inventer un pas de danse et l'apprendre au groupe.", "S'échanger un vêtement ou un accessoire jusqu'à la fin de la prochaine partie.", "Raconter leur rencontre comme dans une comédie romantique.",
+  "Faire deviner trois films en mimant à deux.", "Répondre « oui, chef » à toutes les demandes du groupe pendant cinq minutes.", "Finir les phrases l'un de l'autre pendant deux minutes.", "Imiter chacun l'autre pendant une minute.",
+  "Porter un toast en l'honneur du duo innocent.", "Faire la vaisselle des verres vides, en chantant.",
 ];
 
 // On vous juge : du plus au moins…
@@ -76,13 +126,19 @@ export const CLASSEMENTS = [
   "en retard", "courageux devant une araignée", "doué en cuisine", "romantique", "têtu", "généreux avec ses frites", "stylé ce soir", "capable de gagner un marathon", "bordélique", "rassurant en cas d'urgence",
   "bavard", "susceptible de pleurer devant un film", "dangereux au volant", "chanceux", "susceptible de s'endormir avant tout le monde", "fort en culture générale", "capable de vivre un mois sans Internet", "bon chanteur",
   "susceptible de devenir milliardaire", "de mauvaise foi",
+  "susceptible de survivre à un film d'horreur", "capable de tenir une journée sans se plaindre", "doué pour offrir des cadeaux", "susceptible de disparaître avant minuit", "capable de négocier avec son banquier", "dragueur",
+  "capable de manger n'importe quoi", "susceptible de se marier en premier", "nul en bricolage", "organisé", "jaloux", "curieux de la vie des autres", "susceptible de finir en prison", "capable de se battre pour ses amis",
+  "distrait", "dépensier", "bon conseiller en amour", "mauvais conseiller en amour", "susceptible d'avoir une double vie", "fort aux jeux vidéo", "du matin", "sensible à la critique", "capable de convaincre n'importe qui", "susceptible d'oublier cette soirée",
 ];
 
 // Qui subira la pire épreuve ? Trois niveaux, un par porte.
 export const EPREUVES = {
-  douce: ["Faire un compliment à chaque personne présente.", "Marcher comme un crabe jusqu'à la porte.", "Dire l'alphabet en chantant.", "Imiter trois animaux au choix.", "Faire rire quelqu'un en moins de trente secondes.", "Tenir en équilibre sur un pied pendant vingt secondes.", "Applaudir quelqu'un jusqu'à ce que tout le monde applaudisse.", "Raconter sa journée en dix mots exactement.", "Faire un discours de remerciement pour un Oscar.", "Danser le ventre collé au mur pendant quinze secondes."],
-  corsee: ["Faire quinze squats en chantant.", "Garder un glaçon dans la main pendant trente secondes.", "Dire l'alphabet à l'envers, avec trois erreurs au plus.", "Garder une cuillère sur le nez pendant dix secondes.", "Se laisser coiffer par la personne de gauche.", "Tenir une minute sans rire pendant que tout le monde essaie.", "Faire la planche pendant quarante secondes.", "Manger un quartier de citron sans grimacer.", "Imiter quelqu'un du groupe jusqu'à ce qu'on le reconnaisse.", "Parler sans la lettre « a » pendant une minute."],
-  pire: ["Boire un verre d'eau avec une petite cuillère de vinaigre.", "Laisser le groupe choisir sa photo de profil jusqu'à demain.", "Manger une bouchée d'un mélange préparé par le groupe dans la cuisine, sans allergène.", "Appeler un proche et lui chanter une chanson entière.", "Se faire maquiller les yeux fermés par deux personnes.", "Faire la chaise contre un mur pendant une minute et demie.", "Laisser le groupe envoyer un message à une personne de son choix, après l'avoir relu.", "Garder un glaçon dans le dos jusqu'à ce qu'il fonde.", "Défiler dehors en chaussettes, aller et retour.", "Porter ses vêtements à l'envers jusqu'à la fin de la soirée."],
+  douce: ["Faire un compliment à chaque personne présente.", "Marcher comme un crabe jusqu'à la porte.", "Dire l'alphabet en chantant.", "Imiter trois animaux au choix.", "Faire rire quelqu'un en moins de trente secondes.", "Tenir en équilibre sur un pied pendant vingt secondes.", "Applaudir quelqu'un jusqu'à ce que tout le monde applaudisse.", "Raconter sa journée en dix mots exactement.", "Faire un discours de remerciement pour un Oscar.", "Danser le ventre collé au mur pendant quinze secondes.",
+    "Faire semblant de présenter le journal télévisé pendant trente secondes.", "Trouver un mot gentil qui rime avec le prénom de quelqu'un.", "Traverser la pièce en marche arrière, les yeux ouverts.", "Fredonner une chanson jusqu'à ce que quelqu'un la reconnaisse.", "Faire une photo avec la personne la plus à droite.", "Dire son prénom de cinq façons différentes.", "Imiter le bruit d'une bouteille de champagne qu'on ouvre.", "Citer dix fruits en quinze secondes.", "Faire un clin d'œil à chaque personne, très lentement.", "Raconter un souvenir drôle avec quelqu'un présent ici."],
+  corsee: ["Faire quinze squats en chantant.", "Garder un glaçon dans la main pendant trente secondes.", "Dire l'alphabet à l'envers, avec trois erreurs au plus.", "Garder une cuillère sur le nez pendant dix secondes.", "Se laisser coiffer par la personne de gauche.", "Tenir une minute sans rire pendant que tout le monde essaie.", "Faire la planche pendant quarante secondes.", "Manger un quartier de citron sans grimacer.", "Imiter quelqu'un du groupe jusqu'à ce qu'on le reconnaisse.", "Parler sans la lettre « a » pendant une minute.",
+    "Faire vingt sauts en étoile.", "Garder trois morceaux de sucre empilés sur le front pendant dix secondes.", "Improviser un rap de quatre phrases sur la soirée.", "Écrire son prénom avec le pied, sur une feuille.", "Rester sans parler jusqu'à son prochain tour.", "Faire tenir un verre en plastique vide sur sa tête en traversant la pièce.", "Dire dix fois « un chasseur sachant chasser » sans se tromper.", "Danser une minute sur une chanson choisie par le groupe.", "Répondre à cinq questions sans dire ni oui ni non.", "Manger une cuillère de moutarde ou de ketchup, au choix du groupe, sauf allergie."],
+  pire: ["Boire un verre d'eau avec une petite cuillère de vinaigre.", "Laisser le groupe choisir sa photo de profil jusqu'à demain.", "Manger une bouchée d'un mélange préparé par le groupe dans la cuisine, sans allergène.", "Appeler un proche et lui chanter une chanson entière.", "Se faire maquiller les yeux fermés par deux personnes.", "Faire la chaise contre un mur pendant une minute et demie.", "Laisser le groupe envoyer un message à une personne de son choix, après l'avoir relu.", "Garder un glaçon dans le dos jusqu'à ce qu'il fonde.", "Défiler dehors en chaussettes, aller et retour.", "Porter ses vêtements à l'envers jusqu'à la fin de la soirée.",
+    "Montrer les dix dernières photos de son téléphone, ou faire trente squats.", "Chanter une chanson entière debout sur une chaise solide, tenue par quelqu'un.", "Laisser le groupe choisir sa coiffure pour le reste de la soirée.", "Parler avec un accent choisi par le groupe pendant deux tours complets.", "Servir tout le monde pendant vingt minutes, avec le sourire.", "Lire à voix haute le dernier message envoyé, ou mimer pendant une minute ce qu'il disait.", "Publier une photo ridicule choisie par le groupe, visible pendant une heure.", "Tenir une minute avec les pieds dans l'eau froide.", "Faire un discours d'une minute sur sa pire honte.", "Se faire dessiner une moustache au crayon à maquillage, à garder jusqu'à minuit."],
 };
 
 // Y'a quoi derrière la porte ? L'image, dans public/scenes/, et sa légende, montrée à tous à la fin.
@@ -112,6 +168,22 @@ export const SCENES = [
   ["poules-tele", "Deux poules qui regardent la télé avec du pop-corn"],
   ["gorille-camping", "Un gorille qui campe dans la neige et grille un hot-dog"],
   ["princesse-boxe", "Une princesse qui boxe contre un dragon"],
+  ["paresseux-coureur", "Un paresseux qui gagne une course à pied"],
+  ["chameau-neige", "Un chameau perdu dans la neige avec un bonhomme de neige"],
+  ["cochon-yoga", "Un cochon qui médite sur la plage"],
+  ["souris-braquage", "Deux souris qui volent un énorme fromage"],
+  ["kangourou-boxe", "Un kangourou boxeur sur une scène"],
+  ["hibou-bibliotheque", "Un hibou à lunettes qui donne un cours au bureau"],
+  ["loup-grand-mere", "Le loup au lit à la place de la grand-mère"],
+  ["perroquet-pirate", "Un perroquet qui garde un trésor de pirate sur la plage"],
+  ["chien-sushi", "Un chien qui prépare des sushis"],
+  ["bebe-moto", "Un bébé sur une moto, suivi par la police"],
+  ["ours-miel", "Un ours qui mange du miel dans une baignoire"],
+  ["lion-coiffure", "Un lion qui se coiffe devant un miroir"],
+  ["grenouille-reine", "Une grenouille avec une couronne, amoureuse d'une princesse"],
+  ["clown-lune", "Un clown qui jongle avec des ballons sur la Lune"],
+  ["pere-noel-plage", "Le père Noël en vacances sur une plage avec un cocktail"],
+  ["renard-violon", "Un renard violoniste applaudi par une poule"],
 ];
 
 // Les pires dilemmes : deux choix, à placer après « Vous préférez… ».
@@ -123,4 +195,11 @@ export const DILEMMES = [
   ["Sauver votre animal", "Sauver un inconnu"], ["Être célèbre et détesté", "Être inconnu et oublié"], ["Avoir raison mais seul", "Avoir tort avec tout le monde"], ["Combattre un canard grand comme un cheval", "Combattre cent chevaux grands comme des canards"],
   ["Savoir que l'on vous trompe", "Ne jamais le savoir"], ["Gagner 2 000 euros par mois en vous amusant", "Gagner 10 000 euros par mois en vous ennuyant"], ["Porter des chaussettes mouillées toute l'année", "Avoir un caillou dans la chaussure toute l'année"], ["Dénoncer un ami coupable", "Aller en prison un mois à sa place"],
   ["Manger pimenté à chaque repas", "Manger froid à chaque repas"], ["Avoir un bouton pause dans votre vie", "Avoir un bouton retour dans votre vie"], ["Rire à chaque enterrement", "Pleurer à chaque anniversaire"], ["Vivre seul sur une île de luxe", "Vivre à dix dans un petit appartement"],
+  ["Ne plus jamais utiliser les réseaux sociaux", "Ne plus jamais regarder une vidéo"], ["Devoir dire vos pensées à voix haute une heure par jour", "Laisser votre téléphone déverrouillé à vos amis une heure par jour"], ["Avoir des doigts en saucisses", "Avoir des cheveux en spaghettis"], ["Ne plus jamais fêter le Nouvel An", "Ne plus jamais fêter votre anniversaire"],
+  ["Parler toutes les langues du monde", "Parler avec les animaux"], ["Vivre dans votre film préféré", "Vivre dans votre jeu vidéo préféré"], ["Vous réveiller chaque jour à 5 h", "Vous coucher chaque jour à 19 h"], ["Avoir le hoquet tous les jours", "Éternuer à chaque fois que vous mentez"],
+  ["Boire du café froid toute votre vie", "Manger des frites molles toute votre vie"], ["Être le plus drôle du groupe", "Être le plus intelligent du groupe"], ["Savoir ce que les autres disent de vous", "Ne jamais savoir que l'on parle de vous"], ["Perdre un orteil", "Perdre tous vos cheveux"],
+  ["Rencontrer vos ancêtres", "Rencontrer vos arrière-petits-enfants"], ["Vivre 200 ans pauvre", "Vivre 50 ans milliardaire"], ["Porter un costume de banane une journée au travail", "Porter le même slip une semaine"], ["Passer une nuit dans une maison hantée", "Passer une nuit dans un cimetière"],
+  ["Tomber en panne d'ascenseur avec votre ex", "Tomber en panne d'ascenseur avec votre patron"], ["Chuchoter toute votre vie", "Crier toute votre vie"], ["Ne plus jamais avoir d'embouteillages", "Ne plus jamais faire la queue"], ["Que vos parents lisent vos messages", "Que vos collègues lisent vos messages"],
+  ["Refaire toute votre scolarité", "Travailler dix ans de plus"], ["Avoir toujours une chanson dans la tête", "Avoir toujours envie d'éternuer"], ["Sentir l'ail toute la journée", "Sentir le poisson une heure par jour"], ["Oublier tous les prénoms", "Oublier tous les visages"],
+  ["Gagner un voyage dans l'espace", "Gagner un an de vacances sur Terre"], ["Être en retard à votre mariage", "Être en avance à celui de votre ex"], ["Pouvoir voler, mais à un mètre du sol", "Être invisible, mais seulement quand personne ne regarde"], ["Dire la vérité à votre meilleur ami et le blesser", "Lui mentir et le voir heureux"],
 ];
