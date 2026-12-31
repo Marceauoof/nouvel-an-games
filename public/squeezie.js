@@ -113,7 +113,7 @@ export function portes(g, ctx) {
 
 /* ---------- Y'a quoi derrière la porte ? ---------- */
 const TRUTH = ["Vérité", "Mensonge"];
-const picture = (g) => `<img class="scene" src="/scenes/${esc(g.image)}.svg" width="400" height="300" alt="${esc(g.legend)}">`;
+const picture = (g) => `<img class="scene" src="${g.image.startsWith("/") ? esc(g.image) : `/scenes/${esc(g.image)}.svg`}" width="400" height="300" alt="${esc(g.legend)}">`;
 const shut = `<div class="shut" aria-hidden="true">?</div>`;
 export function derriere(g, ctx) {
   if (g.phase === "end") return finalPage("Y'a quoi derrière la porte ?", g, ctx);
