@@ -306,3 +306,5 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .credit{opacity:.8}
 .stage .reveal .photo{max-height:32vh;margin-left:0}
 .stage .reveal .ask:has(.photo) h1{font-size:clamp(32px,4.2vw,72px)}
+.asks{display:grid;gap:8px}.asks textarea{width:100%;min-height:64px;padding:10px 14px;border:3px solid var(--deep);border-radius:14px;background:#fff;font:inherit;font-weight:700;line-height:1.35;resize:none}
+.file{padding:0}.file .now{outline:3px solid var(--deep)}.file span{margin-top:4px}
