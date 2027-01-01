@@ -439,8 +439,6 @@ const act = {
     render();
   },
   unrank() { game.order = []; render(); },
-  dead: (b) => sure(b, () => play({ dead: true })),
-  shoot: (b) => sure(b, () => play({ id: b.dataset.id })),
   sound: toggleSound,
   vote(b) {
     // La sélection se voit tout de suite, sans attendre le serveur.
