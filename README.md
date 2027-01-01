@@ -34,6 +34,12 @@ Les textes sont dans `jeux/textes-bluff.js`, le déroulé commun dans `jeux/etap
 
 En rejoignant, ou plus tard depuis le salon, chacun peut mettre une photo à la place de sa tête dessinée. Le téléphone la recadre et la réduit (256 pixels) avant l'envoi. Le serveur la garde en mémoire seulement et l'efface quand la personne quitte le salon ou que le salon ferme. Une copie réduite reste sur le téléphone pour les prochaines parties.
 
+## Signaler, exclure, installer
+
+- « Signaler un joueur » est dans le salon et pendant les parties. Une photo signalée disparaît pour la personne qui la signale, puis pour tout le monde à partir de deux personnes. L'hôte peut exclure : l'appareil ne revient plus dans ce salon. Les signalements se lisent dans l'espace admin, jusqu'au redémarrage du site (`admin/signalements.js`).
+- Les pages `/conditions` et `/confidentialite` sont dans `public/`. À relire à chaque nouvelle donnée reçue.
+- Le site s'installe comme une application (`manifest.webmanifest`, `sw.js`). Sans connexion, il affiche `hors-ligne.html`.
+
 ## Équipes et points
 
 Dans le salon, un espace « Équipes » permet de composer 2 à 4 équipes avant de jouer : l'hôte place les joueurs ou les mélange, et chacun peut rejoindre une autre équipe. Les noms d'équipe sont tirés au hasard dans `jeux/noms.js`. L'hôte peut aussi choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.

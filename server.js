@@ -29,6 +29,7 @@ import * as secrets from "./jeux/secrets.js";
 import * as meurtrier from "./jeux/meurtrier.js";
 import * as tout from "./jeux/tout.js";
 import { BLIND_TEST } from "./public/reglages.js";
+import { report, MOTIFS } from "./admin/signalements.js";
 import { admin } from "./admin/serveur.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
@@ -40,7 +41,7 @@ const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
 const ROOM_IDLE_MS = 30 * 60_000; // un salon vide est effacé après 30 minutes
 const HANDOVER_MS = 60_000; // hôte absent depuis une minute : quelqu'un d'autre prend la main
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".webmanifest": "application/manifest+json; charset=utf-8" };
 
 const rooms = new Map();
 const token = () => randomBytes(18).toString("base64url");
@@ -59,14 +60,14 @@ async function receivePhoto(req, res) {
   const refuse = (status) => { res.writeHead(status, { Connection: "close" }).end(); };
   const [code, key] = String(req.headers["x-place"] ?? "").split(" ");
   const room = rooms.get(code), p = room && [...room.players.values()].find((x) => x.token === key);
-  if (!p) return refuse(403);
+  if (!p || p.noPhoto) return refuse(403);
   if ((p.changes = (p.changes ?? 0) + 1) > PHOTO_CHANGES) return refuse(429);
   if (!(Number(req.headers["content-length"]) <= MAX_PHOTO)) return refuse(413);
   const chunks = [];
   try { for await (const c of req) chunks.push(c); } catch { return; }
   const body = Buffer.concat(chunks);
   if (body.length < 4 || body.readUIntBE(0, 3) !== 0xffd8ff) return refuse(415);
-  if (rooms.get(code) !== room || room.players.get(p.id) !== p) return refuse(403); // parti pendant l'envoi
+  if (rooms.get(code) !== room || room.players.get(p.id) !== p || p.noPhoto) return refuse(403); // parti pendant l'envoi
   if (photoBytes + body.length > MAX_PHOTOS) return refuse(507);
   dropPhoto(p);
   p.avatar = `/tete/${token()}`;
@@ -90,7 +91,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (await admin(req, res, pathname)) return;
-  const file = path.join(PUBLIC, { "/": "index.html", "/admin": "admin.html" }[pathname] ?? pathname);
+  const file = path.join(PUBLIC, { "/": "index.html", "/admin": "admin.html", "/confidentialite": "confidentialite.html", "/conditions": "conditions.html" }[pathname] ?? pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(404).end(); return; }
   try {
     const body = await readFile(file);
@@ -177,15 +178,33 @@ function closeRoom(room) {
 }
 const findRoom = (code) => rooms.get(String(code ?? "").replace(/\D/g, ""));
 
+const PHOTO_REPORTS = 2; // à partir de ce nombre de personnes, la photo signalée est retirée pour tout le monde
+// Signaler quelqu'un. L'hôte peut en même temps l'exclure : son appareil ne peut plus revenir dans ce salon.
+function reportPlayer(room, msg, from, lead) {
+  const p = room.players.get(msg.id);
+  if (!p || p.id === from || !MOTIFS.includes(msg.motif)) return;
+  const photos = report(room, from, p, msg.motif);
+  if (photos >= PHOTO_REPORTS && typeof p.avatar === "string") {
+    dropPhoto(p);
+    p.avatar = randomInt(AVATARS); p.noPhoto = true;
+    broadcast(room);
+  }
+  if (lead && msg.ban === true) {
+    if (p.device) room.banned.add(p.device);
+    asHost.kick(room, { id: p.id });
+  }
+}
 const cleanName = (name) => String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 16);
 // Ajoute une personne au salon, ou renvoie la raison du refus.
 function addPlayer(room, msg, local = false) {
+  const device = typeof msg.device === "string" ? msg.device.slice(0, 40) : "";
+  if (device && room.banned.has(device)) return "L'hôte vous a exclu de ce salon.";
   const name = cleanName(msg.name);
   if (!name) return "Choisissez un prénom ou un pseudo.";
   if ([...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase())) return "Ce nom est déjà pris dans ce salon.";
   if (room.players.size >= MAX_PLAYERS) return "Ce salon est complet.";
   const avatar = Number.isInteger(msg.avatar) && msg.avatar >= 0 && msg.avatar < AVATARS ? msg.avatar : randomInt(AVATARS);
-  const p = { id: "p" + room.nextId++, token: token(), name, avatar, local, ws: null, left: Date.now(), points: 0, gained: 0, played: false, total: 0, team: null };
+  const p = { id: "p" + room.nextId++, token: token(), name, avatar, local, device, ws: null, left: Date.now(), points: 0, gained: 0, played: false, total: 0, team: null };
   points.joinTeam(room, p);
   room.players.set(p.id, p);
   return p;
@@ -200,7 +219,7 @@ const outside = {
     let code;
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
     const room = {
-      code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, game: null, tour: null, // tour : la suite des jeux, dans le mode qui les enchaîne tous
+      code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, banned: new Set(), game: null, tour: null, // tour : la suite des jeux, dans le mode qui les enchaîne tous
       teams: 0, count: true, teamTotals: [], teamNames: [],
       pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
       opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
@@ -271,6 +290,7 @@ const asHost = {
     broadcast(room);
   },
   close: closeRoom,
+  report(room, msg, p) { reportPlayer(room, msg, p?.id ?? "ecran", true); },
   add(room, msg) {
     const p = addPlayer(room, msg, true);
     if (typeof p === "string") return p;
@@ -316,6 +336,7 @@ const asHost = {
   },
 };
 const asPlayer = {
+  report(room, msg, p) { reportPlayer(room, msg, p.id, false); },
   team(room, msg, p) { changeTeam(room, p, msg.team); },
   play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, false); },
   // Retirer sa photo et reprendre une tête dessinée.

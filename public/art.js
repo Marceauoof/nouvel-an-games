@@ -14,7 +14,11 @@ const TOP = [
   (c) => `<path d="M24 42Q24 12 50 12t26 30Q50 33 24 42z" fill="${c}"/><circle cx="50" cy="11" r="8" fill="#fff6ee"/><path d="M22 43q28-12 56 0" fill="none" stroke="#fff6ee" stroke-width="8" stroke-linecap="round"/>`,
 ];
 // La tête d'un joueur : un numéro donne un dessin, une adresse donne sa photo.
-export const avatar = (i) => typeof i === "string" ? `<img class="av" src="${i.replace(/[&<>"']/g, "")}" alt="" decoding="sync">` : `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="64" r="34" fill="${SKIN[i % 6]}"/><path d="M71 37a34 34 0 0 1-41 54A36 36 0 0 0 71 37z" fill="#3a0b1e" opacity=".12"/><g fill="#3a0b1e">${EYES[i % 3]}${MOUTH[(i + (i / 3 | 0)) % 3]}</g>${TOP[i % 4](HAT[(i + (i / 6 | 0)) % 6])}</svg>`;
+const hidden = new Set(); // photos signalées ici : on montre une tête dessinée à la place
+export const hidePhoto = (src) => { hidden.add(src); };
+const drawn = (i) => (hidden.has(i) ? i.charCodeAt(i.length - 1) % 12 : i);
+export const avatar = (who) => face(drawn(who));
+const face = (i) => typeof i === "string" ? `<img class="av" src="${i.replace(/[&<>"']/g, "")}" alt="" decoding="sync">` : `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="64" r="34" fill="${SKIN[i % 6]}"/><path d="M71 37a34 34 0 0 1-41 54A36 36 0 0 0 71 37z" fill="#3a0b1e" opacity=".12"/><g fill="#3a0b1e">${EYES[i % 3]}${MOUTH[(i + (i / 3 | 0)) % 3]}</g>${TOP[i % 4](HAT[(i + (i / 6 | 0)) % 6])}</svg>`;
 
 // Boule à facettes : chaque facette est projetée sur la sphère et éclairée depuis le haut à gauche.
 export function discoBall() {
