@@ -1,4 +1,4 @@
-// Base des jeux de Squeezie : une suite d'étapes. À chacune, on attend une réponse de certains joueurs, ou la fin d'un chrono.
+// Base des jeux de bluff et de défis : une suite d'étapes. À chacune, on attend une réponse de certains joueurs, ou la fin d'un chrono.
 import { send, sendGame, sendProgress, progress, gameView } from "./salon.js";
 import { teamRanking } from "./points.js";
 

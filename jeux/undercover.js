@@ -1,4 +1,4 @@
-// Jeu « Undercover » : tout le monde a le même mot, sauf les imposteurs. Les indices se donnent à voix haute.
+// Jeu « Le mot intrus » : tout le monde a le même mot, sauf les imposteurs. Les indices se donnent à voix haute.
 import { online, face, draw, shuffle, sendGame, sendProgress, progress, plain } from "./salon.js";
 import { award } from "./points.js";
 import { PAIRES } from "./textes.js";
@@ -36,7 +36,7 @@ function newRound(room) {
   g.round++;
   g.order = g.order.filter((id) => g.seats.get(id).alive);
   if (g.round > 1) g.order.push(g.order.shift());
-  // Mr White n'a pas de mot : il ne parle jamais en premier.
+  // Le fantôme n'a pas de mot : il ne parle jamais en premier.
   if (g.seats.get(g.order[0]).role === "white") g.order.push(g.order.shift());
   g.turn = 0;
   step(room, "clue");

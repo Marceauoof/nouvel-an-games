@@ -1,8 +1,8 @@
-// Jeu « Y'a quoi derrière la porte ? » : une personne voit seule une scène en image et la raconte, en disant la vérité ou en mentant. Les autres votent.
+// Jeu « La scène secrète » : une personne voit seule une scène en image et la raconte, en disant la vérité ou en mentant. Les autres votent.
 import { online, face, draw, shuffle } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom, ratio } from "./etapes.js";
-import { SCENES } from "./textes-squeezie.js";
+import { SCENES } from "./textes-bluff.js";
 
 const TALK_MS = 90_000, MAX_TURNS = 16;
 const guessers = (room) => online(room).filter((p) => p.id !== room.game.who.id);

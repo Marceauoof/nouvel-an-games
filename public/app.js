@@ -5,10 +5,10 @@ import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
 import { blindtest } from "./blindtest.js";
 import * as soiree from "./soiree.js";
-import * as squeezie from "./squeezie.js";
+import * as bluff from "./bluff.js";
 import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
-const SCREENS = { ...soiree, ...squeezie, blindtest, dessin, rapide, sondage, tout };
+const SCREENS = { ...soiree, ...bluff, blindtest, dessin, rapide, sondage, tout };
 const asksQuestions = (id) => ["proche", "quiz", "tissus"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
@@ -186,7 +186,7 @@ function playView() {
     ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (over ? `<button class="main" data-do="start">Rejouer</button>` : "") : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
     ${host ? "" : `<button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
   if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
-  // Hot Seat et Undercover finissent sur leur propre bilan : les points viennent dessous.
+  // Hot Seat et Le mot intrus finissent sur leur propre bilan : les points viennent dessous.
   const extra = over && game.count && soiree[game.game] ? scores(game, host ? null : myId) : "";
   return SCREENS[game.game](game, { me: host ? null : myId, lead, foot: extra + foot });
 }
@@ -411,7 +411,7 @@ const act = {
     if (performance.now() - caught < 400) return; // le clic qui suit le doigt posé
     caught = performance.now();
     play({});
-    squeezie.dodge();
+    bluff.dodge();
   },
   // Classer le groupe : la liste part quand la dernière personne est placée.
   rank(b) {

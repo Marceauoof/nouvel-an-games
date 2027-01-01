@@ -1,4 +1,4 @@
-// Écrans des jeux de Squeezie. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
+// Écrans des jeux de bluff et de défis. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
 import { esc, num, page, status, timer, teamBoard, board, nextButton, finalPage, chip, tally, faces, COLORS, options } from "./commun.js";
 
@@ -13,9 +13,9 @@ const portraits = (list) => `<div class="winners">${list.map((p) => avatar(p.ava
 const voted = (g) => (g.mine === null ? "" : note("Vote enregistré. Vous pouvez encore changer."));
 const watching = note("Vous regardez cette manche. Vous jouerez à la prochaine.");
 
-/* ---------- Qui est l'imposteur ? ---------- */
+/* ---------- Le faux métier ---------- */
 export function imposteur(g, ctx) {
-  if (g.phase === "end") return finalPage("Qui est l'imposteur ?", g, ctx);
+  if (g.phase === "end") return finalPage("Le faux métier", g, ctx);
   const step = `Manche ${g.round} sur ${g.total}`, job = `<p>Leur métier</p><h1 class="long">${esc(g.job)}</h1>`;
   const mine = !ctx.me ? "" : g.role === "liar" ? secret("Voir mon rôle", "Imposteur", `Vous ne connaissez rien à ce métier : inventez.${g.friend ? ` ${esc(g.friend)} est votre complice dans le public.` : ""}`)
     : g.role === "real" ? secret("Voir mon rôle", "Vous dites vrai", `Vous faites vraiment ce métier. Servez-vous de ces infos :<br>${g.facts.map(esc).join("<br>")}`)
@@ -24,20 +24,20 @@ export function imposteur(g, ctx) {
   if (g.phase === "role") return page(step, job, `${faces(g.cast, null, true, true)}${mine}${ready(g, ctx)}`, ctx.foot);
   if (g.phase === "talk") return page(step, job, `${timer(g)}${note("Le public pose ses questions à voix haute, les trois répondent.")}${faces(g.cast, null, true, true)}${mine}
     <ul class="ideas">${g.ideas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>${nextButton(ctx, "Passer au vote", "second")}`, ctx.foot);
-  if (g.phase === "vote") return page(step, `<h1>Qui est l'imposteur ?</h1>`, `${status(g)}${faces(g.cast, g.mine, false, !g.asked)}${g.asked ? voted(g) : ctx.me ? note("Le public vote.") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
+  if (g.phase === "vote") return page(step, `<h1>Qui ment sur son métier ?</h1>`, `${status(g)}${faces(g.cast, g.mine, false, !g.asked)}${g.asked ? voted(g) : ctx.me ? note("Le public vote.") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
   const liar = g.cast.find((c) => c.id === g.liar), list = g.votes.filter((v) => v.votes).sort((a, b) => b.votes - a.votes);
   return page(step, `<p>L'imposteur, c'était</p>${portraits([liar])}<h1>${esc(liar.name)}</h1>${g.friend ? `<p>Son complice : <b>${esc(g.friend.name)}</b></p>` : ""}`, `${gained(g)}${list.length ? tally(list) : ""}${after(g, ctx)}`, ctx.foot);
 }
 
-/* ---------- Qui aura l'objet piégé ? ---------- */
+/* ---------- L'objet farceur ---------- */
 export function piege(g, ctx) {
-  if (g.phase === "end") return finalPage("Qui aura l'objet piégé ?", g, ctx);
+  if (g.phase === "end") return finalPage("L'objet farceur", g, ctx);
   const step = `Objet ${g.round} sur ${g.total}`, icon = `<p class="thing" aria-hidden="true">${g.icon}</p>`;
   if (g.phase === "role") return page(step, `${icon}<h1>Chacun reçoit ${esc(g.thing)}</h1><p>Un seul est piégé. Cachez votre écran.</p>`,
     `${!ctx.me ? "" : !g.holding ? watching : secret("Regarder mon objet", g.trap ? "Piégé !" : "Rien à signaler", g.trap ? `Le vôtre est ${esc(g.trap)}. Pendant le test, il s'échappe : attrapez-le ${g.need} fois en gardant l'air normal.` : "Le vôtre est normal. Pendant le test, touchez-le tranquillement et regardez la tête des autres.")}${ready(g, ctx)}`, ctx.foot);
   if (g.phase === "test") return page(step, `<h1>${ctx.me ? "Testez votre objet" : "Regardez bien les visages"}</h1>`, `${timer(g)}${ctx.me && g.holding
     ? `<div class="arena"><button class="${g.trap ? "loose" : ""}" data-do="catch" aria-label="Toucher l'objet">${g.icon}</button></div>${note("Gardez l'air normal, et observez les autres.")}` : note("Quelqu'un a du mal avec son objet. Qui ?")}`, ctx.foot);
-  if (g.phase === "vote") return page(step, `<h1>Qui avait l'objet piégé ?</h1>`, `${status(g)}${faces(g.choices.filter((c) => c.id !== ctx.me), g.mine, false, !g.asked)}${g.asked ? voted(g) : ""}${g.trap ? note("C'était vous. Accusez quelqu'un d'autre !") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
+  if (g.phase === "vote") return page(step, `<h1>Qui avait l'objet farceur ?</h1>`, `${status(g)}${faces(g.choices.filter((c) => c.id !== ctx.me), g.mine, false, !g.asked)}${g.asked ? voted(g) : ""}${g.trap ? note("C'était vous. Accusez quelqu'un d'autre !") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
   return page(step, `<p>${g.icon} ${esc(g.trap[0].toUpperCase() + g.trap.slice(1))} : c'était pour</p>${portraits([g.trapped])}<h1>${esc(g.trapped.name)}</h1>`,
     `${gained(g)}${note(g.hits >= g.need ? "L'objet a été attrapé assez de fois." : `L'objet a été attrapé ${g.hits} fois sur ${g.need} : points divisés par deux.`)}${g.votes.length ? tally(g.votes) : ""}${after(g, ctx)}`, ctx.foot);
 }
@@ -49,7 +49,7 @@ export function dodge() {
 }
 setInterval(dodge, 900);
 
-/* ---------- Le pire duo va en prison ---------- */
+/* ---------- Alibi à deux ---------- */
 const GROUPS = ["Groupe A", "Groupe B"];
 const pairs = (g) => `<ul class="roles">${g.duos.map((d, i) => `<li>${avatar(d[0].avatar)}<span>${names(d)}</span><b>${g.from.length ? chip(g.from[i]) : GROUPS[i]}</b></li>`).join("")}</ul>`;
 const LIST = new Intl.ListFormat("fr");
@@ -65,7 +65,7 @@ const compare = (g, can) => g.lines.map((list, d) => `<h2>${GROUPS[d]} : ${names
 }).join("")}</ul>`).join("");
 export function alibi(state, ctx) {
   const g = { ...state, me: ctx.me };
-  if (g.phase === "end") return finalPage("Le pire duo va en prison", g, ctx);
+  if (g.phase === "end") return finalPage("Alibi à deux", g, ctx);
   const step = `Affaire ${g.round} sur ${g.total}`, title = esc(g.title), judge = g.inspectors?.length ? g.judging : ctx.lead;
   if (g.phase === "plan") {
     if (g.judging) return page(step, `<p>${title}</p><h1>Espace inspecteur</h1>`, `${timer(g)}${inspector(g)}${pairs(g)}
@@ -95,12 +95,12 @@ export function alibi(state, ctx) {
     `${gained(g)}<ul class="roles">${g.duos.map((d, i) => `<li class="${g.jail === i ? "undercover" : ""}">${avatar(d[0].avatar)}<span>${names(d)}</span><b>${g.scores[i]} / ${g.lines[i].length}</b></li>`).join("")}</ul>${after(g, ctx)}${compare(g, false)}`, ctx.foot);
 }
 
-/* ---------- Des inconnus nous jugent ---------- */
+/* ---------- Le grand classement ---------- */
 const ladder = (list) => `<ol class="ladder">${list.map((c, i) => `<li><b>${i + 1}</b>${avatar(c.avatar)}<span>${esc(c.name)}</span></li>`).join("")}</ol>`;
 const average = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 const ranked = (list) => `<ol class="ladder">${list.map((r, i) => `<li style="--w:${r.share}%"><b>${1 + list.findIndex((x) => x.sum === r.sum)}</b>${avatar(r.avatar)}<span>${esc(r.name)}<small>place moyenne : ${average(r.place)}</small></span><em>${r.share} %</em></li>`).join("")}</ol>`;
 export function juges(g, ctx) {
-  if (g.phase === "end") return page("On vous juge", `<h1>Le verdict du groupe</h1><p>En tête de chaque classement</p>`, g.recap.length ? `<ul class="answers">${g.recap.map((r) => `<li><b>Le plus ${esc(r.ask)}</b><span>${r.top.length > 3 ? "Égalité" : names(r.top)}, ${r.top[0].share} %</span></li>`).join("")}</ul>` : note("Personne n'a fait de liste."), ctx.foot);
+  if (g.phase === "end") return page("Le grand classement", `<h1>Le verdict du groupe</h1><p>En tête de chaque classement</p>`, g.recap.length ? `<ul class="answers">${g.recap.map((r) => `<li><b>Le plus ${esc(r.ask)}</b><span>${r.top.length > 3 ? "Égalité" : names(r.top)}, ${r.top[0].share} %</span></li>`).join("")}</ul>` : note("Personne n'a fait de liste."), ctx.foot);
   const step = `Classement ${g.round} sur ${g.total}`, ask = `<p>Du plus au moins</p><h1 class="long">${esc(g.ask)}</h1>`;
   if (g.phase === "rank") {
     const order = g.order ?? g.mine ?? [], left = g.choices.filter((c) => !order.includes(c.id));
@@ -111,10 +111,10 @@ export function juges(g, ctx) {
   return page(step, ask, `${g.voters ? `<h2>La moyenne des listes</h2>${ranked(g.result)}<p class="hint">100 % : en tête de toutes les listes. 0 % : toujours en dernier.</p>` : note("Personne n'a fait de liste.")}${nextButton(ctx, g.round < g.total ? "Classement suivant" : "Voir le bilan")}${soon(ctx)}`, ctx.foot);
 }
 
-/* ---------- Qui subira la pire épreuve ? ---------- */
+/* ---------- Les trois portes ---------- */
 const LEVELS = { douce: "Épreuve douce", corsee: "Épreuve corsée", pire: "La pire épreuve" };
 export function portes(g, ctx) {
-  if (g.phase === "end") return finalPage("Qui subira la pire épreuve ?", g, ctx);
+  if (g.phase === "end") return finalPage("Les trois portes", g, ctx);
   const step = `Tour ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name);
   if (g.phase === "door") return page(step, `<p>${mine ? "C'est votre tour" : "C'est au tour de"}</p><h1>${mine ? "Choisissez une porte" : name}</h1>`,
     `<div class="doors">${[0, 1, 2].map((i) => `<button data-do="word" data-i="${i}" style="--c:${COLORS[i]}" ${mine ? "" : "disabled"} aria-label="Porte ${i + 1}">${i + 1}</button>`).join("")}</div>${note(mine ? "Une épreuve douce, une corsée, et la pire." : `${name} va ouvrir une porte.`)}${mine ? "" : nextButton(ctx, "Passer son tour", "second")}`, ctx.foot);
@@ -124,14 +124,14 @@ export function portes(g, ctx) {
     <h2>Derrière les autres portes</h2><ul class="answers">${others.map((x) => `<li><b>Porte ${x.i + 1}, ${LEVELS[x.level].toLowerCase()}</b><span>${esc(x.text)}</span></li>`).join("")}</ul>`, ctx.foot);
 }
 
-/* ---------- Y'a quoi derrière la porte ? ---------- */
+/* ---------- La scène secrète ---------- */
 const TRUTH = ["Vérité", "Mensonge"];
-const picture = (g) => `<img class="scene" src="${g.image.startsWith("/") ? esc(g.image) : `/scenes/${esc(g.image)}.svg`}" width="400" height="300" alt="La scène derrière la porte">`;
+const picture = (g) => `<img class="scene" src="${g.image.startsWith("/") ? esc(g.image) : `/scenes/${esc(g.image)}.svg`}" width="400" height="300" alt="La scène secrète">`;
 const shut = `<div class="shut" aria-hidden="true">?</div>`;
 export function derriere(g, ctx) {
-  if (g.phase === "end") return finalPage("Y'a quoi derrière la porte ?", g, ctx);
+  if (g.phase === "end") return finalPage("La scène secrète", g, ctx);
   const step = `Porte ${g.round} sur ${g.total}`, mine = ctx.me === g.who.id, name = esc(g.who.name);
-  if (g.phase === "choose") return page(step, `<h1>${mine ? "Gardez cette image secrète" : `${name} regarde derrière la porte`}</h1>`,
+  if (g.phase === "choose") return page(step, `<h1>${mine ? "Gardez cette image secrète" : `${name} regarde la scène`}</h1>`,
     mine ? `${picture(g)}${note("Vous allez la raconter à voix haute. Que choisissez-vous ?")}<div class="picks"><button style="--c:${COLORS[3]}" data-do="word" data-i="0">Dire la vérité</button><button style="--c:${COLORS[2]}" data-do="word" data-i="1">Mentir</button></div>`
       : `${shut}${note(`${name} choisit de dire la vérité ou de mentir.`)}${nextButton(ctx, "Passer son tour", "link")}`, ctx.foot);
   if (g.phase === "guess") return page(step, `<h1>${mine ? (g.lied ? "Inventez une autre scène" : "Racontez ce que vous voyez") : "Vérité ou mensonge ?"}</h1>`,
@@ -141,9 +141,9 @@ export function derriere(g, ctx) {
     `${picture(g)}${gained(g)}<ul class="answers">${TRUTH.map((t, i) => `<li class="${i === g.lied ? "yes" : ""}"><b>${t}</b><span>${g.picks[i]} vote${g.picks[i] > 1 ? "s" : ""}${g.own === i ? ", dont le vôtre" : ""}</span></li>`).join("")}</ul>${after(g, ctx)}`, ctx.foot);
 }
 
-/* ---------- Les pires dilemmes ---------- */
+/* ---------- Choix impossibles ---------- */
 export function dilemmes(g, ctx) {
-  if (g.phase === "end") return finalPage("Les pires dilemmes", g, ctx);
+  if (g.phase === "end") return finalPage("Choix impossibles", g, ctx);
   const step = `Dilemme ${g.round} sur ${g.total}`;
   if (g.phase === "choose") return page(step, `<h1>Vous préférez…</h1>`, `${options(g.pair, g.mine, !ctx.me)}${note("Votre choix reste secret.")}${status(g)}${nextButton(ctx, "Continuer sans attendre", "second")}`, ctx.foot);
   if (g.phase === "guess") {
@@ -155,20 +155,20 @@ export function dilemmes(g, ctx) {
     `<ul class="split">${g.pair.map((t, i) => `<li style="--c:${COLORS[i]};--w:${Math.round((100 * share[i]) / g.voters)}%"><span>${esc(t)}</span><b>${share[i]}</b></li>`).join("")}</ul>${g.said === null ? "" : note(`Pour le premier choix, vous aviez dit ${g.said}. La réponse était ${g.first}.`)}${gained(g)}${after(g, ctx)}`, ctx.foot);
 }
 
-/* ---------- Qui nous cache quelque chose ? ---------- */
+/* ---------- À qui est ce secret ? ---------- */
 export function secrets(g, ctx) {
-  if (g.phase === "end") return finalPage("Qui nous cache quelque chose ?", g, ctx);
-  if (g.phase === "write") return page("Qui nous cache quelque chose ?", `<h1>Écrivez un secret sur vous</h1><p>Le groupe devra trouver à qui il est.</p>`,
+  if (g.phase === "end") return finalPage("À qui est ce secret ?", g, ctx);
+  if (g.phase === "write") return page("À qui est ce secret ?", `<h1>Écrivez un secret sur vous</h1><p>Le groupe devra trouver à qui il est.</p>`,
     `${!ctx.me ? "" : g.mine ? note("C'est envoyé. Gardez l'air innocent.") : `<form id="secretForm">${["J'ai déjà raté l'avion pour une raclette", "Je dors encore avec une peluche"].slice(0, g.each).map((x, i) => `<input id="s${i}" maxlength="140" autocomplete="off" aria-label="Secret ${i + 1}" placeholder="${x}">`).join("")}<button class="main">Envoyer</button></form>${note("Choisissez un secret que vous acceptez de révéler. Laissez vide pour passer.")}`}${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`, ctx.foot);
   const step = `Secret ${g.round} sur ${g.total}`, text = `<h1 class="long">« ${esc(g.text)} »</h1>`;
   if (g.phase === "vote") return page(step, `<p>Qui cache ça ?</p>${text}`, `${status(g)}${faces(g.choices, g.mine, false, !ctx.me)}${g.yours ? note("C'est votre secret. Votez pour quelqu'un d'autre, l'air de rien.") : voted(g)}${nextButton(ctx, "Révéler", "second")}`, ctx.foot);
   return page(step, `<p>« ${esc(g.text)} »</p>${portraits([g.owner])}<h1>C'était ${esc(g.owner.name)}</h1>`, `${gained(g)}${g.votes.length ? tally(g.votes) : ""}${after(g, ctx)}`, ctx.foot);
 }
 
-/* ---------- Qui est le meurtrier ? ---------- */
+/* ---------- Meurtre à la maison ---------- */
 const ROLE = { killer: "Meurtrier", detective: "Détective", innocent: "Innocent" };
 export function meurtrier(g, ctx) {
-  const title = "Qui est le meurtrier ?";
+  const title = "Meurtre à la maison";
   if (g.phase === "end") return page(title, `<h1>${g.winner === "killers" ? "Les meurtriers gagnent !" : "Les innocents gagnent !"}</h1>`,
     `<ul class="roles">${g.seats.map((s) => `<li class="${s.role === "killer" ? "undercover" : s.role === "detective" ? "white" : ""}">${avatar(s.avatar)}<span>${esc(s.name)}</span><b>${ROLE[s.role]}, ${s.alive ? "en vie" : "hors jeu"}</b></li>`).join("")}</ul>${g.count ? `<h2>Points de la partie</h2>${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}` : ""}`, ctx.foot);
   const many = g.killers > 1, me = g.me;

@@ -1,8 +1,8 @@
-// Jeu « Les pires dilemmes » : chacun choisit en secret, puis devine combien de personnes ont fait le premier choix.
+// Jeu « Choix impossibles » : chacun choisit en secret, puis devine combien de personnes ont fait le premier choix.
 import { online, draw } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter } from "./etapes.js";
-import { DILEMMES } from "./textes-squeezie.js";
+import { DILEMMES } from "./textes-bluff.js";
 
 function newRound(room) {
   const g = room.game;

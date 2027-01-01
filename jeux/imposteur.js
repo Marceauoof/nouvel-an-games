@@ -1,8 +1,8 @@
-// Jeu « Qui est l'imposteur ? » : trois personnes disent faire le même métier, l'une d'elles ment. Dans le public, quelqu'un est son complice.
+// Jeu « Le faux métier » : trois personnes disent faire le même métier, l'une d'elles ment. Dans le public, quelqu'un est son complice.
 import { online, face, draw, pick, shuffle } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom, ratio } from "./etapes.js";
-import { METIERS, QUESTIONS_METIER } from "./textes-squeezie.js";
+import { METIERS, QUESTIONS_METIER } from "./textes-bluff.js";
 
 const TALK_MS = 150_000;
 const crew = (room) => online(room).filter((p) => room.game.cast.some((c) => c.id === p.id));

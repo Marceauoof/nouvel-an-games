@@ -1,8 +1,8 @@
-// Jeu « Qui subira la pire épreuve ? » : trois portes, trois épreuves. Chacun son tour en ouvre une sans savoir ce qu'elle cache.
+// Jeu « Les trois portes » : trois portes, trois épreuves. Chacun son tour en ouvre une sans savoir ce qu'elle cache.
 import { online, face, draw, shuffle } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom } from "./etapes.js";
-import { EPREUVES } from "./textes-squeezie.js";
+import { EPREUVES } from "./textes-bluff.js";
 
 const WORTH = { douce: 500, corsee: 1000, pire: 1500 };
 
