@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Nouvel An Games",
+  "short_name": "Nouvel An Games",
+  "description": "Des jeux de soirée à rejoindre avec un code depuis son téléphone.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ee3f2f",
+  "theme_color": "#ee3f2f",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

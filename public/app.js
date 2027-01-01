@@ -1,4 +1,5 @@
-import { avatar, discoBall, spots } from "./art.js";
+import { avatar, discoBall, spots, hidePhoto } from "./art.js";
+import { openReport, closeReport } from "./signaler.js";
 import { stage, pad } from "./game.js";
 import { setTeamNames, squads, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
@@ -28,6 +29,9 @@ let state = null, game = null, qr = "", myId = null, code = "", endText = "", fr
 let chosen = "hotseat"; // le jeu choisi à l'accueil
 let draft = store.get(device, "me") ?? { name: "", avatar: Math.floor(Math.random() * AVATARS) };
 let photo = store.get(device, "photo"); // la photo réduite, gardée sur ce téléphone pour les prochaines parties
+// Tiré au hasard : empêche seulement une personne exclue de revenir dans le même salon.
+let deviceId = store.get(device, "id");
+if (!deviceId) { deviceId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); store.set(device, "id", deviceId); }
 const myFace = () => avatar(photo ?? draft.avatar);
 
 /* ---------- Connexion ---------- */
@@ -51,7 +55,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ws
 
 function takeSeat(s) { seat = s; store.set(tab, "seat", s); store.set(device, "last", s); }
 function dropSeat() { seat = null; store.set(tab, "seat", null); store.set(device, "last", null); }
-function finish(text) { dropSeat(); endText = text; screen = "end"; render(); }
+function finish(text) { closeReport(); dropSeat(); endText = text; screen = "end"; render(); }
 
 const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
@@ -82,7 +86,7 @@ const on = {
     fromLink = false; code = m.code;
     if (screen !== "name") { screen = "name"; render(); }
     // Un joueur dont on connaît déjà le prénom entre sans rien saisir de plus.
-    if (known && draft.name) send({ t: "join", code, ...draft });
+    if (known && draft.name) send({ t: "join", code, device: deviceId, ...draft });
   },
   error(m) {
     if (fromLink) { fromLink = false; act.home(); }
@@ -184,7 +188,7 @@ function playView() {
   if (host && asksQuestions(game.game)) return stage(game, state, onward);
   const foot = `<p id="hostOff" role="status" hidden>${state.screen ? "L'écran commun est déconnecté, il peut revenir à tout moment." : "L'hôte est déconnecté. Quelqu'un d'autre prendra la main au bout d'une minute."}</p><div class="foot">
     ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (over ? `<button class="main" data-do="start">Rejouer</button>` : "") : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
-    ${host ? "" : `<button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
+    ${host ? "" : `<button class="link" data-do="report">Signaler un joueur</button><button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
   if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
   // Hot Seat et Le mot intrus finissent sur leur propre bilan : les points viennent dessous.
   const extra = over && game.count && soiree[game.game] ? scores(game, host ? null : myId) : "";
@@ -207,6 +211,7 @@ const views = {
       </form>
       ${last ? `<button class="link" data-do="back">Revenir dans le salon ${esc(last.code)}</button>` : ""}
       <button class="link" data-do="tv">Afficher la partie sur une télé ou un ordinateur</button>
+      <p class="legal-note">En jouant, vous acceptez les <a href="/conditions" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
     </div>`;
   },
   code: () => `${spots()}
@@ -229,6 +234,7 @@ const views = {
         `<label><input type="radio" name="avatar" value="${i}" ${!photo && i === draft.avatar ? "checked" : ""}><span>${avatar(i)}</span><i>Avatar ${i + 1}</i></label>`).join("")}</div></fieldset>
       <button class="main">Entrer dans le salon</button>
       <button type="button" class="link" data-do="home">Changer de code</button>
+      <p class="legal-note">En jouant, vous acceptez les <a href="/conditions" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
     </form>`,
   host: () => `
     <section class="invite">
@@ -246,6 +252,7 @@ const views = {
       <p class="empty" id="empty">Scannez le QR code ou tapez le code pour apparaître ici.</p>
       <ul id="people"></ul>
       <div class="evening" id="evening"></div>
+      <button class="link" data-do="report">Signaler un joueur</button>
     </section>`,
   player: () => `
     <section class="wait">
@@ -258,7 +265,7 @@ const views = {
       <button class="main" data-do="share">Inviter quelqu'un</button>
       <p class="warn" id="localWarn" hidden>Ce lien marche seulement pour les téléphones connectés au même Wi-Fi.</p>
     </section>
-    <section class="others"><div class="setup" id="squads"></div><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="evening" id="evening"></div><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="leave">Quitter le salon</button></section>`,
+    <section class="others"><div class="setup" id="squads"></div><div class="setup" id="setup"></div><h2 id="count"></h2><ul id="people"></ul><div class="evening" id="evening"></div><div class="foot" id="chiefTools" hidden><button class="link" data-do="lock" id="lock"></button><button class="link" data-do="close">Fermer le salon</button></div><button class="link" data-do="report">Signaler un joueur</button><button class="link" data-do="leave">Quitter le salon</button></section>`,
   end: () => `${spots()}<div class="card"><h1>${esc(endText)}</h1><button class="main" data-do="reload">Retour à l'accueil</button></div>`,
 };
 
@@ -368,6 +375,15 @@ const act = {
   copy,
   lock() { send({ t: "lock", on: !state.locked }); },
   kick(b) { send({ t: "kick", id: b.dataset.id }); },
+  report() {
+    const others = state.players.filter((p) => p.id !== myId || screen === "host");
+    openReport(others, leads(), (r) => {
+      const src = state?.players.find((p) => p.id === r.id)?.avatar;
+      if (r.motif === "photo" && typeof src === "string") { hidePhoto(src); render(); }
+      send({ t: "report", ...r });
+      toast(r.ban ? "Joueur signalé et exclu du salon." : "Merci, c'est signalé.");
+    });
+  },
   close: (b) => sure(b, () => send({ t: "close" })),
   leave: (b) => sure(b, () => { send({ t: "leave" }); dropSeat(); state = null; act.home(); }),
   option(b) {
@@ -452,8 +468,8 @@ app.addEventListener("toggle", (e) => { if (e.target.open && game?.game === "bli
 app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (b) act[b.dataset.do](b); });
 const forms = {
   codeForm() { send({ t: "check", code: $("#code").value }); },
-  nameForm() { keepName(); send({ t: "join", code, ...draft }); },
-  homeForm() { keepName(); send({ t: "create", game: chosen, ...draft }); },
+  nameForm() { keepName(); send({ t: "join", code, device: deviceId, ...draft }); },
+  homeForm() { keepName(); send({ t: "create", game: chosen, device: deviceId, ...draft }); },
   addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
@@ -497,3 +513,4 @@ connect();
 setInterval(() => { if (game) tick(game); }, 250);
 // Un petit message par minute : certains hébergeurs gratuits endorment un site sans trafic, ce qui effacerait les salons.
 setInterval(() => { if (seat && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 60_000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); // sans lui, le site marche pareil

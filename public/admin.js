@@ -57,13 +57,15 @@ const saving = () => ({
   retard: `<div class="state"><p><b>Vos derniers ajouts ne sont pas encore gardés.</b> GitHub ne répond pas, ou le jeton n'est plus valable. Ils marchent dans les jeux jusqu'au prochain redémarrage.</p><button class="main" data-do="save">Réessayer</button></div>`,
 })[data.garde];
 
+const MOTIFS = { photo: "Sa photo", prenom: "Son prénom", texte: "Un texte ou un dessin", comportement: "Son comportement" };
 function home() {
   const row = (id) => {
     const lists = listsOf(id), n = lists.reduce((s, l) => s + l.items.length, 0), mine = lists.reduce((s, l) => s + l.items.filter((x) => x.added).length, 0);
     return `<li><a href="#${id}">${games[id].icon}<span><b>${esc(games[id].name)}</b>${mine ? `<br><small>dont ${plural(mine, "ajout")}</small>` : ""}</span><em>${lists.length ? num(n) : ""}</em></a></li>`;
   };
   return `<div class="bar"><h1>Espace admin</h1><div class="row"><a class="link" href="/">Voir le site</a><button class="link" data-do="logout">Se déconnecter</button></div></div>
-    ${saving()}<ul class="gamelist">${Object.keys(games).map(row).join("")}</ul>`;
+    ${saving()}<ul class="gamelist">${Object.keys(games).map(row).join("")}</ul>
+    <section class="block"><header><h2>Signalements (${num(data.signalements.length)})</h2></header>${data.signalements.length ? `<ul class="entries">${data.signalements.map((s) => `<li><div class="txt"><b>${esc(s.nom)}</b><small>${MOTIFS[s.motif]}</small><small>Salon ${esc(s.salon)}, ${new Date(s.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</small></div></li>`).join("")}</ul>` : `<p>Aucun signalement depuis le dernier redémarrage du site.</p>`}</section>`;
 }
 const entry = (x) => `<li class="${x.added ? "mine" : ""}">${(x.images ?? []).map((src) => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}<div class="txt"><b>${esc(x.text)}</b>${[x.tag, ...(x.more ?? [])].filter(Boolean).map((t) => `<small>${esc(t)}</small>`).join("")}</div>
   ${x.added ? `<button class="second" data-do="remove" data-id="${x.added}" aria-label="Retirer : ${esc(x.text)}">Retirer</button>` : ""}</li>`;

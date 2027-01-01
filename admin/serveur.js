@@ -2,6 +2,7 @@
 // Le mot de passe est la variable d'environnement MOT_DE_PASSE_ADMIN. Sans elle, l'espace reste fermé.
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { contents, prepare, checkClip, insert, remove, isLive, Refus, SANS_CONTENU } from "./listes.js";
+import { all as signalements } from "./signalements.js";
 import * as stockage from "./stockage.js";
 
 const MIN_LENGTH = 10, SESSION_MS = 30 * 24 * 3600_000, MAX_BODY = 2_000_000, MAX_IMAGE = 500_000, MAX_IMAGES = 120, MAX_AJOUTS = 3000;
@@ -69,7 +70,7 @@ if (stockage.possible) queue(async () => { try { await load(); } catch (e) { con
 
 const state = () => ({
   garde: !stockage.possible ? "non" : !loaded || late ? "retard" : "oui",
-  listes: contents(ajouts), sans: SANS_CONTENU,
+  listes: contents(ajouts), sans: SANS_CONTENU, signalements: signalements(),
 });
 const isJpeg = (b) => b.length > 100 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 async function add(res, { liste, valeurs, photos }) {

@@ -312,3 +312,17 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .file{padding:0}.file .now{outline:3px solid var(--deep)}.file span{margin-top:4px}
 .buzz.red{background:var(--red);color:var(--paper);min-height:38vh}.buzz.red:disabled{opacity:.45}
 .judge button{min-height:72px;font-size:20px;color:var(--deep)}.judge .yes{background:#2fd07f}.judge .no{background:#ffb3c7}
+/* Signalement, conditions et confidentialité */
+.report{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;border:0;border-radius:24px;background:var(--paper);color:var(--deep);overflow:auto}
+.report::backdrop{background:rgb(58 11 30/.6)}
+.report form{display:grid;gap:12px}
+.report fieldset{display:grid;gap:6px}
+.report label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;border:3px solid #e9d3c8;border-radius:14px;background:#fff;cursor:pointer;overflow-wrap:anywhere}
+.report label:has(:checked){border-color:var(--deep);background:#ffe3d3}
+.report input{flex:none;width:20px;height:20px;accent-color:var(--deep)}
+.report p,.legal-note{font-size:15px}
+.legal-note{text-align:center}
+.legal{padding:24px 16px}
+.legal article{max-width:680px;margin:auto;padding:clamp(22px,4vw,40px);border-radius:28px;background:var(--paper);display:grid;gap:14px}
+.legal ul{padding-left:22px;display:grid;gap:8px}
+.legal a,.legal-note a{color:inherit}
