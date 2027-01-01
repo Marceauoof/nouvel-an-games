@@ -76,12 +76,6 @@ export const GAMES = {
     rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? Ils sont tous montrés dans les mêmes rouges, alors regardez bien le motif. 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],
   },
-  imposteur: {
-    name: "Le faux métier", tag: "Un métier, un menteur", min: 4, bluff: true,
-    icon: icon('<path d="M6 10q18 8 36 0 2 26-18 34Q4 36 6 10z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M12 21q5-5 9 0-5 4-9 0zM27 21q5-5 9 0-5 4-9 0z" fill="#3a0b1e"/><path d="M15 32q9 6 18-2" fill="none" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'),
-    rules: "Trois personnes disent faire le même métier, mais l'une d'elles ment. Le public les interroge à voix haute, puis vote. À six joueurs ou plus, l'imposteur a un complice dans le public. 1 000 points pour qui le démasque, jusqu'à 2 000 pour l'imposteur.",
-    options: [["rounds", "Manches", [[3, "3"], [5, "5"]]]],
-  },
   piege: {
     name: "L'objet farceur", tag: "Gardez l'air normal", min: 3, bluff: true,
     icon: icon('<rect x="7" y="20" width="34" height="23" rx="3" fill="#ffb3c7" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v30M24 13q-12-1-9-8 6-3 9 8 3-11 9-8 3 7-9 8z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
@@ -123,12 +117,6 @@ export const GAMES = {
     icon: icon('<path d="M14 22v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#3a0b1e" stroke-width="5"/><rect x="7" y="21" width="34" height="23" rx="5" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.500" fill="#3a0b1e"/><path d="M24 31v7" stroke="#3a0b1e" stroke-width="3"/>'),
     rules: "Chacun écrit un secret sur soi. Ils s'affichent un par un, et le groupe vote pour trouver à qui ils sont. 1 000 points si vous trouvez, jusqu'à 1 500 si personne ne vous démasque.",
     options: [["each", "Secrets par personne", [[1, "1"], [2, "2"]]]],
-  },
-  meurtrier: {
-    name: "Meurtre à la maison", tag: "Une partie en vrai", min: 4, bluff: true,
-    icon: icon('<circle cx="20" cy="20" r="14" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M31 31l12 12" stroke="#3a0b1e" stroke-width="6" stroke-linecap="round"/><path d="M20 11q7 9 7 13a7 7 0 0 1-14 0q0-4 7-13z" fill="#ee3f2f"/>'),
-    rules: "Une partie en vrai, dans toute la maison. Un meurtrier (deux à partir de 7 joueurs, trois à partir de 14) élimine les autres en leur touchant l'épaule. Le détective a la seule arme, sur son téléphone. Les innocents gagnent s'ils tiennent jusqu'au bout.",
-    options: [["minutes", "Durée", [[5, "5 min"], [10, "10 min"], [15, "15 min"]]]],
   },
 };
 

@@ -1,51 +1,5 @@
 // Les textes des jeux de bluff et de défis, écrits pour ce site. Pour en ajouter, copier une ligne et la modifier.
 
-// Le faux métier : les deux vrais professionnels reçoivent les trois infos, l'imposteur seulement le métier.
-export const METIERS = [
-  { metier: "élever des abeilles", infos: ["On enfume un peu la ruche pour calmer les abeilles avant de l'ouvrir.", "Dans une colonie, une seule reine pond les œufs.", "Le miel se sort des cadres dans une machine qui tourne : l'extracteur."] },
-  { metier: "conduire un métro", infos: ["La prise de service peut se faire avant 5 h du matin.", "Un système vérifie sans cesse que la personne qui conduit est bien consciente.", "En été comme en hiver, on passe la journée presque sans voir le jour."] },
-  { metier: "tenir une boulangerie", infos: ["Le travail commence en pleine nuit.", "La pâte doit lever : c'est la pousse.", "Les coups de lame sur le dessus du pain s'appellent la grigne."] },
-  { metier: "piloter un avion de ligne", infos: ["Les deux pilotes évitent de manger le même plat, en cas d'intoxication.", "Avant chaque vol, on lit une liste de vérifications à voix haute.", "Les échanges avec la tour se font souvent en anglais."] },
-  { metier: "dresser des chiens", infos: ["On récompense tout de suite, sinon le chien ne fait pas le lien.", "Des séances courtes marchent mieux que de longues séances.", "Le plus dur est souvent d'éduquer les maîtres."] },
-  { metier: "tatouer", infos: ["Les côtes et les pieds font partie des zones les plus douloureuses.", "Les aiguilles servent une seule fois.", "Le dessin est d'abord reporté sur la peau avec un calque, le stencil."] },
-  { metier: "doubler des films", infos: ["Le texte défile sous l'image sur une bande : la bande rythmo.", "On joue debout, face à un micro et un écran.", "On enregistre souvent sans les autres comédiens."] },
-  { metier: "entretenir un phare", infos: ["L'optique qui concentre la lumière est une lentille de Fresnel.", "Presque tous les phares sont aujourd'hui automatisés.", "Chaque phare a son propre rythme d'éclats, pour être reconnu."] },
-  { metier: "faire des feux d'artifice", infos: ["Les couleurs viennent de sels de métaux : le cuivre donne le bleu.", "Le bleu est réputé la couleur la plus difficile à réussir.", "Les bombes sont lancées depuis des tubes appelés mortiers."] },
-  { metier: "accorder des pianos", infos: ["Un piano compte 88 touches, mais plus de 200 cordes.", "On commence par le la, à l'aide d'un diapason.", "L'humidité et le chauffage désaccordent l'instrument."] },
-  { metier: "arbitrer des matchs de foot", infos: ["On court une dizaine de kilomètres par match.", "Les arbitres se parlent par oreillette.", "Il faut passer des tests physiques pour garder son niveau."] },
-  { metier: "travailler dans un zoo", infos: ["La plus grande partie de la journée passe à nettoyer et à nourrir.", "On entraîne les animaux à présenter une patte pour les soins.", "On cache la nourriture pour les occuper."] },
-  { metier: "faire du fromage", infos: ["La présure fait cailler le lait.", "On retourne et on brosse les meules pendant l'affinage.", "Le liquide qui reste s'appelle le petit-lait."] },
-  { metier: "écrire des discours", infos: ["On lit toujours le texte à voix haute avant de le rendre.", "Il faut imiter la façon de parler de quelqu'un d'autre.", "Son nom n'apparaît presque jamais."] },
-  { metier: "souffler le verre", infos: ["Le four dépasse 1 000 degrés.", "La longue tige creuse dans laquelle on souffle s'appelle la canne.", "La pièce doit refroidir lentement, sinon elle casse."] },
-  { metier: "être cascadeur ou cascadeuse", infos: ["Pour une chute de haut, on atterrit sur un énorme coussin d'air ou des cartons.", "Pour prendre feu, on se couvre d'un gel protecteur.", "Une bagarre se répète comme une danse."] },
-  { metier: "créer des parfums", infos: ["On parle de notes de tête, de cœur et de fond.", "Le meuble où l'on range les flacons s'appelle un orgue.", "On sent sur des bandes de papier : les mouillettes."] },
-  { metier: "garder des moutons en montagne", infos: ["La montée en altitude pour l'été s'appelle l'estive ou l'alpage.", "Le patou protège le troupeau, le border collie le dirige.", "On passe plusieurs mois presque sans voir personne."] },
-  { metier: "faire de la plongée professionnelle", infos: ["On remonte par paliers pour éviter les accidents de décompression.", "Souder sous l'eau fait partie des travaux possibles.", "Dans l'eau trouble, on travaille souvent au toucher."] },
-  { metier: "conduire un camion sur de longues distances", infos: ["Un appareil enregistre les temps de conduite et de repos : le chronotachygraphe.", "Après 4 h 30 de conduite, une pause de 45 minutes est obligatoire en Europe.", "On dort souvent dans la cabine, sur une couchette."] },
-  { metier: "embaumer les défunts", infos: ["Le métier s'appelle thanatopracteur.", "Le maquillage fait partie du travail.", "On travaille souvent à partir d'une photo fournie par la famille."] },
-  { metier: "sculpter la glace", infos: ["On travaille à la tronçonneuse, puis au ciseau.", "La glace la plus transparente gèle lentement, dans un seul sens.", "Une pièce de quelques heures de travail fond en une soirée."] },
-  { metier: "faire le ménage dans un hôtel", infos: ["Le temps par chambre est compté.", "On se fait surtout mal au dos en faisant les lits.", "Les objets oubliés sont notés dans un registre."] },
-  { metier: "élever des escargots", infos: ["L'élevage s'appelle l'héliciculture.", "Avant la vente, on fait jeûner les escargots.", "Ils sortent surtout la nuit et quand il fait humide."] },
-  { metier: "créer des jeux vidéo", infos: ["La période de travail intense avant une sortie s'appelle le « crunch ».", "Des testeurs refont le même niveau des dizaines de fois pour trouver les bugs.", "On commence par un prototype très laid, avec de simples cubes."] },
-  { metier: "faire des croquis au tribunal", infos: ["En France, filmer un procès est en principe interdit : d'où les dessins.", "Il faut finir le dessin en quelques minutes.", "On travaille assis, sur ses genoux, sans gêner personne."] },
-  { metier: "travailler dans une station polaire", infos: ["En plein hiver, le soleil ne se lève plus pendant des semaines.", "Pendant l'hivernage, presque aucun ravitaillement n'est possible.", "L'air très sec abîme la peau et les lèvres."] },
-  { metier: "tailler des diamants", infos: ["Seul un diamant peut en tailler un autre.", "La forme la plus connue, le brillant, compte 57 ou 58 facettes.", "On perd souvent la moitié de la pierre en la taillant."] },
-  { metier: "animer un mariage comme DJ", infos: ["On arrive des heures avant pour installer le son.", "La liste des chansons interdites compte autant que celle des chansons demandées.", "Le plus dur est de faire danser toutes les générations en même temps."] },
-  { metier: "chercher des truffes", infos: ["Aujourd'hui, on cherche surtout avec un chien, plus rarement avec un cochon.", "Les truffes poussent près des racines, souvent de chênes.", "La truffe noire se récolte surtout en hiver."] },
-  { metier: "sauver des gens en montagne", infos: ["L'hélicoptère se pose parfois sur un seul patin.", "Après une avalanche, les quinze premières minutes sont décisives.", "Les chiens d'avalanche s'entraînent en cherchant des personnes volontaires enterrées dans la neige."] },
-  { metier: "fabriquer des bonbons", infos: ["On cuit le sucre à une température précise, au degré près.", "Le sucre d'orge s'étire à la main tant qu'il est chaud.", "L'humidité est l'ennemie : elle rend tout collant."] },
-];
-export const QUESTIONS_METIER = [
-  "C'est quoi, votre pire journée de travail ?", "À quelle heure sonne votre réveil ?", "Quel outil ne vous quitte jamais ?", "Que répondent les gens quand vous annoncez votre métier ?",
-  "Quelle erreur font tous les débutants ?", "Dites un mot que seuls vos collègues comprennent.", "Combien gagne-t-on au début ?", "Quelle partie du corps souffre le plus ?",
-  "Comment avez-vous appris ?", "Quel client vous a marqué ?", "Montrez-nous le geste que vous faites le plus.", "Quel cliché sur votre métier vous énerve ?",
-  "Quel est le moment le plus dangereux ?", "Que portez-vous pour travailler ?", "Quelle est la meilleure saison ?", "Pourquoi voudriez-vous arrêter ?",
-  "Quelle odeur associez-vous à votre travail ?", "Racontez votre premier jour.", "Quelle est la chose la plus chère que vous ayez cassée ?", "Avec qui travaillez-vous tous les jours ?",
-  "Quel film montre bien votre métier ?", "Que faites-vous en premier en arrivant ?", "Quelle question vous pose-t-on tout le temps ?", "Que ne faut-il surtout jamais faire dans ce métier ?",
-  "Avez-vous déjà eu très peur au travail ?", "Votre famille a-t-elle compris votre choix ?", "Quel est le bruit le plus fréquent autour de vous ?", "Combien de temps dure la formation ?",
-  "Quel conseil donneriez-vous à quelqu'un qui commence demain ?", "Quelle est votre plus grande fierté ?",
-];
-
 // L'objet farceur : l'emoji, son nom et le piège.
 export const OBJETS = [
   { icone: "🍩", nom: "un beignet", piege: "fourré à la moutarde" }, { icone: "🍫", nom: "un chocolat", piege: "au piment" }, { icone: "🥤", nom: "un soda", piege: "à l'eau de mer" },
