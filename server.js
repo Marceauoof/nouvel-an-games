@@ -18,6 +18,7 @@ import * as dessin from "./jeux/dessin.js";
 import * as rapide from "./jeux/rapide.js";
 import * as sondage from "./jeux/sondage.js";
 import * as tissus from "./jeux/tissus.js";
+import * as acteurs from "./jeux/acteurs.js";
 import * as imposteur from "./jeux/imposteur.js";
 import * as piege from "./jeux/piege.js";
 import * as alibi from "./jeux/alibi.js";
@@ -28,13 +29,14 @@ import * as dilemmes from "./jeux/dilemmes.js";
 import * as secrets from "./jeux/secrets.js";
 import * as meurtrier from "./jeux/meurtrier.js";
 import * as tout from "./jeux/tout.js";
-import { BLIND_TEST } from "./public/reglages.js";
+import { BLIND_TEST, ACTEURS } from "./public/reglages.js";
 import { report, MOTIFS } from "./admin/signalements.js";
 import { admin } from "./admin/serveur.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
-const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, sondage, tissus, imposteur, piege, alibi, juges, portes, derriere, dilemmes, secrets, meurtrier, tout };
+const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, sondage, tissus, acteurs, imposteur, piege, alibi, juges, portes, derriere, dilemmes, secrets, meurtrier, tout };
 if (!BLIND_TEST) delete GAMES.blindtest;
+if (!ACTEURS) delete GAMES.acteurs;
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;

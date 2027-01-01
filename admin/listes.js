@@ -7,8 +7,10 @@ import { QUIZ_2026 } from "../jeux/quiz-2026.js";
 import { FRANCE, MONDE } from "../jeux/chansons.js";
 import { FILMS, SERIES, JEUX, ANIMES, DESSINS } from "../jeux/oeuvres.js";
 import { TISSUS } from "../jeux/photos-tissus.js";
+import { ACTEURS } from "../jeux/photos-acteurs.js";
+import { full } from "../jeux/acteurs.js";
 import { NOMS, ADJECTIFS } from "../jeux/noms.js";
-import { BLIND_TEST } from "../public/reglages.js";
+import { BLIND_TEST, ACTEURS as ACTEURS_OUVERT } from "../public/reglages.js";
 import { findClip } from "../jeux/extraits.js";
 
 const { pays } = JSON.parse(readFileSync(new URL("../jeux/pays.json", import.meta.url), "utf8"));
@@ -45,6 +47,12 @@ const caseOf = (nom) => RENAMED[nom] ?? nom;
 const LEVELS = { douce: "Douce", corsee: "Corsée", pire: "La pire" };
 const holes = (s) => s.split("___").length - 1;
 
+// Où se trouve le gros plan dans une photo carrée : [gauche, haut, côté], en fractions.
+const ZONES = {
+  centre: ["Le centre", [0.38, 0.38, 0.24]], haut: ["Le haut, au milieu", [0.38, 0.2, 0.24]], bas: ["Le bas, au milieu", [0.38, 0.56, 0.24]],
+  gauche: ["La gauche", [0.22, 0.34, 0.24]], droite: ["La droite", [0.54, 0.34, 0.24]],
+};
+
 /* ---------- Les listes, jeu par jeu ---------- */
 // to : la liste du jeu qui reçoit l'ajout. all : ce qu'il faut montrer, si ce n'est pas simplement cette liste.
 export const LISTES = [
@@ -63,6 +71,10 @@ export const LISTES = [
   work("animes", "Animés", "Animé à deviner", ANIMES), work("dessins", "Dessins animés", "Dessin animé à deviner", DESSINS),
   { id: "tissus", game: "tissus", title: "Photos", fields: [choice("quoi", "C'est…", [[0, "Un pot de confiture"], [1, "Une ghutra"]]), image("1", "Gros plan du tissu", { reds: true, help: "Seulement du tissu, jamais de visage. Il passe tout seul dans les mêmes rouges que les autres." }), image("2", "Photo entière", { optional: true, from: "1", help: "Montrée avec la réponse, en vraies couleurs. Sans elle, on montre le gros plan." })],
     to: () => TISSUS, make: (v, id) => [id, v.quoi, ""], show: ([id, ok]) => ({ text: ok ? "Ghutra" : "Pot de confiture", images: [1, 2].map((n) => (typeof id === "string" ? `/ajouts/${id}-${n}.jpg` : `/tissus/${id}-${n}.jpg`)) }) },
+  { id: "acteurs", game: "acteurs", title: "Acteurs et actrices", fields: [text("nom", "Nom", 40), choice("groupe", "Mélanger avec", [[0, "Les acteurs"], [1, "Les actrices"]]), image("1", "Photo", { square: true, help: "Une photo tout public, d'un adulte, que vous avez le droit d'utiliser. Elle est recadrée en carré, au centre." }),
+    choice("zone", "Gros plan sur", Object.entries(ZONES).map(([k, [label]]) => [k, label])), text("credit", "Auteur de la photo", 60, { optional: true })],
+    to: () => ACTEURS, make: (v, id) => [id, v.nom, v.groupe, ZONES[v.zone][1], v.credit ? [v.credit, "photo ajoutée", `/ajouts/${id}-1.jpg`] : null],
+    show: ([id, nom, , , credit]) => ({ text: nom, more: credit ? [`Photo : ${credit[0]}, ${credit[1]}`] : [], images: [full(id)] }) },
   { id: "dessin", game: "dessin", title: "Mots à dessiner", ...one("Mot à dessiner", 30, { help: "Sans article, bien orthographié : les joueurs doivent l'écrire sans faute." }), to: () => MOTS, make: (v) => (/\p{L}/u.test(v.t) ? v.t : stop("Il faut au moins une lettre.")) },
   { id: "rapide", game: "rapide", title: "Gages", ...one("Gage", 140), to: () => GAGES },
   { id: "sondage", game: "sondage", title: "Questions", fields: [text("q", "Question", 120), several("r", "Réponses", 2, 4, 40)], to: () => SONDAGES, make: (v) => [v.q, distinct(v.r)], show: ([q, r]) => ({ text: q, more: [r.join(" / ")] }) },
@@ -158,7 +170,7 @@ export function remove(id) {
 /* ---------- Tout montrer ---------- */
 const added = (list, x) => { for (const [id, a] of live) if (a.item === x && typeof x === "object") return id; };
 export function contents(ajouts) {
-  return LISTES.filter((l) => BLIND_TEST || l.game !== "blindtest").map((l) => {
+  return LISTES.filter((l) => (BLIND_TEST || l.game !== "blindtest") && (ACTEURS_OUVERT || l.game !== "acteurs")).map((l) => {
     const rows = l.all ? l.all() : l.to().map((x) => [x]);
     // Une chaîne n'a pas d'identité : on retrouve les ajouts de texte par leur contenu.
     const texts = new Map(ajouts.filter((a) => a.liste === l.id && typeof live.get(a.id)?.item === "string").map((a) => [`${live.get(a.id).item}|${l.all ? tagOf(l, a) : ""}`, a.id]));

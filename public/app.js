@@ -1,6 +1,6 @@
 import { avatar, discoBall, spots, hidePhoto } from "./art.js";
 import { openReport, closeReport } from "./signaler.js";
-import { stage, pad } from "./game.js";
+import { stage, pad, mountZoom } from "./game.js";
 import { setTeamNames, squads, tick, waitingText, scores, evening } from "./commun.js";
 import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
@@ -10,7 +10,7 @@ import * as bluff from "./bluff.js";
 import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
 
 const SCREENS = { ...soiree, ...bluff, blindtest, dessin, rapide, sondage, tout };
-const asksQuestions = (id) => ["proche", "quiz", "tissus"].includes(id); // ces jeux ont leur propre écran de télé
+const asksQuestions = (id) => ["proche", "quiz", "tissus", "acteurs"].includes(id); // ces jeux ont leur propre écran de télé
 
 const AVATARS = 12;
 const app = document.getElementById("app"), net = document.getElementById("net"), toastBox = document.getElementById("toast");
@@ -174,7 +174,7 @@ function render() {
   for (const [id, value] of typed) { const el = document.getElementById(id); if (el) el.value = value; }
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
   if (open && $(".secret")) $(".secret").open = true;
-  if (playing) { tick(game); mountInk(game, screen === "host" ? null : myId, play); scrollTo(0, top); }
+  if (playing) { tick(game); mountZoom(game); mountInk(game, screen === "host" ? null : myId, play); scrollTo(0, top); }
   listen(playing ? game : null, leads());
   if (state && (screen === "host" || screen === "player")) patch();
   $("[data-focus]")?.focus({ preventScroll: true });
