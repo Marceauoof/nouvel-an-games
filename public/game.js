@@ -1,4 +1,4 @@
-// Écrans des jeux de questions (« Kilopif », « Quiz de l'année » et « Carokoi ») : la scène pour l'écran commun, la manette pour les joueurs.
+// Écrans des jeux de questions (« Kilopif », « Quiz de l'année », « Carokoi » et « Devine l'acteur ») : la scène pour l'écran commun, la manette pour les joueurs.
 
 import { esc, num, points, board, teamBoard, timer, winners } from "./commun.js";
 
@@ -6,8 +6,24 @@ const place = (n) => (n === 1 ? "1er" : `${n}e`);
 const COLORS = ["#ffd23f", "#8fd3ff", "#ffb3c7", "#7fe0c3"];
 const ASK = { capitales: "Quelle capitale est la plus proche de cette ville ?", pays: "Quel pays est le plus proche de ce pays ?" };
 const plain = (g) => g.game !== "proche"; // sans carte ni distances
-const photo = (g) => (g.photo ? `<img class="photo" src="${esc(g.answer?.photo ?? g.photo)}" alt="${g.answer ? esc(g.options[g.answer.correct]) : "Gros plan d'un tissu"}">` : "");
-const credit = (a) => (a.credit ? `<small class="credit">Photo : ${esc(a.credit)}, Pexels</small>` : "");
+// zoom : [gauche, haut, côté], la partie de la photo montrée de près, en fractions de la photo.
+function zoomed(g) {
+  const a = g.answer, [x, y, s] = (a ?? g).zoom ?? [0, 0, 1], at = (v) => (s < 1 ? ((100 * v) / (1 - s)).toFixed(2) : 0);
+  return `<div class="photo zoom ${a && unzoomed === a.photo ? "wide" : ""}" ${a ? "data-out" : ""} style="--k:${(1 / s).toFixed(3)};--x:${at(x)}%;--y:${at(y)}%"><img src="${esc((a ?? g).photo)}" alt="${a ? esc(g.options[a.correct]) : "Gros plan d'un visage"}"></div>`;
+}
+let unzoomed = ""; // la photo déjà dézoomée : si l'écran se redessine, on ne recommence pas
+// Le dézoom attend que la photo entière soit chargée.
+export async function mountZoom(g) {
+  const box = document.querySelector(".zoom[data-out]:not(.wide)");
+  if (!box) return;
+  try { await box.firstElementChild.decode(); } catch {}
+  if (!box.isConnected) return;
+  box.getBoundingClientRect(); // la photo est d'abord affichée de près
+  box.classList.add("wide");
+  unzoomed = g.answer.photo;
+}
+const photo = (g) => (g.game === "acteurs" ? zoomed(g) : g.photo ? `<img class="photo" src="${esc(g.answer?.photo ?? g.photo)}" alt="${g.answer ? esc(g.options[g.answer.correct]) : "Gros plan d'un tissu"}">` : "");
+const credit = (a) => (Array.isArray(a.credit) ? `<small class="credit"><a href="${esc(a.credit[2])}" target="_blank" rel="noopener">Photo : ${esc(a.credit[0])}, ${esc(a.credit[1])}, recadrée</a></small>` : a.credit ? `<small class="credit">Photo : ${esc(a.credit)}, Pexels</small>` : "");
 const RULE = { capitales: "Distance à vol d'oiseau", pays: "Distance de frontière à frontière, sans l'outre-mer" };
 
 const distance = (g, i) => (g.mode === "pays" && g.answer.km[i] === 0 ? "frontière commune" : `${num(g.answer.km[i])} km`);

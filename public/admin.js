@@ -105,9 +105,9 @@ function refresh() {
 
 /* ---------- Images ---------- */
 // Réduit l'image dans le navigateur. Au passage, le lieu et la date cachés dans la photo disparaissent.
-async function shrink(file, square) {
+async function shrink(file, square, small) {
   const bmp = await createImageBitmap(file), canvas = document.createElement("canvas"), side = Math.min(bmp.width, bmp.height);
-  const [w, h] = square ? [side, side] : [bmp.width, bmp.height], k = Math.min(1, (square ? 560 : 900) / Math.max(w, h));
+  const [w, h] = square ? [side, side] : [bmp.width, bmp.height], k = Math.min(1, (square ? small : 900) / Math.max(w, h));
   canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
   const c = canvas.getContext("2d");
   c.fillStyle = "#fff";
@@ -136,8 +136,8 @@ const jpeg = (canvas) => canvas.toDataURL("image/jpeg", 0.82);
 async function photo(el, f) {
   const file = el.elements.namedItem(f.key).files[0] ?? (f.from && el.elements.namedItem(f.from).files[0]);
   if (!file) return null;
-  const square = !!(f.reds || (f.from && !el.elements.namedItem(f.key).files[0]));
-  const canvas = await shrink(file, square);
+  const square = !!(f.square || f.reds || (f.from && !el.elements.namedItem(f.key).files[0]));
+  const canvas = await shrink(file, square, f.square ? 900 : 560);
   return jpeg(f.reds ? redden(canvas) : canvas);
 }
 

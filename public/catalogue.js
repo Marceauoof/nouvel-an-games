@@ -1,6 +1,6 @@
 // Les jeux proposés, leurs règles et leurs réglages.
 import { esc } from "./commun.js";
-import { BLIND_TEST } from "./reglages.js";
+import { BLIND_TEST, ACTEURS } from "./reglages.js";
 
 const icon = (s) => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
 const wedges = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#fff6ee", "#d81e6b", "#7fe0c3"].map((c, i) => {
@@ -76,6 +76,12 @@ export const GAMES = {
     rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? Ils sont tous montrés dans les mêmes rouges, alors regardez bien le motif. 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],
   },
+  acteurs: {
+    name: "Devine l'acteur", tag: "Un gros plan, un visage connu", min: 1,
+    icon: icon('<rect x="4" y="19" width="40" height="25" rx="4" fill="#8fd3ff" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M4 19 3 11 40 3l2 8z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M11 9.500l6 6M21 7.300l6 6M31 5.200l6 6" stroke="#ee3f2f" stroke-width="4"/><path d="M14 31q10-10 20 0-10 10-20 0z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="31" r="3.500" fill="#3a0b1e"/>'),
+    rules: "Un tout petit morceau du visage d'une star de cinéma s'affiche. Qui est-ce ? La photo dézoome pour montrer la réponse. 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
+    options: [],
+  },
   piege: {
     name: "L'objet farceur", tag: "Gardez l'air normal", min: 3, bluff: true,
     icon: icon('<rect x="7" y="20" width="34" height="23" rx="3" fill="#ffb3c7" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="13" width="40" height="9" rx="3" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M24 13v30M24 13q-12-1-9-8 6-3 9 8 3-11 9-8 3 7-9 8z" fill="#ffd23f" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/>'),
@@ -121,6 +127,7 @@ export const GAMES = {
 };
 
 if (!BLIND_TEST) delete GAMES.blindtest;
+if (!ACTEURS) delete GAMES.acteurs;
 
 // Les réglages du salon, valables pour tous les jeux. Le nombre d'équipes se choisit dans l'espace « Équipes ».
 export const ROOM_RULES = [["teams", "Équipes", [[0, "Sans"], [2, "2"], [3, "3"], [4, "4"]]], ["count", "Points de la soirée", [[true, "Oui"], [false, "Non"]]]];
