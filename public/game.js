@@ -1,4 +1,4 @@
-// Écrans des jeux de questions (« Au plus proche », « Quiz de l'année » et « Pot de confiture ou ghutra ? ») : la scène pour l'écran commun, la manette pour les joueurs.
+// Écrans des jeux de questions (« Kilopif », « Quiz de l'année » et « Carokoi ») : la scène pour l'écran commun, la manette pour les joueurs.
 
 import { esc, num, points, board, teamBoard, timer, winners } from "./commun.js";
 

@@ -4,13 +4,13 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 
 ## Les jeux
 
-- **Hot Seat** (2 joueurs et plus) : « Qui est le plus susceptible de… », chacun vote en secret. Dix questions au hasard, ou celles que les joueurs écrivent.
+- **Pointopote** (2 joueurs et plus) : « Qui est le plus susceptible de… », chacun vote en secret. Dix questions au hasard, ou celles que les joueurs écrivent.
 - **Le mot intrus** (3 et plus) : un mot pour les civils, un mot proche pour l'intrus, aucun pour le fantôme. Indices à voix haute, puis vote. Les civils gagnent quand tous les imposteurs sont éliminés, les imposteurs quand il ne reste qu'un civil, le fantôme s'il devine le mot des civils après son élimination.
-- **Roulette** (2 et plus) : chacun son tour lance la roue : duels, gages, défis et vérités, sans alcool. On peut ajouter des personnes sans téléphone.
-- **Au plus proche** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dans le monde entier ou seulement en Europe. Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
-- **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Au plus proche ». Les questions sont dans `jeux/quiz-2026.js`.
+- **Girogage** (2 et plus) : chacun son tour lance la roue : duels, gages, défis et vérités, sans alcool. On peut ajouter des personnes sans téléphone.
+- **Kilopif** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dans le monde entier ou seulement en Europe. Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
+- **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Kilopif ». Les questions sont dans `jeux/quiz-2026.js`.
 - **Blind test** (fermé pour l'instant) : Apple et Deezer ne cèdent pas leurs extraits pour un jeu. Il revient en passant `BLIND_TEST` à `true` dans `public/reglages.js`, une fois les musiques sous licence. Un extrait de 30 secondes et un buzzer. La première personne qui buzze coupe la musique et répond à voix haute ; l'hôte dévoile la réponse sur son écran, puis accepte ou refuse. Après un refus, la musique reprend pour les autres. On devine le titre ou l'artiste d'une chanson, ou bien le film, la série, le jeu vidéo, l'animé ou le dessin animé d'où vient la musique. Chaque appareil règle son volume. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js` et `jeux/oeuvres.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
-- **Pot de confiture ou ghutra ?** : un gros plan de tissu à carreaux, deux réponses. Couvercle de pot de confiture, ou ghutra, le foulard à carreaux ? Les gros plans sont tous dans les mêmes rouges, pour que la couleur ne donne pas la réponse. Dix photos, mêmes points que « Au plus proche ». Les photos de `public/tissus` (licence Pexels) sont recadrées et ne montrent que des tissus et des objets ; la liste est dans `jeux/photos-tissus.js`.
+- **Carokoi** : un gros plan de tissu à carreaux, deux réponses. Couvercle de pot de confiture, ou ghutra, le foulard à carreaux ? Les gros plans sont tous dans les mêmes rouges, pour que la couleur ne donne pas la réponse. Dix photos, mêmes points que « Kilopif ». Les photos de `public/tissus` (licence Pexels) sont recadrées et ne montrent que des tissus et des objets ; la liste est dans `jeux/photos-tissus.js`.
 - **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
 - **Sondage anonyme** (4 et plus) : tout le monde répond en secret à une question générale, sauf une personne, qui doit deviner la réponse majoritaire pour 1000 points. Chacun devine à son tour. Seuls les totaux s'affichent ; sous trois votes, la question est annulée pour que personne ne soit reconnu. Les questions sont dans `jeux/textes.js`.
@@ -44,9 +44,9 @@ En rejoignant, ou plus tard depuis le salon, chacun peut mettre une photo à la 
 
 Dans le salon, un espace « Équipes » permet de composer 2 à 4 équipes avant de jouer : l'hôte place les joueurs ou les mélange, et chacun peut rejoindre une autre équipe. Les noms d'équipe sont tirés au hasard dans `jeux/noms.js`. L'hôte peut aussi choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
 
-- Hot Seat : 500 points pour avoir voté comme la majorité.
+- Pointopote : 500 points pour avoir voté comme la majorité.
 - Le mot intrus : 2000 points par civil si les civils gagnent, 4000 par imposteur sinon.
-- Roulette : 1000 points pour un duel gagné, 500 pour un gage, un défi ou une vérité réussis.
+- Girogage : 1000 points pour un duel gagné, 500 pour un gage, un défi ou une vérité réussis.
 
 Les autres questions, les mots et les gages sont dans `jeux/textes.js`.
 

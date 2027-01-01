@@ -1,19 +1,19 @@
-// Écrans de Hot Seat, Le mot intrus et Roulette. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
+// Écrans de Pointopote, Le mot intrus et Girogage. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
 import { esc, num, page, status, nextButton, tally, faces } from "./commun.js";
 
 const waitHost = (ctx, text) => (ctx.lead ? "" : `<p class="note">${text}</p>`);
 
-/* ---------- Hot Seat ---------- */
+/* ---------- Pointopote ---------- */
 // « de » devient « d' » devant une voyelle ou un h muet.
 const de = (t) => (/^(?:[aeiouyàâéèêëîïôûœ]|h(?:abi|éri|ési|ypno|umili|eur))/i.test(t) ? `d'${t}` : `de ${t}`);
 export function hotseat(g, ctx) {
-  if (g.phase === "write") return page("Hot Seat", `<h1>Écrivez vos questions</h1>`, ctx.me && !g.done
+  if (g.phase === "write") return page("Pointopote", `<h1>Écrivez vos questions</h1>`, ctx.me && !g.done
     ? `<form id="askForm"><p><b>Qui est le plus susceptible de…</b></p>${["finir la soirée en pyjama", "rater son avion", "adopter un lama"].map((x, i) =>
       `<input id="q${i}" maxlength="100" autocomplete="off" aria-label="Question ${i + 1}" placeholder="${x}">`).join("")}<button class="main">Envoyer</button></form>
       <p class="note">De zéro à trois questions. Personne ne saura qui les a écrites.</p>${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`
     : `${ctx.me ? `<p class="note">C'est envoyé.</p>` : ""}${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`, ctx.foot);
-  if (g.phase === "end") return page("Hot Seat", `<h1>${g.board.length ? `${esc(g.board[0].name)} finit sur le Hot Seat !` : "Partie terminée"}</h1><p>Votes reçus pendant toute la partie</p>`, g.board.length ? tally(g.board) : "", ctx.foot);
+  if (g.phase === "end") return page("Pointopote", `<h1>${g.board.length ? `${esc(g.board[0].name)} reçoit le plus de votes !` : "Partie terminée"}</h1><p>Votes reçus pendant toute la partie</p>`, g.board.length ? tally(g.board) : "", ctx.foot);
   const step = `Question ${g.n} sur ${g.total}`, ask = `Qui est le plus susceptible ${esc(de(g.question))} ?`;
   if (g.phase === "vote") return page(step, `<h1 class="long">${ask}</h1>`,
     `${status(g)}${faces(g.choices, g.mine, false, !ctx.me)}${ctx.me ? `<p class="note">${g.mine ? "Vote enregistré. Vous pouvez encore changer." : "Les votes sont secrets."}</p>` : ""}${nextButton(ctx, "Voir le résultat", "second")}`, ctx.foot);
@@ -57,7 +57,7 @@ export function undercover(g, ctx) {
     <ul class="roles">${g.seats.map((s) => `<li class="${s.role}">${avatar(s.avatar)}<span>${esc(s.name)}</span><b>${ROLE[s.role]}</b></li>`).join("")}</ul>`, ctx.foot);
 }
 
-/* ---------- Roulette ---------- */
+/* ---------- Girogage ---------- */
 const SPIN_MS = 4200;
 const WHEEL = ["#ee3f2f", "#ffd23f", "#8fd3ff", "#7fe0c3", "#d81e6b", "#ff9b54", "#c9b8ff", "#fff6ee"];
 function wheel(g, spun) {
@@ -71,12 +71,12 @@ function wheel(g, spun) {
     <circle r="15" fill="#3a0b1e"/><circle r="6" fill="#ffd23f"/><path d="M-12-115h24L0-91z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="4" stroke-linejoin="round"/></svg></div>`;
 }
 export function roulette(g, ctx) {
-  if (g.phase === "end") return page("Roulette", "<h1>La roue s'arrête</h1>", "", ctx.foot);
+  if (g.phase === "end") return page("Girogage", "<h1>La roue s'arrête</h1>", "", ctx.foot);
   const mine = ctx.me === g.who.id, can = mine || ctx.lead, name = esc(g.who.name);
-  if (g.phase === "spin") return page("Roulette", `<p>${mine ? "C'est votre tour" : "C'est au tour de"}</p><h1>${name}</h1>`,
+  if (g.phase === "spin") return page("Girogage", `<p>${mine ? "C'est votre tour" : "C'est au tour de"}</p><h1>${name}</h1>`,
     `${wheel(g, false)}${can ? `<button class="main" data-do="play">${mine ? "Lancer la roue" : `Lancer pour ${name}`}</button>` : `<p class="note">${name} va lancer la roue.</p>`}`, ctx.foot);
   const later = `style="animation-delay:${Math.round(SPIN_MS - g.since)}ms"`;
-  return page("Roulette", `<p>${name} lance la roue</p><h1 class="later" ${later}>${esc(g.wheel[g.seg])}</h1>`,
+  return page("Girogage", `<p>${name} lance la roue</p><h1 class="later" ${later}>${esc(g.wheel[g.seg])}</h1>`,
     `${wheel(g, true)}<div class="later gage" ${later}>${g.foe ? `<div class="versus">${avatar(g.who.avatar)}<b>contre</b>${avatar(g.foe.avatar)}</div>` : ""}<p role="status">${esc(g.text)}</p>
     ${!can ? "" : !g.count || !(g.foe || g.dare) ? `<button class="main" data-do="play">Au suivant</button>`
       : g.foe ? `<div class="row"><button class="main" data-do="win" data-id="${g.who.id}">${name} gagne</button><button class="main" data-do="win" data-id="${g.foe.id}">${esc(g.foe.name)} gagne</button></div><p class="hint">1 000 points pour qui gagne le duel</p>`

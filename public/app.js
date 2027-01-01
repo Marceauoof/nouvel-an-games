@@ -190,7 +190,7 @@ function playView() {
     ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (over ? `<button class="main" data-do="start">Rejouer</button>` : "") : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
     ${host ? "" : `<button class="link" data-do="report">Signaler un joueur</button><button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
   if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
-  // Hot Seat et Le mot intrus finissent sur leur propre bilan : les points viennent dessous.
+  // Pointopote et Le mot intrus finissent sur leur propre bilan : les points viennent dessous.
   const extra = over && game.count && soiree[game.game] ? scores(game, host ? null : myId) : "";
   return SCREENS[game.game](game, { me: host ? null : myId, lead, foot: extra + foot });
 }
