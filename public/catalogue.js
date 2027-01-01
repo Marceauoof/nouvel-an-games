@@ -16,7 +16,7 @@ export const GAMES = {
     options: [["set", "Jeux", [["base", "Les classiques"], ["bluff", "Bluff et défis"], ["mix", "Tous"]]], ["long", "Durée", [[false, "Courte"], [true, "Longue"]]]],
   },
   hotseat: {
-    name: "Hot Seat", tag: "Qui est le plus susceptible de…", min: 2,
+    name: "C'est tout toi", tag: "Qui est le plus susceptible de…", min: 2,
     icon: icon('<path d="M25 3c2 9 14 14 14 27a15 15 0 0 1-30 0c0-7 4-10 6-16 3 2 4 4 5 7 4-5 6-10 5-18z" fill="#ee3f2f"/><path d="M25 24c1 5 7 7 7 13a8 8 0 0 1-16 0c0-4 2-5 3-8 2 1 2 2 3 3 2-2 3-5 3-8z" fill="#ffd23f"/>'),
     rules: "Une question s'affiche, chacun vote en secret pour une personne. On découvre ensuite qui a reçu le plus de votes. 500 points si vous avez voté comme la majorité.",
     options: [["questions", "Questions", [["auto", "10 au hasard"], ["perso", "Les vôtres"]]]],
@@ -28,13 +28,13 @@ export const GAMES = {
     options: [["count", "Intrus", [[1, "1"], [2, "2"], [3, "3"]]], ["white", "Fantôme", [[false, "Non"], [true, "Oui"]]], ["known", "L'intrus connaît son rôle", [[false, "Non"], [true, "Oui"]]]],
   },
   roulette: {
-    name: "Roulette", tag: "Duels, gages et vérités", min: 2,
+    name: "La roue des gages", tag: "Duels, gages et vérités", min: 2,
     icon: icon(`<circle cx="24" cy="24" r="22" fill="#3a0b1e"/>${wedges}<circle cx="24" cy="24" r="5" fill="#3a0b1e"/><path d="M19 0h10l-5 9z" fill="#3a0b1e"/>`),
     rules: "Chacun son tour lance la roue : duel, gage, défi, vérité ou coup de chance. On peut toujours refuser. Seuls les duels gagnés et les défis réussis rapportent des points.",
     options: [],
   },
   proche: {
-    name: "Au plus proche", tag: "Capitales et pays", min: 1,
+    name: "Voisins du monde", tag: "Capitales et pays", min: 1,
     icon: icon('<circle cx="24" cy="26" r="20" fill="#2f5fe0"/><path d="M8 20q8-9 17-6 2 7-5 9-1 8-6 9-7-3-6-12zM30 32q6-6 13-3-3 11-12 15-4-6-1-12z" fill="#7fe0c3"/><path d="M31 2a9 9 0 0 1 9 9c0 6-9 15-9 15s-9-9-9-15a9 9 0 0 1 9-9z" fill="#ee3f2f" stroke="#3a0b1e" stroke-width="2.500"/><circle cx="31" cy="11" r="3.500" fill="#fff6ee"/>'),
     rules: "Trouvez la capitale ou le pays le plus proche de celui affiché. 10 questions, et plus de points si vous êtes rapide.",
     options: [["mode", "Mode", [["capitales", "Capitales"], ["pays", "Pays"]]], ["zone", "Région", [["monde", "Monde entier"], ["europe", "Europe"]]]],
@@ -71,7 +71,7 @@ export const GAMES = {
     options: [["turns", "Tours par joueur", [[1, "1"], [2, "2"]]]],
   },
   tissus: {
-    name: "Pot de confiture ou ghutra ?", tag: "Un tissu, deux réponses", min: 1,
+    name: "Histoire de carreaux", tag: "Un tissu, deux réponses", min: 1,
     icon: icon('<path d="M10 20h28v18a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#d81e6b" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M12 6h24l7 16-7-3-6 4-6-4-6 4-6-4-7 3z" fill="#fff6ee" stroke="#3a0b1e" stroke-width="3" stroke-linejoin="round"/><path d="M15 8h5v5h-5zM25 8h5v5h-5zM20 13h5v5h-5zM30 13h5v5h-5z" fill="#ee3f2f"/>'),
     rules: "Un gros plan de tissu à carreaux s'affiche : est-ce le couvercle d'un pot de confiture ou une ghutra, le foulard à carreaux ? Ils sont tous montrés dans les mêmes rouges, alors regardez bien le motif. 10 photos, 20 secondes pour répondre, et plus de points si vous êtes rapide.",
     options: [],

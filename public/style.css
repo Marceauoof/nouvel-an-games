@@ -169,7 +169,7 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .picks .yes{outline:4px solid var(--deep)}
 .picks small{display:block;font-weight:650;font-size:15px}
 .note,#hostOff{text-align:center;font-weight:700}
-/* Hot Seat, Le mot intrus, Roulette */
+/* C'est tout toi, Le mot intrus, La roue des gages */
 .pad .top h1.long{font-size:clamp(25px,7vw,44px)}
 .sheet form{display:grid;gap:10px}
 .votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px}
@@ -301,7 +301,7 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .ladder li{display:grid;grid-template-columns:1.6em 36px 1fr auto;gap:10px;align-items:center;padding:6px 14px;border-radius:12px;font-weight:750;background:linear-gradient(90deg,var(--sun) var(--w,100%),#ffeeda var(--w,100%))}
 .ladder b{font:400 20px/1 Bowlby,sans-serif}.ladder em{font-style:normal}.ladder span{overflow-wrap:anywhere}.ladder small{display:block;font-weight:600}
 
-/* Pot de confiture ou ghutra ? */
+/* Histoire de carreaux */
 .photo{display:block;width:auto;max-width:100%;margin:12px auto;border-radius:22px;border:4px solid var(--ink,#3a0b1e);object-fit:contain}
 .stage .photo{max-height:44vh}
 .sheet .photo{max-height:min(46vh,340px)}

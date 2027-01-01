@@ -1,4 +1,4 @@
-// Photos du jeu « Pot de confiture ou ghutra ? » : numéro du fichier, réponse (0 : pot de confiture, 1 : ghutra), auteur, photo d'origine.
+// Photos du jeu « Histoire de carreaux » : numéro du fichier, réponse (0 : pot de confiture, 1 : ghutra), auteur, photo d'origine.
 // Pour en ajouter une : public/tissus/<numéro>-1.jpg (gros plan) et <numéro>-2.jpg (vue large). Seulement du tissu ou des objets, jamais de visage.
 // Les gros plans sont tous passés dans les mêmes rouges, pour que la couleur ne donne pas la réponse ; la vue large garde ses vraies couleurs.
 // Photos recadrées, sous licence Pexels (https://www.pexels.com/license/).
