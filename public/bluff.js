@@ -1,6 +1,6 @@
 // Écrans des jeux de bluff et de défis. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
-import { esc, num, page, status, timer, teamBoard, board, nextButton, finalPage, chip, tally, faces, COLORS, options } from "./commun.js";
+import { esc, num, page, status, timer, teamBoard, nextButton, finalPage, chip, tally, faces, COLORS, options } from "./commun.js";
 
 const soon = (ctx) => (ctx.lead ? "" : `<p class="note">La suite arrive bientôt.</p>`);
 const note = (text) => `<p class="note">${text}</p>`;
@@ -12,22 +12,6 @@ const names = (list) => list.map((p) => esc(p.name)).join(" et ");
 const portraits = (list) => `<div class="winners">${list.map((p) => avatar(p.avatar)).join("")}</div>`;
 const voted = (g) => (g.mine === null ? "" : note("Vote enregistré. Vous pouvez encore changer."));
 const watching = note("Vous regardez cette manche. Vous jouerez à la prochaine.");
-
-/* ---------- Le faux métier ---------- */
-export function imposteur(g, ctx) {
-  if (g.phase === "end") return finalPage("Le faux métier", g, ctx);
-  const step = `Manche ${g.round} sur ${g.total}`, job = `<p>Leur métier</p><h1 class="long">${esc(g.job)}</h1>`;
-  const mine = !ctx.me ? "" : g.role === "liar" ? secret("Voir mon rôle", "Imposteur", `Vous ne connaissez rien à ce métier : inventez.${g.friend ? ` ${esc(g.friend)} est votre complice dans le public.` : ""}`)
-    : g.role === "real" ? secret("Voir mon rôle", "Vous dites vrai", `Vous faites vraiment ce métier. Servez-vous de ces infos :<br>${g.facts.map(esc).join("<br>")}`)
-    : g.role === "friend" ? secret("Voir mon rôle", "Complice", `L'imposteur est ${esc(g.liar)}. Faites en sorte que personne ne s'en doute, sans vous faire remarquer.`)
-    : secret("Voir mon rôle", "Public", "Posez des questions et trouvez qui ment. Quelqu'un d'autre dans le public est peut-être son complice.");
-  if (g.phase === "role") return page(step, job, `${faces(g.cast, null, true, true)}${mine}${ready(g, ctx)}`, ctx.foot);
-  if (g.phase === "talk") return page(step, job, `${timer(g)}${note("Le public pose ses questions à voix haute, les trois répondent.")}${faces(g.cast, null, true, true)}${mine}
-    <ul class="ideas">${g.ideas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>${nextButton(ctx, "Passer au vote", "second")}`, ctx.foot);
-  if (g.phase === "vote") return page(step, `<h1>Qui ment sur son métier ?</h1>`, `${status(g)}${faces(g.cast, g.mine, false, !g.asked)}${g.asked ? voted(g) : ctx.me ? note("Le public vote.") : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
-  const liar = g.cast.find((c) => c.id === g.liar), list = g.votes.filter((v) => v.votes).sort((a, b) => b.votes - a.votes);
-  return page(step, `<p>L'imposteur, c'était</p>${portraits([liar])}<h1>${esc(liar.name)}</h1>${g.friend ? `<p>Son complice : <b>${esc(g.friend.name)}</b></p>` : ""}`, `${gained(g)}${list.length ? tally(list) : ""}${after(g, ctx)}`, ctx.foot);
-}
 
 /* ---------- L'objet farceur ---------- */
 export function piege(g, ctx) {
@@ -163,22 +147,4 @@ export function secrets(g, ctx) {
   const step = `Secret ${g.round} sur ${g.total}`, text = `<h1 class="long">« ${esc(g.text)} »</h1>`;
   if (g.phase === "vote") return page(step, `<p>Qui cache ça ?</p>${text}`, `${status(g)}${faces(g.choices, g.mine, false, !ctx.me)}${g.yours ? note("C'est votre secret. Votez pour quelqu'un d'autre, l'air de rien.") : voted(g)}${nextButton(ctx, "Révéler", "second")}`, ctx.foot);
   return page(step, `<p>« ${esc(g.text)} »</p>${portraits([g.owner])}<h1>C'était ${esc(g.owner.name)}</h1>`, `${gained(g)}${g.votes.length ? tally(g.votes) : ""}${after(g, ctx)}`, ctx.foot);
-}
-
-/* ---------- Meurtre à la maison ---------- */
-const ROLE = { killer: "Meurtrier", detective: "Détective", innocent: "Innocent" };
-export function meurtrier(g, ctx) {
-  const title = "Meurtre à la maison";
-  if (g.phase === "end") return page(title, `<h1>${g.winner === "killers" ? "Les meurtriers gagnent !" : "Les innocents gagnent !"}</h1>`,
-    `<ul class="roles">${g.seats.map((s) => `<li class="${s.role === "killer" ? "undercover" : s.role === "detective" ? "white" : ""}">${avatar(s.avatar)}<span>${esc(s.name)}</span><b>${ROLE[s.role]}, ${s.alive ? "en vie" : "hors jeu"}</b></li>`).join("")}</ul>${g.count ? `<h2>Points de la partie</h2>${teamBoard(g.scores.teams)}${board(g.scores.board, ctx.me)}` : ""}`, ctx.foot);
-  const many = g.killers > 1, me = g.me;
-  const role = !ctx.me ? "" : !me ? watching : secret("Voir mon rôle", ROLE[me.role], me.role === "killer"
-    ? `Pour tuer, touchez l'épaule de quelqu'un sans témoin et chuchotez « tu es mort ».${g.friends.length ? ` Avec vous : ${g.friends.map(esc).join(" et ")}.` : ""}`
-    : me.armed ? "Vous avez l'arme. Pour tirer sur un meurtrier, ouvrez « Mes notes » plus bas. Si vous touchez un innocent, l'arme change de mains." : "Restez en vie et observez. Vous pouvez hériter de l'arme : regardez votre rôle de temps en temps. Tout le monde a « Mes notes », pour ne pas trahir qui est armé.");
-  if (g.phase === "role") return page(title, `<h1>${many ? `${g.killers} meurtriers` : "Un meurtrier"} parmi vous</h1><p>${g.minutes} minutes pour survivre, dans toute la maison.</p>`,
-    `${role}${note("Un meurtrier touche une épaule pour tuer. La victime s'allonge ou s'assoit sans rien dire. Marchez, ne courez pas, et laissez les escaliers libres.")}${ready(g, ctx)}`, ctx.foot);
-  const last = g.shots.at(-1);
-  return page(title, `<h1>${me && !me.alive ? "Vous êtes hors jeu" : "La chasse est ouverte"}</h1>${last ? `<p>Coup de feu ! ${esc(last.name)} était ${last.killer ? "un meurtrier" : "innocent"}.</p>` : ""}`,
-    `${timer(g)}${me && !me.alive ? note("Restez où vous êtes, sans rien révéler.") : `${role}${!me || me.role === "killer" ? "" : `<button class="main" data-do="dead">On vient de me tuer</button>`}
-    ${g.targets ? `<details class="gun"><summary>Mes notes</summary><p>Tirer sur :</p><div class="picks">${g.targets.map((p) => `<button style="--c:#ffd23f" data-do="shoot" data-id="${p.id}">${esc(p.name)}</button>`).join("")}</div></details>` : me ? `<details class="gun"><summary>Mes notes</summary><p>Rien à noter pour l'instant.</p></details>` : ""}`}`, ctx.foot);
 }

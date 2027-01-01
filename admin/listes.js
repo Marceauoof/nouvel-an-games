@@ -2,7 +2,7 @@
 // Un ajout entre directement dans la liste du jeu : les parties suivantes le tirent au sort comme le reste.
 import { readFileSync } from "node:fs";
 import { SUSCEPTIBLE, PAIRES, ROUE, GAGES, MOTS, SONDAGES } from "../jeux/textes.js";
-import { METIERS, QUESTIONS_METIER, OBJETS, ALIBIS, PEINES, CLASSEMENTS, EPREUVES, SCENES, DILEMMES } from "../jeux/textes-bluff.js";
+import { OBJETS, ALIBIS, PEINES, CLASSEMENTS, EPREUVES, SCENES, DILEMMES } from "../jeux/textes-bluff.js";
 import { QUIZ_2026 } from "../jeux/quiz-2026.js";
 import { FRANCE, MONDE } from "../jeux/chansons.js";
 import { FILMS, SERIES, JEUX, ANIMES, DESSINS } from "../jeux/oeuvres.js";
@@ -78,9 +78,6 @@ export const LISTES = [
   { id: "dessin", game: "dessin", title: "Mots à dessiner", ...one("Mot à dessiner", 30, { help: "Sans article, bien orthographié : les joueurs doivent l'écrire sans faute." }), to: () => MOTS, make: (v) => (/\p{L}/u.test(v.t) ? v.t : stop("Il faut au moins une lettre.")) },
   { id: "rapide", game: "rapide", title: "Gages", ...one("Gage", 140), to: () => GAGES },
   { id: "sondage", game: "sondage", title: "Questions", fields: [text("q", "Question", 120), several("r", "Réponses", 2, 4, 40)], to: () => SONDAGES, make: (v) => [v.q, distinct(v.r)], show: ([q, r]) => ({ text: q, more: [r.join(" / ")] }) },
-  { id: "metiers", game: "imposteur", title: "Métiers", fields: [text("metier", "Métier", 60, { help: "Un verbe : « élever des abeilles »." }), several("infos", "Trois infos que seuls les vrais professionnels reçoivent", 3, 3, 140)],
-    to: () => METIERS, make: (v) => ({ metier: v.metier, infos: v.infos }), show: (x) => ({ text: x.metier, more: x.infos }) },
-  { id: "questionsMetier", game: "imposteur", title: "Questions à poser", ...one("Question", 120), to: () => QUESTIONS_METIER },
   { id: "objets", game: "piege", title: "Objets", fields: [text("icone", "Emoji", 8), text("nom", "Objet", 40, { help: "Avec l'article : « un beignet »." }), text("piege", "Le piège", 60, { help: "La suite : « fourré à la moutarde »." })],
     to: () => OBJETS, make: (v) => ({ icone: v.icone, nom: v.nom, piege: v.piege }), show: (x) => ({ text: `${x.icone} ${x.nom}`, more: [x.piege] }) },
   { id: "alibis", game: "alibi", title: "Alibis", fields: [text("titre", "Titre de l'affaire", 60), text("intro", "Intro, lue avant les questions", 240, { long: true, optional: true, help: "Le crime en une ou deux phrases. Sans elle, le jeu en affiche une générale." }), text("recit", "Récit", 700, { long: true, help: "Mettez six trous, écrits ___ (trois tirets bas). Quatre ou cinq marchent aussi." }), several("questions", "Une question par trou, dans l'ordre", 4, 6, 100), several("surprises", "Questions surprises (la partie en compte dix en tout)", 3, 6, 100)],
@@ -100,7 +97,6 @@ export const LISTES = [
 // Les jeux sans texte à eux.
 export const SANS_CONTENU = {
   secrets: "Les joueurs écrivent eux-mêmes leurs secrets pendant la partie. Ils ne sont ni gardés ni montrés ici.",
-  meurtrier: "Ce jeu se joue en vrai : il n'a que des rôles, sans texte à tirer au sort.",
   tout: "Ce mode enchaîne les autres jeux, avec leur contenu.",
 };
 const byId = new Map(LISTES.map((l) => [l.id, l]));

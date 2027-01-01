@@ -285,8 +285,6 @@ li:hover .kick,.kick:focus-visible{opacity:1}
 .split b{font:400 28px/1 Bowlby,sans-serif}
 #countForm label{text-align:center;font-size:20px}#countForm output{font:400 44px/1 Bowlby,sans-serif}
 #countForm input{padding:0;border:0;background:none;accent-color:var(--deep);cursor:pointer}
-.gun summary{min-height:48px;padding:12px;text-align:center;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.gun p{margin-bottom:10px;text-align:center;font-weight:700}
 .holes{line-height:2.6}
 .sheet .holes input{display:inline-block;width:min(100%,190px);min-height:44px;padding:4px 10px;line-height:1.2;vertical-align:middle}
 .answers em{display:block;margin-top:4px;font-style:normal;font-weight:750}

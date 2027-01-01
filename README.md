@@ -21,7 +21,6 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 
 Les textes sont dans `jeux/textes-bluff.js`, le déroulé commun dans `jeux/etapes.js`.
 
-- **Le faux métier** (4 et plus) : trois personnes disent faire le même métier, une seule ment. À partir de six joueurs, l'imposteur a un complice dans le public.
 - **L'objet farceur** (3 et plus) : un seul objet s'échappe sur l'écran. On cherche qui a du mal à garder l'air normal.
 - **Alibi à deux** (4 et plus) : deux duos remplissent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse. Une courte intro raconte l'affaire, puis viennent dix questions : six préparées, quatre surprises. Avec des équipes, deux équipes envoient chacune deux représentants et les autres inspectent, avec assez d'affaires pour que chaque équipe passe. Les inspecteurs (ceux qui ne jouent pas, ou l'hôte, au choix) ont leur écran : questions surprises à écrire, dossier des réponses, verdict. À quatre joueurs, l'hôte compare les réponses.
 - **Le grand classement** (3 et plus) : chacun classe tout le groupe en secret (douze personnes au plus), puis la moyenne de toutes les listes s'affiche, avec un pourcentage par personne. Sans points.
@@ -29,7 +28,6 @@ Les textes sont dans `jeux/textes-bluff.js`, le déroulé commun dans `jeux/etap
 - **La scène secrète** (2 et plus) : une personne voit seule une scène en image, choisit de dire la vérité ou de mentir, et la raconte. Les autres votent. Les images de `public/scenes/` sont composées avec les emojis Fluent de Microsoft (licence MIT) par `outils/preparer-scenes.mjs`.
 - **Choix impossibles** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
 - **À qui est ce secret ?** (3 et plus) : à qui appartient ce secret ?
-- **Meurtre à la maison** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
 
 ## Photos des joueurs
 
