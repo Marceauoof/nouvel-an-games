@@ -1,4 +1,4 @@
-// Jeu « Qui est le meurtrier ? » : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
+// Jeu « Meurtre à la maison » : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
 import { online, face, pick, shuffle, send, gameView } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom } from "./etapes.js";

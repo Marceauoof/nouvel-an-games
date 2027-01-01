@@ -28,10 +28,12 @@ import * as dilemmes from "./jeux/dilemmes.js";
 import * as secrets from "./jeux/secrets.js";
 import * as meurtrier from "./jeux/meurtrier.js";
 import * as tout from "./jeux/tout.js";
+import { BLIND_TEST } from "./public/reglages.js";
 import { admin } from "./admin/serveur.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
 const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, sondage, tissus, imposteur, piege, alibi, juges, portes, derriere, dilemmes, secrets, meurtrier, tout };
+if (!BLIND_TEST) delete GAMES.blindtest;
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_ROOMS = 500, MAX_PLAYERS = 100, AVATARS = 12;
@@ -243,11 +245,11 @@ function launch(room, id, opts) {
   def.begin(room);
 }
 function nextGame(room) {
-  const { tour } = room, { long, soft } = room.opts.tout;
+  const { tour } = room, { long } = room.opts.tout;
   stopGame(room);
   while (++tour.at < tour.ids.length) {
     const id = tour.ids[tour.at], opts = { ...room.opts[id], short: !long };
-    if (id === "roulette") Object.assign(opts, { soft, turns: long ? 2 : 1 });
+    if (id === "roulette") opts.turns = long ? 2 : 1;
     if (!launch(room, id, opts)) return;
   }
   launch(room, "tout", {});

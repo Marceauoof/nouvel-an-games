@@ -5,30 +5,30 @@ On entre son prénom, on choisit un jeu, puis on crée une partie ou on en rejoi
 ## Les jeux
 
 - **Hot Seat** (2 joueurs et plus) : « Qui est le plus susceptible de… », chacun vote en secret. Dix questions au hasard, ou celles que les joueurs écrivent.
-- **Undercover** (3 et plus) : un mot pour les civils, un mot proche pour l'undercover, aucun pour Mr White. Indices à voix haute, puis vote. Les civils gagnent quand tous les imposteurs sont éliminés, les imposteurs quand il ne reste qu'un civil, Mr White s'il devine le mot des civils après son élimination.
-- **Roulette** (2 et plus) : chacun son tour lance la roue, avec ou sans alcool. On peut ajouter des personnes sans téléphone.
+- **Le mot intrus** (3 et plus) : un mot pour les civils, un mot proche pour l'intrus, aucun pour le fantôme. Indices à voix haute, puis vote. Les civils gagnent quand tous les imposteurs sont éliminés, les imposteurs quand il ne reste qu'un civil, le fantôme s'il devine le mot des civils après son élimination.
+- **Roulette** (2 et plus) : chacun son tour lance la roue : duels, gages, défis et vérités, sans alcool. On peut ajouter des personnes sans téléphone.
 - **Au plus proche** : quelle capitale (à vol d'oiseau) ou quel pays (de frontière à frontière, sans l'outre-mer ni les îles lointaines) est le plus proche ? Dans le monde entier ou seulement en Europe. Dix questions de 20 secondes, de 500 à 1000 points par bonne réponse selon la rapidité.
 - **Quiz de l'année** : dix questions sur 2026, 20 secondes chacune, mêmes points que « Au plus proche ». Les questions sont dans `jeux/quiz-2026.js`.
-- **Blind test** : un extrait de 30 secondes et un buzzer. La première personne qui buzze coupe la musique et répond à voix haute ; l'hôte dévoile la réponse sur son écran, puis accepte ou refuse. Après un refus, la musique reprend pour les autres. On devine le titre ou l'artiste d'une chanson, ou bien le film, la série, le jeu vidéo, l'animé ou le dessin animé d'où vient la musique. Chaque appareil règle son volume. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js` et `jeux/oeuvres.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
+- **Blind test** (fermé pour l'instant) : Apple et Deezer ne cèdent pas leurs extraits pour un jeu. Il revient en passant `BLIND_TEST` à `true` dans `public/reglages.js`, une fois les musiques sous licence. Un extrait de 30 secondes et un buzzer. La première personne qui buzze coupe la musique et répond à voix haute ; l'hôte dévoile la réponse sur son écran, puis accepte ou refuse. Après un refus, la musique reprend pour les autres. On devine le titre ou l'artiste d'une chanson, ou bien le film, la série, le jeu vidéo, l'animé ou le dessin animé d'où vient la musique. Chaque appareil règle son volume. Le son sort chez l'hôte (ou sur l'écran commun), ou sur tous les téléphones si l'on joue à distance. Les morceaux sont dans `jeux/chansons.js` et `jeux/oeuvres.js`. Les extraits sont lus en direct chez Deezer, sinon chez Apple : aucun fichier musical n'est dans ce dépôt, et il faut Internet.
 - **Pot de confiture ou ghutra ?** : un gros plan de tissu à carreaux, deux réponses. Couvercle de pot de confiture, ou ghutra, le foulard à carreaux ? Les gros plans sont tous dans les mêmes rouges, pour que la couleur ne donne pas la réponse. Dix photos, mêmes points que « Au plus proche ». Les photos de `public/tissus` (licence Pexels) sont recadrées et ne montrent que des tissus et des objets ; la liste est dans `jeux/photos-tissus.js`.
 - **Dessine et devine** (2 et plus) : chacun son tour dessine un mot sur son téléphone, les autres l'écrivent sans faute, avec ou sans accents. De 500 à 1000 points selon la rapidité, et la moyenne des autres pour l'artiste.
 - **Le plus rapide** (2 et plus) : appuyer dès que l'écran devient vert. Gage pour la dernière personne, 1000 points pour la première.
 - **Sondage anonyme** (4 et plus) : tout le monde répond en secret à une question générale, sauf une personne, qui doit deviner la réponse majoritaire pour 1000 points. Chacun devine à son tour. Seuls les totaux s'affichent ; sous trois votes, la question est annulée pour que personne ne soit reconnu. Les questions sont dans `jeux/textes.js`.
-- **Tous les jeux** (2 et plus) : les neuf jeux ci-dessus à la suite, ceux de Squeezie ou les dix-huit, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
+- **Tous les jeux** (2 et plus) : les classiques à la suite, ceux de bluff et de défis, ou tous, puis un classement final. En version courte : 5 questions par jeu, 3 manches rapides et un tour de roulette. L'ordre est dans `jeux/tout.js`.
 
-### Jeux de Squeezie
+### Bluff et défis
 
-Des adaptations pour téléphone de formats vus sur la chaîne YouTube de Squeezie. Le code et les textes sont écrits pour ce site, qui n'a aucun lien officiel avec Squeezie. Les textes sont dans `jeux/textes-squeezie.js`, le déroulé commun dans `jeux/etapes.js`.
+Les textes sont dans `jeux/textes-bluff.js`, le déroulé commun dans `jeux/etapes.js`.
 
-- **Qui est l'imposteur ?** (4 et plus) : trois personnes disent faire le même métier, une seule ment. À partir de six joueurs, l'imposteur a un complice dans le public.
-- **Qui aura l'objet piégé ?** (3 et plus) : un seul objet s'échappe sur l'écran. On cherche qui a du mal à garder l'air normal.
-- **Le pire duo va en prison** (4 et plus) : deux duos remplissent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse. Une courte intro raconte l'affaire, puis viennent dix questions : six préparées, quatre surprises. Avec des équipes, deux équipes envoient chacune deux représentants et les autres inspectent, avec assez d'affaires pour que chaque équipe passe. Les inspecteurs (ceux qui ne jouent pas, ou l'hôte, au choix) ont leur écran : questions surprises à écrire, dossier des réponses, verdict. À quatre joueurs, l'hôte compare les réponses.
-- **On vous juge** (3 et plus) : chacun classe tout le groupe en secret (douze personnes au plus), puis la moyenne de toutes les listes s'affiche, avec un pourcentage par personne. Sans points.
-- **Qui subira la pire épreuve ?** (2 et plus) : trois portes, trois niveaux d'épreuve.
-- **Y'a quoi derrière la porte ?** (2 et plus) : une personne voit seule une scène en image, choisit de dire la vérité ou de mentir, et la raconte. Les autres votent. Les images de `public/scenes/` sont composées avec les emojis Fluent de Microsoft (licence MIT) par `outils/preparer-scenes.mjs`.
-- **Les pires dilemmes** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
-- **Qui nous cache quelque chose ?** (3 et plus) : à qui appartient ce secret ?
-- **Qui est le meurtrier ?** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
+- **Le faux métier** (4 et plus) : trois personnes disent faire le même métier, une seule ment. À partir de six joueurs, l'imposteur a un complice dans le public.
+- **L'objet farceur** (3 et plus) : un seul objet s'échappe sur l'écran. On cherche qui a du mal à garder l'air normal.
+- **Alibi à deux** (4 et plus) : deux duos remplissent un alibi à trous. Une personne de chaque groupe est interrogée à tour de rôle, puis on inverse. Une courte intro raconte l'affaire, puis viennent dix questions : six préparées, quatre surprises. Avec des équipes, deux équipes envoient chacune deux représentants et les autres inspectent, avec assez d'affaires pour que chaque équipe passe. Les inspecteurs (ceux qui ne jouent pas, ou l'hôte, au choix) ont leur écran : questions surprises à écrire, dossier des réponses, verdict. À quatre joueurs, l'hôte compare les réponses.
+- **Le grand classement** (3 et plus) : chacun classe tout le groupe en secret (douze personnes au plus), puis la moyenne de toutes les listes s'affiche, avec un pourcentage par personne. Sans points.
+- **Les trois portes** (2 et plus) : trois portes, trois niveaux d'épreuve.
+- **La scène secrète** (2 et plus) : une personne voit seule une scène en image, choisit de dire la vérité ou de mentir, et la raconte. Les autres votent. Les images de `public/scenes/` sont composées avec les emojis Fluent de Microsoft (licence MIT) par `outils/preparer-scenes.mjs`.
+- **Choix impossibles** (3 et plus) : chacun choisit en secret, puis devine combien ont fait le premier choix.
+- **À qui est ce secret ?** (3 et plus) : à qui appartient ce secret ?
+- **Meurtre à la maison** (4 et plus) : une partie en vrai, dans toute la maison. Le téléphone donne les rôles, le chrono et l'arme.
 
 ## Photos des joueurs
 
@@ -39,8 +39,8 @@ En rejoignant, ou plus tard depuis le salon, chacun peut mettre une photo à la 
 Dans le salon, un espace « Équipes » permet de composer 2 à 4 équipes avant de jouer : l'hôte place les joueurs ou les mélange, et chacun peut rejoindre une autre équipe. Les noms d'équipe sont tirés au hasard dans `jeux/noms.js`. L'hôte peut aussi choisir de compter ou non les points de la soirée. Les points de chaque partie s'ajoutent alors à un classement gardé tant que le salon existe. Une équipe marque la moyenne des points de ses joueurs, pour que les équipes inégales restent équitables.
 
 - Hot Seat : 500 points pour avoir voté comme la majorité.
-- Undercover : 2000 points par civil si les civils gagnent, 4000 par imposteur sinon.
-- Roulette : 1000 points pour un duel gagné, 500 pour un défi ou une vérité. Boire ne rapporte rien.
+- Le mot intrus : 2000 points par civil si les civils gagnent, 4000 par imposteur sinon.
+- Roulette : 1000 points pour un duel gagné, 500 pour un gage, un défi ou une vérité réussis.
 
 Les autres questions, les mots et les gages sont dans `jeux/textes.js`.
 

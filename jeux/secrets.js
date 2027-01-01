@@ -1,4 +1,4 @@
-// Jeu « Qui nous cache quelque chose ? » : chacun écrit un secret sur soi, le groupe cherche à qui il appartient.
+// Jeu « À qui est ce secret ? » : chacun écrit un secret sur soi, le groupe cherche à qui il appartient.
 import { online, face, shuffle } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom, ratio, cleanText } from "./etapes.js";

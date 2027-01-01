@@ -1,4 +1,4 @@
-// Écrans de Hot Seat, Undercover et Roulette. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
+// Écrans de Hot Seat, Le mot intrus et Roulette. Les mêmes servent au téléphone et à l'écran commun (sans joueur : ctx.me vide).
 import { avatar } from "./art.js";
 import { esc, num, page, status, nextButton, tally, faces } from "./commun.js";
 
@@ -22,13 +22,13 @@ export function hotseat(g, ctx) {
     `${g.count && g.gained !== null ? `<p class="note">${g.gained ? `Vous avez voté comme la majorité : <b>+${num(g.gained)} points</b>` : "Vous n'avez pas voté comme la majorité : pas de points."}</p>` : ""}${top.length ? tally(g.result) : ""}${nextButton(ctx, g.n < g.total ? "Question suivante" : "Voir le bilan")}${waitHost(ctx, "La question suivante arrive bientôt.")}`, ctx.foot);
 }
 
-/* ---------- Undercover ---------- */
-const ROLE = { civil: "Civil", undercover: "Undercover", white: "Mr White" };
+/* ---------- Le mot intrus ---------- */
+const ROLE = { civil: "Civil", undercover: "Intrus", white: "Fantôme" };
 const secret = (me) => `<details class="secret"><summary>Voir mon mot</summary>${me.word ? `<strong>${esc(me.word)}</strong>` : `<strong>Aucun mot</strong>`}
-  <p>${me.role === "white" ? "Vous êtes Mr White. Écoutez les indices et faites semblant de connaître le mot." : me.role === "undercover" ? "Vous êtes l'undercover. Les autres ont un mot proche du vôtre." : me.role === "civil" ? "Vous êtes civil. Trouvez qui n'a pas le même mot." : "Vous êtes civil ou undercover : à vous de le deviner."}</p></details>`;
+  <p>${me.role === "white" ? "Vous êtes le fantôme, sans mot. Écoutez les indices et faites semblant de connaître le mot." : me.role === "undercover" ? "Vous êtes l'intrus. Les autres ont un mot proche du vôtre." : me.role === "civil" ? "Vous êtes civil. Trouvez qui n'a pas le même mot." : "Vous êtes civil ou intrus : à vous de le deviner."}</p></details>`;
 export function undercover(g, ctx) {
   const seat = (id) => g.seats.find((s) => s.id === id), alive = g.seats.filter((s) => s.alive), playing = g.me?.alive;
-  const step = g.round ? `Undercover, tour ${g.round}` : "Undercover";
+  const step = g.round ? `Le mot intrus, tour ${g.round}` : "Le mot intrus";
   const side = !ctx.me ? "" : !g.me ? `<p class="note">Vous regardez cette partie. Vous jouerez à la prochaine.</p>` : !g.me.alive ? `<p class="note">Vous êtes hors jeu : regardez la suite sans rien dire.</p>` : "";
   if (g.phase === "role") return page(step, `<h1>${ctx.me && g.me ? "Votre mot secret" : "Chacun regarde son mot"}</h1><p>Cachez bien votre écran.</p>`,
     `${playing ? `${secret(g.me)}${g.done ? "" : `<button class="main" data-do="play">C'est retenu</button>`}` : side}${status(g)}${nextButton(ctx, "Commencer sans attendre", "second")}`, ctx.foot);
@@ -43,7 +43,7 @@ export function undercover(g, ctx) {
     `${side}${status(g)}${faces(alive.filter((s) => s.id !== ctx.me), g.mine, false, !playing)}${playing ? `${g.mine ? `<p class="note">Vote enregistré. Vous pouvez encore changer.</p>` : ""}${secret(g.me)}` : ""}${nextButton(ctx, "Clore le vote", "second")}`, ctx.foot);
   if (g.phase === "guess") {
     const mine = ctx.me === g.out.id;
-    return page(step, `<div class="winners">${avatar(g.out.avatar)}</div><h1>${mine ? "Vous voilà hors jeu" : `${esc(g.out.name)} était Mr White`}</h1>`, mine
+    return page(step, `<div class="winners">${avatar(g.out.avatar)}</div><h1>${mine ? "Vous voilà hors jeu" : `${esc(g.out.name)} était le fantôme`}</h1>`, mine
       ? `<form id="guessForm"><label for="guess">Devinez le mot des civils pour gagner quand même</label><input id="guess" maxlength="40" autocomplete="off" required><button class="main">Proposer ce mot</button></form>`
       : `<p class="note">Dernière chance : trouver le mot des civils.</p>${tally(g.tally)}${nextButton(ctx, "Passer", "second")}`, ctx.foot);
   }
@@ -51,9 +51,9 @@ export function undercover(g, ctx) {
     ? `<div class="winners">${avatar(g.out.avatar)}</div><h1>On élimine ${esc(g.out.name)}</h1><p>Son rôle : <b>${ROLE[g.out.role]}</b></p>${g.guess ? `<p>Sa proposition, « ${esc(g.guess)} », n'est pas la bonne.</p>` : ""}`
     : `<h1>Égalité</h1><p>Personne n'est éliminé, on refait un tour d'indices.</p>`,
     `${g.tally.length ? tally(g.tally) : ""}${nextButton(ctx, "Continuer")}${waitHost(ctx, "La suite arrive bientôt.")}`, ctx.foot);
-  const title = { civil: "Les civils gagnent !", impostors: "Les imposteurs gagnent !", white: "Mr White gagne !" }[g.winner];
-  return page("Undercover", `<h1>${title}</h1>${g.guess ? `<p>Il fallait trouver « ${esc(g.civil)} », et c'est fait.</p>` : ""}`,
-    `<div class="words"><p>Mot des civils<strong>${esc(g.civil)}</strong></p><p>Mot undercover<strong>${esc(g.under)}</strong></p></div>
+  const title = { civil: "Les civils gagnent !", impostors: "Les imposteurs gagnent !", white: "Le fantôme gagne !" }[g.winner];
+  return page("Le mot intrus", `<h1>${title}</h1>${g.guess ? `<p>Il fallait trouver « ${esc(g.civil)} », et c'est fait.</p>` : ""}`,
+    `<div class="words"><p>Mot des civils<strong>${esc(g.civil)}</strong></p><p>Mot de l'intrus<strong>${esc(g.under)}</strong></p></div>
     <ul class="roles">${g.seats.map((s) => `<li class="${s.role}">${avatar(s.avatar)}<span>${esc(s.name)}</span><b>${ROLE[s.role]}</b></li>`).join("")}</ul>`, ctx.foot);
 }
 

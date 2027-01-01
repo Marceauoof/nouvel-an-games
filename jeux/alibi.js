@@ -1,9 +1,9 @@
-// Jeu « Le pire duo va en prison » : deux duos complètent un alibi à trous. Un suspect de chaque groupe est interrogé, à tour de rôle, puis on inverse avec les deux autres.
+// Jeu « Alibi à deux » : deux duos complètent un alibi à trous. Un suspect de chaque groupe est interrogé, à tour de rôle, puis on inverse avec les deux autres.
 // Les inspecteurs ont leur espace : ils préparent les questions surprises, suivent les réponses et rendent le verdict.
 import { online, face, draw, shuffle, plain, send } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom, cleanText } from "./etapes.js";
-import { ALIBIS, PEINES } from "./textes-squeezie.js";
+import { ALIBIS, PEINES } from "./textes-bluff.js";
 
 const PLAN_MS = 180_000, ASK_MS = 25_000, QUESTIONS = 10, SAME = 200, BEST = 500;
 // Une question préparée par trou de l'alibi (six dans ceux du site), puis des surprises pour arriver à dix.

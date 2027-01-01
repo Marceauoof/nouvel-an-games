@@ -1,6 +1,6 @@
-// Les textes des jeux inspirés des vidéos de Squeezie, écrits pour ce site. Pour en ajouter, copier une ligne et la modifier.
+// Les textes des jeux de bluff et de défis, écrits pour ce site. Pour en ajouter, copier une ligne et la modifier.
 
-// Qui est l'imposteur ? Les deux vrais professionnels reçoivent les trois infos, l'imposteur seulement le métier.
+// Le faux métier : les deux vrais professionnels reçoivent les trois infos, l'imposteur seulement le métier.
 export const METIERS = [
   { metier: "élever des abeilles", infos: ["On enfume un peu la ruche pour calmer les abeilles avant de l'ouvrir.", "Dans une colonie, une seule reine pond les œufs.", "Le miel se sort des cadres dans une machine qui tourne : l'extracteur."] },
   { metier: "conduire un métro", infos: ["La prise de service peut se faire avant 5 h du matin.", "Un système vérifie sans cesse que la personne qui conduit est bien consciente.", "En été comme en hiver, on passe la journée presque sans voir le jour."] },
@@ -46,7 +46,7 @@ export const QUESTIONS_METIER = [
   "Quel conseil donneriez-vous à quelqu'un qui commence demain ?", "Quelle est votre plus grande fierté ?",
 ];
 
-// Qui aura l'objet piégé ?
+// L'objet farceur : l'emoji, son nom et le piège.
 export const OBJETS = [
   { icone: "🍩", nom: "un beignet", piege: "fourré à la moutarde" }, { icone: "🍫", nom: "un chocolat", piege: "au piment" }, { icone: "🥤", nom: "un soda", piege: "à l'eau de mer" },
   { icone: "🎁", nom: "un cadeau", piege: "qui explose en confettis" }, { icone: "🧦", nom: "une paire de chaussettes", piege: "pleine de poil à gratter" }, { icone: "🍾", nom: "une bouteille de champagne", piege: "secouée pendant une heure" },
@@ -136,7 +136,7 @@ export const PEINES = [
   "Porter un toast en l'honneur du duo innocent.", "Faire la vaisselle des verres vides, en chantant.",
 ];
 
-// On vous juge : du plus au moins…
+// Le grand classement : du plus au moins…
 export const CLASSEMENTS = [
   "prêt à survivre sur une île déserte", "capable de garder un secret", "drôle sans le faire exprès", "mauvais perdant", "à l'aise sur une piste de danse", "susceptible de devenir célèbre", "bon menteur", "accro à son téléphone",
   "en retard", "courageux devant une araignée", "doué en cuisine", "romantique", "têtu", "généreux avec ses frites", "stylé ce soir", "capable de gagner un marathon", "bordélique", "rassurant en cas d'urgence",
@@ -147,7 +147,7 @@ export const CLASSEMENTS = [
   "distrait", "dépensier", "bon conseiller en amour", "mauvais conseiller en amour", "susceptible d'avoir une double vie", "fort aux jeux vidéo", "du matin", "sensible à la critique", "capable de convaincre n'importe qui", "susceptible d'oublier cette soirée",
 ];
 
-// Qui subira la pire épreuve ? Trois niveaux, un par porte.
+// Les trois portes : trois niveaux, un par porte.
 export const EPREUVES = {
   douce: ["Faire un compliment à chaque personne présente.", "Marcher comme un crabe jusqu'à la porte.", "Dire l'alphabet en chantant.", "Imiter trois animaux au choix.", "Faire rire quelqu'un en moins de trente secondes.", "Tenir en équilibre sur un pied pendant vingt secondes.", "Applaudir quelqu'un jusqu'à ce que tout le monde applaudisse.", "Raconter sa journée en dix mots exactement.", "Faire un discours de remerciement pour un Oscar.", "Danser le ventre collé au mur pendant quinze secondes.",
     "Faire semblant de présenter le journal télévisé pendant trente secondes.", "Trouver un mot gentil qui rime avec le prénom de quelqu'un.", "Traverser la pièce en marche arrière, les yeux ouverts.", "Fredonner une chanson jusqu'à ce que quelqu'un la reconnaisse.", "Faire une photo avec la personne la plus à droite.", "Dire son prénom de cinq façons différentes.", "Imiter le bruit d'une bouteille de champagne qu'on ouvre.", "Citer dix fruits en quinze secondes.", "Faire un clin d'œil à chaque personne, très lentement.", "Raconter un souvenir drôle avec quelqu'un présent ici."],
@@ -157,7 +157,7 @@ export const EPREUVES = {
     "Montrer les dix dernières photos de son téléphone, ou faire trente squats.", "Chanter une chanson entière debout sur une chaise solide, tenue par quelqu'un.", "Laisser le groupe choisir sa coiffure pour le reste de la soirée.", "Parler avec un accent choisi par le groupe pendant deux tours complets.", "Servir tout le monde pendant vingt minutes, avec le sourire.", "Lire à voix haute le dernier message envoyé, ou mimer pendant une minute ce qu'il disait.", "Publier une photo ridicule choisie par le groupe, visible pendant une heure.", "Tenir une minute avec les pieds dans l'eau froide.", "Faire un discours d'une minute sur sa pire honte.", "Se faire dessiner une moustache au crayon à maquillage, à garder jusqu'à minuit."],
 };
 
-// Y'a quoi derrière la porte ? L'image, dans public/scenes/, et une description qui ne sert qu'à la retrouver dans l'espace admin.
+// La scène secrète : l'image, dans public/scenes/, et une description qui ne sert qu'à la retrouver dans l'espace admin.
 // Les images sont dessinées par outils/preparer-scenes.mjs.
 export const SCENES = [
   ["trex-menage", "Un tyrannosaure qui passe le balai dans un salon"],
@@ -202,7 +202,7 @@ export const SCENES = [
   ["renard-violon", "Un renard violoniste applaudi par une poule"],
 ];
 
-// Les pires dilemmes : deux choix, à placer après « Vous préférez… ».
+// Choix impossibles : deux choix, à placer après « Vous préférez… ».
 export const DILEMMES = [
   ["Ne plus jamais manger de fromage", "Ne plus jamais manger de chocolat"], ["Dire tout ce que vous pensez", "Ne plus jamais parler"], ["Connaître la date de votre mort", "Connaître la cause de votre mort"], ["Montrer tout votre historique à vos parents", "Montrer tous vos messages à vos amis"],
   ["Toujours arriver une heure en avance", "Toujours arriver une heure en retard"], ["Perdre tous vos souvenirs d'enfance", "Perdre les souvenirs des cinq dernières années"], ["100 000 euros tout de suite", "Une chance sur deux de gagner un million"], ["Lire dans les pensées", "Être invisible"],

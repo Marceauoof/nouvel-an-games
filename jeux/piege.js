@@ -1,8 +1,8 @@
-// Jeu « Qui aura l'objet piégé ? » : tout le monde a le même objet à l'écran, sauf une personne, dont l'objet s'échappe. Il faut la repérer à sa tête.
+// Jeu « L'objet farceur » : tout le monde a le même objet à l'écran, sauf une personne, dont l'objet s'échappe. Il faut la repérer à sa tête.
 import { online, face, draw, pick } from "./salon.js";
 import { award } from "./points.js";
 import { staged, enter, inRoom, ratio } from "./etapes.js";
-import { OBJETS } from "./textes-squeezie.js";
+import { OBJETS } from "./textes-bluff.js";
 
 const TEST_MS = 15_000, HITS = 10; // à attraper pour garder tous ses points
 const holders = (room) => online(room).filter((p) => room.game.ids.includes(p.id));

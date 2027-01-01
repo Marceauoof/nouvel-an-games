@@ -3,15 +3,15 @@ import { present, face, draw, pick, sendGame } from "./salon.js";
 import { award, counting } from "./points.js";
 import { ROUE } from "./textes.js";
 
-// Aucun point pour boire : seuls les duels, les défis et les vérités en rapportent.
+// Seuls les duels, les défis et les vérités en rapportent.
 const DUEL = 1000, DARE = 500;
 export const min = 2;
-export const options = { soft: [false, true] };
+export const options = {};
 export const enough = (room) => present(room).length;
 
-export function start(room, { soft, turns }) {
+export function start(room, { turns }) {
   // Seule, la roulette n'a pas de fin. Dans l'enchaînement, chacun la lance turns fois.
-  room.game = { n: 1, phase: "spin", soft, left: turns ? turns * present(room).length : Infinity };
+  room.game = { n: 1, phase: "spin", left: turns ? turns * present(room).length : Infinity };
   setTurn(room.game, pick(present(room)));
 }
 export const begin = sendGame;
@@ -20,7 +20,7 @@ function setTurn(g, p) { g.turn = p.id; g.who = { ...face(p), local: p.local }; 
 export function view(room) {
   const g = room.game;
   if (g.phase === "end") return {};
-  const v = { soft: g.soft, who: g.who, wheel: ROUE.map((s) => s[g.soft ? "sobre" : "nom"] ?? s.nom) };
+  const v = { who: g.who, wheel: ROUE.map((s) => s.nom) };
   if (g.phase === "result") Object.assign(v, { seg: g.seg, text: g.text, foe: g.foe, since: Date.now() - g.spun, dare: g.dare });
   return v;
 }
@@ -52,8 +52,8 @@ export function play(room, msg, p, lead) {
   g.seg = pick(segs);
   const seg = ROUE[g.seg], foe = seg.duel ? pick(others) : null;
   g.foe = foe && face(foe);
-  g.dare = !!(seg.defi || (g.soft && seg.defiSobre));
-  g.text = draw(room, `roue-${seg.nom}-${g.soft}`, g.soft ? seg.sans : seg.avec, 1)[0].replaceAll("{a}", g.who.name).replaceAll("{b}", foe?.name ?? "");
+  g.dare = !!seg.defi;
+  g.text = draw(room, `roue-${seg.nom}`, seg.textes, 1)[0].replaceAll("{a}", g.who.name).replaceAll("{b}", foe?.name ?? "");
   g.phase = "result"; g.spun = Date.now();
   sendGame(room);
 }

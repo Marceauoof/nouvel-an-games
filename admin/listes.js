@@ -2,12 +2,13 @@
 // Un ajout entre directement dans la liste du jeu : les parties suivantes le tirent au sort comme le reste.
 import { readFileSync } from "node:fs";
 import { SUSCEPTIBLE, PAIRES, ROUE, GAGES, MOTS, SONDAGES } from "../jeux/textes.js";
-import { METIERS, QUESTIONS_METIER, OBJETS, ALIBIS, PEINES, CLASSEMENTS, EPREUVES, SCENES, DILEMMES } from "../jeux/textes-squeezie.js";
+import { METIERS, QUESTIONS_METIER, OBJETS, ALIBIS, PEINES, CLASSEMENTS, EPREUVES, SCENES, DILEMMES } from "../jeux/textes-bluff.js";
 import { QUIZ_2026 } from "../jeux/quiz-2026.js";
 import { FRANCE, MONDE } from "../jeux/chansons.js";
 import { FILMS, SERIES, JEUX, ANIMES, DESSINS } from "../jeux/oeuvres.js";
 import { TISSUS } from "../jeux/photos-tissus.js";
 import { NOMS, ADJECTIFS } from "../jeux/noms.js";
+import { BLIND_TEST } from "../public/reglages.js";
 import { findClip } from "../jeux/extraits.js";
 
 const { pays } = JSON.parse(readFileSync(new URL("../jeux/pays.json", import.meta.url), "utf8"));
@@ -38,6 +39,9 @@ const work = (group, title, label, list) => ({
 });
 
 const cases = [...new Set(ROUE.map((s) => s.nom))], slots = (name) => ROUE.filter((s) => s.nom === name);
+// Des ajouts ont été enregistrés quand la roue avait une version avec alcool et d'autres noms de cases.
+const RENAMED = { Bois: "Gage", "Tournée": "Tous", Distribue: "Choisis" };
+const caseOf = (nom) => RENAMED[nom] ?? nom;
 const LEVELS = { douce: "Douce", corsee: "Corsée", pire: "La pire" };
 const holes = (s) => s.split("___").length - 1;
 
@@ -48,10 +52,10 @@ export const LISTES = [
     make: (v) => v.t.replace(/^[\s.…]+|[\s?.…]+$/g, "").replace(/^qui est le plus susceptible /i, "").replace(/^(de |d['’])/i, "") || stop("Écrivez la suite de la question.") },
   { id: "undercover", game: "undercover", title: "Paires de mots", fields: [text("a", "Premier mot", 30), text("b", "Mot proche", 30)], to: () => PAIRES, make: (v) => [v.a, v.b], show: (x) => ({ text: x.join(" / ") }) },
   { id: "roulette", game: "roulette", title: "Cases de la roue",
-    fields: [choice("nom", "Case", cases.map((c) => [c, c])), choice("version", "Version", [["avec", "Avec alcool"], ["sans", "Sans alcool"]]), text("t", "Texte", 160, { help: "{a} devient la personne qui lance la roue. Dans un duel, {b} devient son adversaire." })],
-    to: (v) => slots(v.nom)[0][v.version],
+    fields: [choice("nom", "Case", cases.map((c) => [c, c])), text("t", "Texte", 160, { help: "{a} devient la personne qui lance la roue. Dans un duel, {b} devient son adversaire." })],
+    to: (v) => slots(v.nom)[0].textes,
     make: (v) => { const duel = !!slots(v.nom)[0].duel; if (duel !== v.t.includes("{b}")) stop(duel ? "Un duel doit contenir {b}, l'adversaire." : "{b} ne marche que dans un duel."); return v.t; },
-    all: () => cases.flatMap((nom) => ["avec", "sans"].flatMap((k) => slots(nom).flatMap((s) => s[k].map((x) => [x, `${nom}, ${k} alcool`])))), show: (x, tag) => ({ text: x, tag }) },
+    all: () => cases.flatMap((nom) => slots(nom).flatMap((s) => s.textes.map((x) => [x, nom]))), show: (x, tag) => ({ text: x, tag }) },
   { id: "quiz", game: "quiz", title: "Questions", fields: [text("q", "Question", 140), text("juste", "Bonne réponse", 60), several("faux", "Mauvaises réponses", 3, 3, 60), text("note", "Précision affichée après", 140, { optional: true })],
     to: () => QUIZ_2026, make: (v) => [v.q, distinct([v.juste, ...v.faux]), v.note], show: ([q, [ok, ...no], note]) => ({ text: q, more: [`Bonne réponse : ${ok}`, `Autres : ${no.join(" / ")}`, note] }) },
   song("france", "Chansons françaises", FRANCE), song("monde", "Chansons internationales", MONDE),
@@ -127,6 +131,10 @@ export const isLive = (id) => live.has(id);
 export function prepare({ id, liste, valeurs }, images) {
   const list = byId.get(liste);
   if (!list?.make) stop("Cette liste n'accepte pas d'ajout.");
+  if (liste === "roulette") {
+    if (valeurs?.version === "avec") stop("La roue n'a plus de version avec alcool.");
+    valeurs = { ...valeurs, nom: caseOf(valeurs?.nom) };
+  }
   const values = read(list, valeurs, images), item = list.make(values, id), home = list.to(values);
   if (!list.fields.some((f) => f.type === "image")) {
     const face = same(list.show(item).text);
@@ -150,7 +158,7 @@ export function remove(id) {
 /* ---------- Tout montrer ---------- */
 const added = (list, x) => { for (const [id, a] of live) if (a.item === x && typeof x === "object") return id; };
 export function contents(ajouts) {
-  return LISTES.map((l) => {
+  return LISTES.filter((l) => BLIND_TEST || l.game !== "blindtest").map((l) => {
     const rows = l.all ? l.all() : l.to().map((x) => [x]);
     // Une chaîne n'a pas d'identité : on retrouve les ajouts de texte par leur contenu.
     const texts = new Map(ajouts.filter((a) => a.liste === l.id && typeof live.get(a.id)?.item === "string").map((a) => [`${live.get(a.id).item}|${l.all ? tagOf(l, a) : ""}`, a.id]));
@@ -160,4 +168,4 @@ export function contents(ajouts) {
     };
   });
 }
-const tagOf = (l, a) => (l.id === "roulette" ? `${a.valeurs.nom}, ${a.valeurs.version} alcool` : LEVELS[a.valeurs.niveau]);
+const tagOf = (l, a) => (l.id === "roulette" ? caseOf(a.valeurs.nom) : LEVELS[a.valeurs.niveau]);

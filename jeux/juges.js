@@ -1,7 +1,7 @@
-// Jeu « On vous juge » : chacun classe tout le groupe en secret, puis on affiche la moyenne de toutes les listes. Sans points.
+// Jeu « Le grand classement » : chacun classe tout le groupe en secret, puis on affiche la moyenne de toutes les listes. Sans points.
 import { online, face, draw, shuffle } from "./salon.js";
 import { staged, enter } from "./etapes.js";
-import { CLASSEMENTS } from "./textes-squeezie.js";
+import { CLASSEMENTS } from "./textes-bluff.js";
 
 const MOST = 12; // au-delà, on classe douze personnes tirées au sort : la liste serait trop longue à faire
 
