@@ -1,4 +1,4 @@
-// Écrans des jeux de questions (« Voisins du monde », « Quiz de l'année » et « Histoire de carreaux ») : la scène pour l'écran commun, la manette pour les joueurs.
+// Écrans des jeux de questions (« Kilopif », « Quiz de l'année » et « Carokoi ») : la scène pour l'écran commun, la manette pour les joueurs.
 
 import { esc, num, points, board, teamBoard, timer, winners } from "./commun.js";
 

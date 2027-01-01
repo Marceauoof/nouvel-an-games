@@ -1,4 +1,4 @@
-// Jeu « La roue des gages » : chacun son tour, on lance la roue. Elle désigne un gage, parfois un duel contre quelqu'un.
+// Jeu « Girogage » : chacun son tour, on lance la roue. Elle désigne un gage, parfois un duel contre quelqu'un.
 import { present, face, draw, pick, sendGame } from "./salon.js";
 import { award, counting } from "./points.js";
 import { ROUE } from "./textes.js";

@@ -1,4 +1,4 @@
-// Questions du jeu « Voisins du monde » : parmi quatre capitales (ou quatre pays), laquelle est la plus proche de celle affichée ?
+// Questions du jeu « Kilopif » : parmi quatre capitales (ou quatre pays), laquelle est la plus proche de celle affichée ?
 import { readFileSync } from "node:fs";
 import { pick, shuffle } from "./salon.js";
 

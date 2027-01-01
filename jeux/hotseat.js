@@ -1,4 +1,4 @@
-// Jeu « C'est tout toi » : « Qui est le plus susceptible de… », chacun vote pour une personne du salon.
+// Jeu « Pointopote » : « Qui est le plus susceptible de… », chacun vote pour une personne du salon.
 import { online, present, face, draw, shuffle, sendGame, sendProgress, progress } from "./salon.js";
 import { award } from "./points.js";
 import { SUSCEPTIBLE } from "./textes.js";

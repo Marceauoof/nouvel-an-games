@@ -1,4 +1,4 @@
-// Jeu « Histoire de carreaux » : un gros plan de tissu à carreaux, deux réponses, des points selon la rapidité.
+// Jeu « Carokoi » : un gros plan de tissu à carreaux, deux réponses, des points selon la rapidité.
 import { draw } from "./salon.js";
 import { timed } from "./chrono.js";
 import { TISSUS } from "./photos-tissus.js";
@@ -16,7 +16,7 @@ export const { min, options, start, begin, view, changed, play, next } = timed({
     const list = draw(room, "tissus", TISSUS, Math.min(total, TISSUS.length));
     return { list, total: list.length };
   },
-  info: () => ({ title: "Histoire de carreaux" }),
+  info: () => ({ title: "Carokoi" }),
   make(g) {
     const [id, correct, credit] = g.list[g.n - 1];
     return { id, correct, credit, options: ANSWERS };
