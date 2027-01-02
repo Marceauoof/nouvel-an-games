@@ -30,6 +30,7 @@ import * as tout from "./jeux/tout.js";
 import { BLIND_TEST, ACTEURS } from "./public/reglages.js";
 import { report, MOTIFS } from "./admin/signalements.js";
 import { admin } from "./admin/serveur.js";
+import { boutique, nouveauSalon, ajouterDroits, acquis, refus, vueSalon } from "./boutique/serveur.js";
 
 // Chaque jeu fournit : min, options, start, begin, view, changed (un joueur arrive ou part), play (un joueur agit), next (l'hôte avance).
 const GAMES = { hotseat, undercover, roulette, proche, quiz, blindtest, dessin, rapide, sondage, tissus, acteurs, piege, alibi, juges, portes, derriere, dilemmes, secrets, tout };
@@ -91,6 +92,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (await admin(req, res, pathname)) return;
+  if (await boutique(req, res, pathname)) return;
   const file = path.join(PUBLIC, { "/": "index.html", "/admin": "admin.html", "/confidentialite": "confidentialite.html", "/conditions": "conditions.html" }[pathname] ?? pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(404).end(); return; }
   try {
@@ -116,7 +118,7 @@ function broadcast(room) {
   keepChief(room);
   const msg = {
     t: "state", code: room.code, url: room.url, locked: room.locked, screen: room.screen, chief: room.chief, pick: room.pick, opts: room.opts,
-    teams: room.teams, count: room.count, teamTotals: room.teamTotals, teamNames: room.teamNames,
+    teams: room.teams, count: room.count, teamTotals: room.teamTotals, teamNames: room.teamNames, shop: vueSalon(room.shop),
     hostOn: room.screen ? !!room.host : !!room.players.get(room.chief)?.ws,
     players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, on: !!p.ws || p.local, local: p.local, team: p.team, total: p.total })),
   };
@@ -220,7 +222,7 @@ const outside = {
     do code = String(randomInt(10000, 100000)); while (rooms.has(code));
     const room = {
       code, url: "", qr: "", screen: !!msg.screen, hostToken: token(), host: null, chief: null, players: new Map(), locked: false, touched: Date.now(), nextId: 1, seen: {}, banned: new Set(), game: null, tour: null, // tour : la suite des jeux, dans le mode qui les enchaîne tous
-      teams: 0, count: true, teamTotals: [], teamNames: [],
+      shop: nouveauSalon(msg), teams: 0, count: true, teamTotals: [], teamNames: [],
       pick: Object.hasOwn(GAMES, msg.game) ? msg.game : "hotseat",
       opts: Object.fromEntries(Object.entries(GAMES).map(([id, g]) => [id, Object.fromEntries(Object.entries(g.options).map(([k, values]) => [k, values[0]]))])),
     };
@@ -290,6 +292,7 @@ const asHost = {
     broadcast(room);
   },
   close: closeRoom,
+  unlock(room, msg) { ajouterDroits(room.shop, msg.droits); broadcast(room); },
   report(room, msg, p) { reportPlayer(room, msg, p?.id ?? "ecran", true); },
   add(room, msg) {
     const p = addPlayer(room, msg, true);
@@ -318,9 +321,19 @@ const asHost = {
   team(room, msg, p) { changeTeam(room, room.players.get(msg.id) ?? p, msg.team); },
   start(room) {
     if (room.game && room.game.phase !== "end") return;
-    if (room.pick !== "tout") return launch(room, room.pick, room.opts[room.pick]);
+    if (room.pick !== "tout") {
+      const id = room.pick, error = refus(room.shop, id) ?? launch(room, id, room.opts[id]);
+      if (error) return error;
+      if (acquis(room.shop, id)) return;
+      // Un jeu payant se joue une fois gratuitement : le téléphone de l'hôte s'en souvient pour ses prochains salons.
+      room.shop.essais.add(id);
+      send(room.host ?? room.players.get(room.chief)?.ws, { t: "tried", game: id });
+      return broadcast(room);
+    }
     if (online(room).length < tout.min) return `Il faut au moins ${tout.min} joueurs pour ce jeu.`;
-    room.tour = { ids: tout.ORDERS[room.opts.tout.set], at: -1, points: new Map() };
+    const ids = tout.ORDERS[room.opts.tout.set].filter((id) => acquis(room.shop, id)); // les jeux payants non débloqués sont sautés
+    if (!ids.length) return "Ces jeux font partie des extensions. Choisissez les classiques, ou débloquez-les.";
+    room.tour = { ids, at: -1, points: new Map() };
     nextGame(room);
   },
   // Dans l'enchaînement : passer au jeu suivant. msg.game évite qu'un double appui en saute deux.
@@ -336,6 +349,8 @@ const asHost = {
   },
 };
 const asPlayer = {
+  // Avec un écran commun, l'hôte n'a pas ses achats sous la main : n'importe quel joueur du salon peut apporter les siens.
+  unlock(room, msg) { if (room.screen) asHost.unlock(room, msg); },
   report(room, msg, p) { reportPlayer(room, msg, p.id, false); },
   team(room, msg, p) { changeTeam(room, p, msg.team); },
   play(room, msg, p) { if (sameStep(room, msg)) room.game.def.play(room, msg, p, false); },

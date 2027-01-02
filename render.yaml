@@ -10,5 +10,13 @@ services:
     envVars:
       - key: MOT_DE_PASSE_ADMIN # ouvre l'espace admin, sur /admin (dix caractères au moins)
         sync: false
+      - key: BOUTIQUE # « ouverte » pour vendre les extensions ; sans cela, tous les jeux sont gratuits
+        sync: false
+      - key: GOOGLE_PLAY_CLE # le fichier JSON du compte de service Google
+        sync: false
+      - key: PLAY_PAQUET # l'identifiant de l'application Android
+        sync: false
+      - key: PLAY_EMPREINTE # l'empreinte SHA-256 de la signature de l'application
+        sync: false
       - key: JETON_GITHUB # facultatif : garde les ajouts dans un gist secret (droit « gist » seulement)
         sync: false

@@ -1,5 +1,6 @@
 // Les jeux proposés, leurs règles et leurs réglages.
 import { esc } from "./commun.js";
+import { verrou, offreDuJeu, boutiqueOuverte } from "./boutique.js";
 import { BLIND_TEST, ACTEURS } from "./reglages.js";
 
 const icon = (s) => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
@@ -136,9 +137,10 @@ export const ROOM_RULES = [["teams", "Équipes", [[0, "Sans"], [2, "2"], [3, "3"
 const SHELVES = ["Classiques", "Bluff et défis"];
 let shelf = 0;
 export const setShelf = (i) => { shelf = i; };
-export const gameCards = (chosen) => `<fieldset class="games"><legend>Choisir un jeu</legend><div class="shelves" role="group" aria-label="Rayon">${SHELVES.map((s, i) => `<button type="button" data-do="shelf" data-i="${i}" aria-pressed="${shelf === i}">${s}</button>`).join("")}</div>
+const BADGES = { essai: `<em>1 partie offerte</em>`, ferme: `<em>🔒 Extension</em>` };
+export const gameCards = (chosen, shop) => `<fieldset class="games"><legend>Choisir un jeu</legend><div class="shelves" role="group" aria-label="Rayon">${SHELVES.map((s, i) => `<button type="button" data-do="shelf" data-i="${i}" aria-pressed="${shelf === i}">${s}</button>`).join("")}</div>
   ${!!GAMES[chosen].bluff === !!shelf ? "" : `<p class="hint">Jeu choisi : <b>${GAMES[chosen].name}</b></p>`}<div class="cards">${Object.entries(GAMES).filter(([, g]) => !!g.bluff === !!shelf).map(([id, g]) =>
-  `<label><input type="radio" name="game" value="${id}" ${id === chosen ? "checked" : ""}><span>${g.icon}<b>${g.name}</b><small>${g.tag}</small></span></label>`).join("")}</div></fieldset>`;
+  `<label><input type="radio" name="game" value="${id}" ${id === chosen ? "checked" : ""}><span>${g.icon}<b>${g.name}</b><small>${g.tag}</small>${BADGES[verrou(id, shop)] ?? ""}</span></label>`).join("")}</div></fieldset>`;
 
 // Dans le salon : l'hôte règle la partie, les autres lisent les règles.
 export function setup(state, lead) {
@@ -148,10 +150,12 @@ export function setup(state, lead) {
   const need = state.pick === "undercover" ? 2 * (opts.count + (opts.white ? 1 : 0)) + 1 : g.min;
   if (!lead) return `<div class="about">${g.icon}<div><h2>${g.name}</h2><p>${g.rules}</p></div></div>`;
   const local = state.players.filter((p) => p.local);
-  return `${gameCards(state.pick)}<p class="rules">${g.rules}</p>
+  const lock = verrou(state.pick, state.shop);
+  return `${gameCards(state.pick, state.shop)}<p class="rules">${g.rules}</p>
     ${[...g.options.map((o) => [...o, opts]), ...ROOM_RULES.slice(1).map((o) => [...o, state])].map(([key, label, values, from]) => `<div class="opt"><span>${label}</span><div role="group" aria-label="${esc(label)}">${values.map(([v, text], i) =>
       `<button data-do="option" data-key="${key}" data-i="${i}" aria-pressed="${from[key] === v}">${text}</button>`).join("")}</div></div>`).join("")}
     ${state.pick === "roulette" ? `<form id="addForm" class="opt"><label for="addName">Ajouter quelqu'un sans téléphone</label><div><input id="addName" maxlength="16" autocomplete="off" placeholder="Prénom" required><button>Ajouter</button></div></form>` : ""}
     ${state.pick !== "roulette" && local.length ? `<p class="hint">${state.pick === "hotseat" ? "Les personnes sans téléphone peuvent être désignées, mais ne votent pas." : "Les personnes sans téléphone ne participent pas à ce jeu."}</p>` : ""}
-    <button class="main go" data-do="start" ${here < need ? "disabled" : ""}>${here < need ? `Il faut ${need} joueurs (${here} pour l'instant)` : "Lancer la partie"}</button>`;
+    ${state.pick === "tout" && boutiqueOuverte() ? `<p class="hint">Les jeux des extensions non débloquées sont sautés.</p>` : lock === "essai" ? `<p class="hint">Une partie est offerte. Ensuite, ce jeu fait partie de l'offre « ${offreDuJeu(state.pick)} ».</p>` : ""}
+    ${lock === "ferme" ? `<p class="hint">Votre partie d'essai est passée. Ce jeu fait partie de l'offre « ${offreDuJeu(state.pick)} ».</p><button class="main go" data-do="shop">Débloquer ce jeu</button>` : `<button class="main go" data-do="start" ${here < need ? "disabled" : ""}>${here < need ? `Il faut ${need} joueurs (${here} pour l'instant)` : "Lancer la partie"}</button>`}`;
 }
