@@ -73,4 +73,21 @@ La page `/admin` montre le contenu de tous les jeux et permet d'en ajouter, ou d
 
 Les listes montrées sont décrites dans `admin/listes.js` : une nouvelle liste de contenu doit y être déclarée pour apparaître.
 
+### Boutique et application Android
+
+Les extensions se vendent par Google Play, dans l'application Android. Tant que la variable `BOUTIQUE` ne vaut pas `ouverte`, rien ne s'affiche et tous les jeux sont gratuits.
+
+- `public/offres.js` dit quel jeu est dans quelle extension. Un jeu absent de ce fichier est gratuit.
+- Chaque jeu payant se joue une fois gratuitement. Le téléphone de l'hôte s'en souvient : effacer les données du site redonne un essai.
+- `boutique/` vérifie chaque achat auprès de Google et le confirme (sinon Google rembourse après trois jours). Le serveur ne garde aucun achat : le téléphone reçoit un droit signé, valable trois jours, renouvelé à chaque lancement de l'application.
+
+Pour ouvrir la boutique :
+
+1. Dans la [Play Console](https://play.google.com/console), créer l'application et un profil de paiement.
+2. Emballer le site avec [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) : `bubblewrap init --manifest https://ADRESSE/manifest.webmanifest`, mettre `features.playBilling.enabled` à `true` dans `twa-manifest.json`, puis `bubblewrap update` et `bubblewrap build`. Envoyer le fichier `.aab` en test interne. La clé de signature et son mot de passe restent hors de ce dépôt.
+3. Créer cinq produits uniques, avec exactement ces identifiants : `menteurs`, `entre_potes`, `culture`, `tout`, `pass_24h`. Leurs prix se règlent là.
+4. Dans Google Cloud, activer « Google Play Android Developer API » et créer un compte de service avec une clé JSON. L'inviter dans la Play Console, avec le droit de voir les données financières et de gérer les commandes.
+5. Chez l'hébergeur, remplir `GOOGLE_PLAY_CLE` (tout le fichier JSON), `PLAY_PAQUET` (l'identifiant de l'application) et `PLAY_EMPREINTE` (l'empreinte SHA-256 de la clé de signature donnée par la Play Console ; plusieurs se séparent par une virgule). Ne jamais les écrire dans ce dépôt.
+6. Mettre `BOUTIQUE` à `ouverte`, puis acheter et restaurer une extension avec un compte de test déclaré dans la Play Console.
+
 Les salons sont gardés en mémoire : ils disparaissent si le serveur redémarre. Garder une seule instance du serveur.

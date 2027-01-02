@@ -5,6 +5,7 @@ import { setTeamNames, squads, tick, waitingText, scores, evening } from "./comm
 import { GAMES, ROOM_RULES, gameCards, setShelf, setup } from "./catalogue.js";
 import { listen, toggleSound, setVolume } from "./son.js";
 import { blindtest } from "./blindtest.js";
+import { ouvrirBoutique, voirBoutique, boutiqueOuverte, monJeton, mesEssais, noterEssai, verrou } from "./boutique.js";
 import * as soiree from "./soiree.js";
 import * as bluff from "./bluff.js";
 import { dessin, rapide, sondage, tout, receiveInk, receiveSaid, loadInk, mountInk, tools } from "./defis.js";
@@ -60,7 +61,8 @@ function finish(text) { closeReport(); dropSeat(); endText = text; screen = "end
 const on = {
   hosting(m) { takeSeat({ role: "host", code: m.code, token: m.token }); qr = m.qr; screen = "host"; state = game = null; },
   joined(m) { takeSeat({ role: "player", code: m.code, token: m.token }); myId = m.id; qr = m.qr; screen = "player"; state = game = null; history.replaceState(null, "", "/"); },
-  state(m) { const first = !state; state = m; setTeamNames(m.teamNames); first ? render() : patch(); sendPhoto(); },
+  state(m) { const first = !state; state = m; setTeamNames(m.teamNames); first ? render() : patch(); sendPhoto(); sendRights(); },
+  tried(m) { noterEssai(m.game); },
   game(m) {
     game = m.phase ? { ...m, end: performance.now() + (m.ms ?? 0), shownAt: performance.now() } : null;
     if (game) loadInk(game);
@@ -99,6 +101,16 @@ const on = {
   kicked() { finish("L'hôte vous a retiré du salon."); },
   replaced() { seat = null; store.set(tab, "seat", null); endText = "Ce salon est ouvert dans un autre onglet."; screen = "end"; render(); },
 };
+
+/* ---------- Boutique ---------- */
+let presented = ""; // les achats déjà présentés à ce salon
+function sendRights() {
+  const droits = monJeton(), key = `${seat?.code} ${droits}`;
+  if (!droits || !state || key === presented || !(leads() || state.screen)) return;
+  presented = key;
+  send({ t: "unlock", droits });
+}
+ouvrirBoutique(() => { if (screen === "home") { if ($("#name")) draft.name = $("#name").value; render(); } else if (state && !game) patch(); sendRights(); });
 
 /* ---------- Photo ---------- */
 const SIDE = 256; // la photo est recadrée en carré et réduite avant de quitter le téléphone
@@ -187,7 +199,7 @@ function playView() {
     : `<button class="${host && asksQuestions(game.game) ? "ghost" : "link"}" data-do="advance">Passer ce jeu</button>`;
   if (host && asksQuestions(game.game)) return stage(game, state, onward);
   const foot = `<p id="hostOff" role="status" hidden>${state.screen ? "L'écran commun est déconnecté, il peut revenir à tout moment." : "L'hôte est déconnecté. Quelqu'un d'autre prendra la main au bout d'une minute."}</p><div class="foot">
-    ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (over ? `<button class="main" data-do="start">Rejouer</button>` : "") : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
+    ${linked ? `<p class="note">Jeu ${tour.at} sur ${tour.total}</p>` : ""}${lead ? onward || (!over ? "" : verrou(game.game, state.shop) === "ferme" ? `<p class="note">C'était votre partie d'essai.</p><button class="main" data-do="shop">Débloquer ce jeu</button>` : `<button class="main" data-do="start">Rejouer</button>`) : ""}${lead ? `<button class="${over ? "second" : "link"}" data-do="stop">${linked ? "Tout arrêter" : over ? "Changer de jeu" : "Arrêter la partie"}</button>` : ""}
     ${host ? "" : `<button class="link" data-do="report">Signaler un joueur</button><button class="link" data-do="leave">Quitter le salon</button>`}</div>`;
   if (asksQuestions(game.game)) return pad(game, myId, { lead, alone: !state.screen, foot });
   // Pointopote et Le mot intrus finissent sur leur propre bilan : les points viennent dessous.
@@ -210,6 +222,7 @@ const views = {
         <button type="button" class="second" data-do="code">Rejoindre une partie</button>
       </form>
       ${last ? `<button class="link" data-do="back">Revenir dans le salon ${esc(last.code)}</button>` : ""}
+      ${boutiqueOuverte() ? `<button class="link" data-do="shop">Extensions</button>` : ""}
       <button class="link" data-do="tv">Afficher la partie sur une télé ou un ordinateur</button>
       <p class="legal-note">En jouant, vous acceptez les <a href="/conditions" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
     </div>`;
@@ -360,7 +373,8 @@ const play = (m) => send({ t: "play", n: game.n, phase: game.phase, ...m });
 function keepName() { draft.name = $("#name").value.trim(); store.set(device, "me", draft); }
 let caught = 0;
 const act = {
-  tv() { send({ t: "create", screen: true, game: chosen }); },
+  tv() { send({ t: "create", screen: true, game: chosen, droits: monJeton(), essais: mesEssais() }); },
+  shop() { voirBoutique(GAMES); },
   code() { keepName(); screen = "code"; render(); },
   photo() { picker.click(); },
   unphoto() { setPhoto(null); },
@@ -467,7 +481,7 @@ app.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); 
 const forms = {
   codeForm() { send({ t: "check", code: $("#code").value }); },
   nameForm() { keepName(); send({ t: "join", code, device: deviceId, ...draft }); },
-  homeForm() { keepName(); send({ t: "create", game: chosen, device: deviceId, ...draft }); },
+  homeForm() { keepName(); send({ t: "create", game: chosen, device: deviceId, droits: monJeton(), essais: mesEssais(), ...draft }); },
   addForm() { send({ t: "add", name: $("#addName").value }); $("#addName").value = ""; },
   askForm() { play({ texts: [0, 1, 2].map((i) => $(`#q${i}`).value) }); game.done = true; render(); },
   tryForm() { play({ text: $("#try").value }); $("#try").value = ""; $("#try").focus({ preventScroll: true }); },
